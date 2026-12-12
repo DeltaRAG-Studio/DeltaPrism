@@ -19,9 +19,13 @@ function locale() {
   }
   return 'en';
 }
+const themeIcons = {
+  dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.4A8.7 8.7 0 0 1 9.6 3.4 8.9 8.9 0 1 0 20.6 14.4Z"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.2M12 19.1v2.2M2.7 12h2.2M19.1 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>'
+};
 function appearance() {
   root.dataset.theme = theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : theme;
-  if (get('icon')) get('icon').textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
+  if (get('icon')) get('icon').innerHTML = themeIcons[root.dataset.theme] || '';
 }
 appearance();
 root.lang = locale();
@@ -67,6 +71,17 @@ function render() {
     '<div>'+name+' · nDCG@'+k+'<b>'+pct(a)+' → '+pct(b)+'</b><i style="--before:'+a+'%;--after:'+b+'%"></i></div>').join('');
 }
 addEventListener('DOMContentLoaded',()=>{
+  // Publish the real header height so the hero can fill exactly one screen,
+  // whatever the nav wraps to at this width and language.
+  const header = document.querySelector('header');
+  const measure = () => {
+    if (header) root.style.setProperty('--header-h', header.offsetHeight + 'px');
+  };
+  measure();
+  addEventListener('resize', measure);
+  addEventListener('orientationchange', measure);
+  if (header && 'ResizeObserver' in window) new ResizeObserver(measure).observe(header);
+
   for (const key of ['language','theme']) {
     get(key).value = key==='language'?language:theme;
     get(key).onchange = e => {

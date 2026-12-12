@@ -47,6 +47,23 @@ Cloudflare 的 Browser Cache TTL（本区当前 4 小时）会覆盖源站的 `C
 
 ```html
 <script src="studies.js?v=20261213"></script>
+<link rel="stylesheet" href="style.css?v=20261213b">
 ```
 
 HTML 本身是 `cf-cache-status: DYNAMIC`，不进边缘缓存，改完即生效，不用管版本号。
+
+## 图标是 CSS mask，不是字体也不是 emoji
+
+`style.css` 顶部的 `--i-out / --i-up / --i-down / --i-left / --i-right` 是五枚
+data-URI 线稿 SVG，通过 `mask` 上色（`background:currentColor`）。这样图标永远跟随文字颜色、
+在深浅主题下都对，也不会被 iOS 渲染成 emoji（`▶`、`☾`、`↗` 这类字符在苹果设备上会变成彩色表情符号）。
+
+新增图标按钮时不要往文案里塞字符，改用 `data-icon` 或现有的 `[data-t=…]` 选择器：
+
+```html
+<a class="pill" href="…" data-icon>Studio</a>   <!-- 自动加 ↗ -->
+```
+
+报告页的「目录 / Contents」回跳链接、详情折叠的箭头、实验列表的行尾箭头都走同一套规则，
+要加新方向就在 `:root` 里补一枚 `--i-xxx`。
+
