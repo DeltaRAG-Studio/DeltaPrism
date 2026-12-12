@@ -46,6 +46,14 @@ tail -f /var/log/deltarag-autopull.log          # 同步日志
 脚本**从不执行** `reset --hard`、`checkout --force`、`stash drop`，也不会覆盖本地未提交的改动。
 宝塔面板生成的 `.htaccess`、`.user.ini`、`404.html`、`502.html` 已在 `.gitignore` 中，不会污染仓库。
 
+## 自检
+
+```bash
+sudo systemctl start deltarag-autopull.service        # 立刻跑一轮，不用等定时器
+git -C /www/wwwroot/deltarag.org log --oneline -1     # 和 GitHub 上 main 的顶端对比
+git -C /www/wwwroot/deltarag.org status -sb           # 应为 "## main...origin/main"，无改动
+```
+
 ## 排错
 
 - `fetch 失败`：服务器到 GitHub 的网络或凭据问题。仓库是公开的走 HTTPS 即可；
