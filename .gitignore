@@ -1,1 +1,7 @@
 .DS_Store
+
+# Baota panel generates these into the site root on deploy
+.htaccess
+.user.ini
+404.html
+502.html
