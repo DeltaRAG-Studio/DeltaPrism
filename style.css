@@ -145,24 +145,40 @@ canvas.object{position:relative;width:100%;height:clamp(175px,27vw,300px);displa
 @media(min-width:760px){.scroll :is(td,th):first-child{position:sticky;left:0;box-shadow:1px 0 var(--line);max-width:240px}}
 @media(max-width:650px){.paper{font-size:16px}.scroll th,.scroll td{padding:11px 12px}.snippet button{width:40px;height:40px;top:8px;right:6px}}
 
-/* Section navigation stays within the experiment. */
-.toc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 22px;
-  position:sticky;top:0;z-index:4;background:var(--surface);padding:14px 0;
-  margin-top:28px;border-block:1px solid var(--line);font-size:14px}
-.toc strong{color:var(--dim);font-weight:500}
-.toc a{padding:5px 0}
-.toc a[aria-current],.toc a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
-.study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:100px}
-@media(max-width:760px){
- .toc{gap:4px 14px;font-size:13px;padding-block:9px}
- .toc strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:128px}
+/* Keep the index outside the animated article's containing block. */
+.toc{
+ position:fixed;left:3vw;top:50%;transform:translateY(-50%);z-index:5;
+ width:174px;max-height:calc(100dvh - 180px);overflow-y:auto;
+ display:grid;font-size:14px;line-height:1.45;color:var(--dim)
 }
-footer{height:auto;min-height:130px;flex-wrap:wrap;gap:20px;padding:38px 5%;background:var(--panel)}
-footer address{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;font-style:normal}
-footer address span{color:var(--dim);font-size:14px}
+.toc strong{font-weight:600;color:var(--ink);padding:0 0 14px 14px}
+.toc a{padding:9px 12px;border-left:2px solid var(--line)}
+.toc a[aria-current],.toc a:hover{color:var(--accent);border-color:currentColor;text-decoration:none}
+.toc-toggle{display:none}
+.study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:28px}
+@media(min-width:1000px){
+ .study{width:min(920px,calc(94vw - 396px))}
+}
+@media(max-width:999px),(max-height:520px){
+ .toc-toggle{
+   display:grid;place-items:center;position:fixed;left:0;bottom:calc(88px + env(safe-area-inset-bottom));
+   width:40px;height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+   border-left:0;border-radius:0 12px 12px 0;z-index:6;padding:0;box-shadow:0 3px 14px #0001
+ }
+ .toc{display:none;left:8px;top:auto;bottom:calc(140px + env(safe-area-inset-bottom));transform:none;
+   padding:16px;width:min(244px,90vw);background:var(--surface);border:1px solid var(--line);
+   border-radius:14px;box-shadow:0 6px 26px #0002;max-height:calc(100dvh - 156px)}
+ .toc-toggle[aria-expanded=true]+.toc{display:grid}
+ .toc-toggle[aria-expanded=true]{color:var(--accent)}
+}
+footer{height:auto;min-height:68px;flex-wrap:wrap;gap:8px 18px;padding:14px 3%;background:transparent;font-size:14px}
+footer address{display:flex;align-items:baseline;gap:10px;font-style:normal}
+footer address span{color:var(--dim)}
 footer a:hover{color:var(--accent)}
-@media(max-width:650px){footer{flex-direction:column;align-items:flex-start}}
+@media(max-width:650px){
+ footer address{order:3;flex-basis:100%}
+ footer{padding:14px 5%}
+}
 
 /* Keep ornament in the margins, away from copy and interactive graphics. */
 .home{overflow:clip}

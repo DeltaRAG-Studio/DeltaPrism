@@ -128,3 +128,28 @@ async function checkCopy(mode){
   assert.equal(status.textContent,mode==='manual'?'Manual':'Copied');
 }
 Promise.all(['api','fallback','manual'].map(checkCopy)).then(()=>console.log('Clipboard checks passed'));
+for(const id of [3,5,9,10]){
+  const page=fs.readFileSync('experiments/exp'+id+'.html','utf8');
+  assert.match(page, /aria-controls="study-toc"[\s\S]*?id="study-toc"[\s\S]*?<main>/);
+}
+{
+  let expanded='false',focused=false;
+  const events={},panel={addEventListener:(k,f)=>events[k]=f,contains:()=>false};
+  const toggle={getAttribute:()=>expanded,setAttribute:(k,v)=>expanded=String(v),focus:()=>focused=true,contains:()=>false};
+  vm.runInNewContext(fs.readFileSync('interactions.js','utf8'),{
+    document:{querySelectorAll:s=>s==='.toc a'?[{hash:'#scope'}]:[],querySelector:()=>toggle,
+      getElementById:()=>panel,addEventListener:(k,f)=>events[k]=f},window:{},addEventListener(){}
+  });
+  toggle.onclick();
+  assert.equal(expanded,'true');
+  events.click({target:{closest:()=>true}});
+  assert.equal(expanded,'false');
+  toggle.onclick();
+  events.keydown({key:'Escape'});
+  assert.equal(expanded,'false');
+  assert(focused);
+  toggle.onclick();
+  events.pointerdown({target:{}});
+  assert.equal(expanded,'false');
+}
+console.log('Side navigation checks passed');

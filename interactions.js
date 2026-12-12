@@ -52,6 +52,22 @@ if ('IntersectionObserver' in window) {
 
 const tocLinks = [...document.querySelectorAll('.toc a')];
 if (tocLinks.length) {
+  const toggle=document.querySelector('.toc-toggle');
+  const panel=document.getElementById('study-toc');
+  const close=()=>toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
+  panel.addEventListener('click',event=>{if(event.target.closest('a')) close()});
+  function dismiss(event){
+    if(!panel.contains(event.target) && !toggle.contains(event.target)) close();
+  }
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){
+      close();
+      toggle.focus();
+    }
+  });
   const targets=tocLinks.map(link=>document.getElementById(link.hash.slice(1)));
   function markSection(){
     const threshold = Math.max(140, window.innerHeight * .28);
