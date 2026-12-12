@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeltaRAG — Retrieval for changing documents</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<header><a class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
+<nav><a href="#example">How it works</a><a href="#study">Research</a></nav>
+<a href="https://github.com/DeltaRAG-Studio/DeltaRAG">GitHub ↗</a></header>
+<main>
+<div class="hero">
+<canvas aria-hidden="true"></canvas>
+<h1>DeltaRAG</h1>
+<p>Retrieval that keeps up with changing documents.</p>
+<a class="pill" href="https://github.com/DeltaRAG-Studio/DeltaRAG#quick-start">Get started ↗</a>
+<a href="#example">Explore revisions ↓</a>
+</div>
+<section id="example">
+<small>01 &nbsp; / &nbsp; Versioned retrieval</small>
+<h2>Which rule applied then?</h2>
+<p>A supplier agreement changes twice. Pick a date to see how the same question leads to a different citation, even when the answer stays the same.</p>
+<article>
+<small>Illustrative agreement · 2026</small>
+<h3>When is payment due?</h3>
+<div id="dates"><button aria-pressed="true">Jan 1</button><button aria-pressed="false">Apr 1</button><button aria-pressed="false">Jul 1</button></div>
+<div aria-live="polite">
+<strong>30 days</strong> after receipt of invoice.
+<div id="cite">Revision 1 · Page 8 · § 4.2</div>
+<p id="note">The original clause takes effect on January 1.</p>
+</div>
+</article>
+<p>DeltaRAG tracks the text, its location and its effective dates separately. Unchanged text can reuse its embedding. When a clause moves, its citation follows it. A date filter selects the version in force.</p>
+</section>
+<section id="study">
+<small>02 &nbsp; / &nbsp; Research</small>
+<h2>How often does evidence move?</h2>
+<div class="stat">96.44%</div>
+<p>In a 2,551-page revision study, 6,769 of 7,019 reused text chunks changed page or section. Keeping the old page numbers would have pointed readers to the wrong place.</p>
+<p>Incremental updates also have limits. On a separate 696-page manual with extensive layout changes, updating took 1.6 times as long as rebuilding the index.</p>
+<a class="pill" href="https://github.com/DeltaRAG-Studio/DeltaRAG#readme">Read the findings ↗</a>
+</section>
+</main>
+<footer>DeltaRAG Studio <a href="#">Back to top ↑</a></footer>
+<script src="site.js"></script>
+</html>
