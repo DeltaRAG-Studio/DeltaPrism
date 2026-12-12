@@ -5,7 +5,7 @@ for (const surface of document.querySelectorAll('canvas.object')) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const {sin,cos,PI} = Math;
   let frame,visible=false,previous=-100,xTilt=0,yTilt=0;
-  const zone=surface.classList.contains('prism')?surface.parentElement:surface;
+  const zone=surface;
   zone.addEventListener('pointermove',event=>{
     const rect=zone.getBoundingClientRect();
     xTilt=(event.clientX-rect.left)/rect.width-.5;

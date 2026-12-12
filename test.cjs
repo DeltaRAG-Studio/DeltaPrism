@@ -85,3 +85,7 @@ for (const form of [3,5,9,10]){
   assert(count>100);
 }
 console.log('Navigation and static particle checks passed');
+const html = fs.readFileSync('index.html','utf8');
+const heroMarkup = html.split('<div class="hero">')[1].split('</div>')[0];
+assert.equal(heroMarkup.match(/<canvas/g).length,1);
+assert(html.includes('github.svg'));

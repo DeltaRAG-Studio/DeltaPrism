@@ -1,5 +1,5 @@
 // Project a moving grid of points. Pointer displacement fades with distance.
-const canvas = document.querySelector('canvas');
+const canvas = document.querySelector('.hero canvas');
 const ctx = canvas.getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let visible=true, frame, last=-100, target=-1, cursor=-1;
