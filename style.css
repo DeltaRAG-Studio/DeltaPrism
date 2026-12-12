@@ -377,6 +377,19 @@ canvas.object{
   .hero p{font-size:clamp(20px,1.9vw,30px);margin:14px auto 26px}
 }
 
+/* Landscape phones (must come after the laptop rule so it wins): the viewport is only ~390px tall, so scale the whole block. */
+@media(max-height:560px){
+  .hero{
+    --wave:min(210px,32svh);
+    justify-content:center;
+    padding:24px 20px calc(var(--wave) + 6px);
+  }
+  .hero h1{font-size:clamp(34px,5.4vw,62px)}
+  .hero p{font-size:clamp(15px,2vw,21px);margin:8px auto 16px;line-height:1.4}
+  .hero .cta{gap:10px}
+  .cta .pill,.cta .ghost{min-height:42px;padding:9px 18px}
+}
+
 /* ---------------------------------------------------------------------------
    Small screens. Everything below is additive on purpose: the desktop
    composition stays untouched.
