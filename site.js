@@ -41,6 +41,16 @@ function render() {
     renderExperiment(root.dataset.experiment, lang, t);
     return;
   }
+  const film = get('film');
+  const src = lang==='zh-CN' ? 'promo/DeltaRAG-75s.mp4' : 'promo/DeltaRAG-75s-en.mp4';
+  if (film.getAttribute('src') !== src) {
+    const resume = !film.paused;
+    const time = film.currentTime;
+    film.poster = lang==='zh-CN' ? 'poster.jpg' : 'promo/poster-en.jpg';
+    film.src = src;
+    if (time) film.currentTime = time;
+    if (resume) film.play().catch(()=>{});
+  }
   get('docs').href = 'https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/README' + (lang==='en'?'':'.'+lang) + '.md';
   const date = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
   document.querySelectorAll('#dates button').forEach((btn,i)=>{

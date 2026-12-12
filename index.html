@@ -9,23 +9,24 @@
 <script src="extra.js"></script>
 <script src="site.js"></script>
 <body>
-<header><a class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
-<nav><a href="#example" data-t="how"></a><a href="#study" data-t="research"></a><a href="#experiments" data-t="experiments"></a><a href="#start" data-t="start"></a></nav>
+<header><a target="_blank" rel="noopener noreferrer" class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
+<nav><a target="_blank" rel="noopener noreferrer" href="#example" data-t="how"></a><a target="_blank" rel="noopener noreferrer" href="#study" data-t="research"></a><a target="_blank" rel="noopener noreferrer" href="#experiments" data-t="experiments"></a><a target="_blank" rel="noopener noreferrer" href="#start" data-t="start"></a></nav>
 <div class="tools">
 <label>◎ <select id="language"><option value="auto"></option>
 <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option></select></label>
 <label><span id="icon"></span> <select id="theme"><option value="auto"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select></label>
-<a href="https://github.com/DeltaRAG-Studio/DeltaRAG">GitHub ↗</a></div></header>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/DeltaRAG-Studio/DeltaRAG" class="github"><img src="github.png" width="19" height="19" alt="">GitHub ↗</a></div></header>
 <main>
 <div class="hero">
 <canvas aria-hidden="true"></canvas>
 <h1>DeltaRAG</h1>
+<canvas class="object prism" data-form="3" aria-hidden="true"></canvas>
 <p data-t="tag"></p>
-<a class="pill" href="https://app.deltarag.org" data-t="try"></a>
-<a href="#movie" data-t="movie"></a>
+<a target="_blank" rel="noopener noreferrer" class="pill" href="https://app.deltarag.org" data-t="try"></a>
+<a target="_blank" rel="noopener noreferrer" href="#movie" data-t="movie"></a>
 </div>
 <figure id="movie">
-<video controls playsinline preload="none" poster="poster.jpg" src="promo/DeltaRAG-75s.mp4"></video>
+<video controls playsinline preload="none" poster="poster.jpg" id="film"></video>
 <figcaption><span data-t="movie"></span> · 01:15</figcaption>
 </figure>
 <section id="example">
@@ -41,23 +42,23 @@
 <p id="note"></p>
 </div>
 </article>
-<p data-t="mechanism"></p>
+<canvas class="object" data-form="5" aria-hidden="true"></canvas><p data-t="mechanism"></p>
 <details><summary data-t="ingest"></summary><p data-t="index"></p></details>
 <details><summary data-t="query"></summary><p data-t="retrieve"></p></details>
 </section>
 <section id="study">
 <small>02 &nbsp; / &nbsp; <span data-t="research"></span></small>
 <h2 data-t="move"></h2>
-<div class="stat"></div>
+<canvas class="object" data-form="9" aria-hidden="true"></canvas><div class="stat"></div>
 <p data-t="drift"></p>
 <p data-t="limit"></p>
 <h3 data-t="rank"></h3>
 <p data-t="compare"></p>
 <div id="scores"></div>
-<a class="pill" href="#experiments" data-t="experiments"></a>
-<a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/BENCHMARK_REPORT.md" data-t="report"></a>
+<a target="_blank" rel="noopener noreferrer" class="pill" href="#experiments" data-t="experiments"></a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/BENCHMARK_REPORT.md" data-t="report"></a>
 </section>
-<section id="experiments"><h2 data-t="experiments"></h2><a href="experiments/exp3.html"><small>Exp 03</small><span data-t="exp3"></span>↗</a><a href="experiments/exp5.html"><small>Exp 05</small><span data-t="exp5"></span>↗</a><a href="experiments/exp9.html"><small>Exp 09</small><span data-t="exp9"></span>↗</a><a href="experiments/exp10.html"><small>Exp 10</small><span data-t="exp10"></span>↗</a></section>
+<section id="experiments"><h2 data-t="experiments"></h2><a target="_blank" rel="noopener noreferrer" href="experiments/exp3.html"><small>Exp 03</small><span data-t="exp3"></span>↗</a><a target="_blank" rel="noopener noreferrer" href="experiments/exp5.html"><small>Exp 05</small><span data-t="exp5"></span>↗</a><a target="_blank" rel="noopener noreferrer" href="experiments/exp9.html"><small>Exp 09</small><span data-t="exp9"></span>↗</a><a target="_blank" rel="noopener noreferrer" href="experiments/exp10.html"><small>Exp 10</small><span data-t="exp10"></span>↗</a></section>
 <section id="start">
 <small>03 &nbsp; / &nbsp; <span data-t="start"></span></small>
 <h2 data-t="run"></h2>
@@ -65,11 +66,12 @@
 <div class="snippet"><button data-t="copy" aria-live="polite"></button><pre><code>docker run -d --name deltarag -p 127.0.0.1:18080:8080 -v deltarag_data:/app/data ghcr.io/deltarag-studio/deltarag:latest</code></pre></div>
 <p data-t="token"></p>
 <div class="snippet"><button data-t="copy" aria-live="polite"></button><pre><code>docker exec deltarag cat /app/data/.bootstrap-token</code></pre></div>
-<a class="pill" href="http://localhost:18080">Studio ↗</a>
-<a id="docs" data-t="docs"></a>
+<a target="_blank" rel="noopener noreferrer" class="pill" href="http://localhost:18080">Studio ↗</a>
+<a target="_blank" rel="noopener noreferrer" id="docs" data-t="docs"></a>
 </section>
 </main>
-<footer>DeltaRAG Studio <a href="#" data-t="top"></a></footer>
+<footer>DeltaRAG Studio <a target="_blank" rel="noopener noreferrer" href="#" data-t="top"></a></footer>
 <script src="interactions.js"></script>
 <script src="waves.js"></script>
+<script src="objects.js"></script>
 </body></html>

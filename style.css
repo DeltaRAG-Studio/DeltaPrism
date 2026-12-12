@@ -83,3 +83,33 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center}
 #metrics i{display:block;height:6px;border-radius:6px;background:var(--accent);margin-top:12px;transform-origin:left}
 @media(prefers-reduced-motion:no-preference){#metrics i{animation:stretch .75s ease-out}}
 @media(max-width:1250px){nav{display:none}}
+header{display:grid;grid-template-columns:1fr auto 1fr;padding-inline:3%;gap:16px}
+.brand{justify-self:start}
+.tools{justify-self:end}
+.github{display:flex;align-items:center;gap:7px;white-space:nowrap}
+[data-theme=dark] .github img{filter:invert(1)}
+nav{display:flex;justify-content:center;text-align:center;gap:clamp(14px,2vw,32px)}
+@media(max-width:1450px){
+ header{grid-template-columns:1fr auto;height:auto;padding-block:16px}
+ nav{grid-row:2;grid-column:1/-1;flex-wrap:wrap}
+}
+@media(max-width:650px){
+ header{display:flex;flex-direction:column;align-items:stretch}
+ .brand{align-self:start}
+ nav{order:3;gap:12px;font-size:14px}
+}
+canvas.object{position:relative;width:100%;height:clamp(175px,27vw,300px);display:block;margin:24px auto;inset:auto;z-index:0}
+canvas.prism{position:absolute;inset:auto 0 4%;margin:auto;height:39%;pointer-events:none;z-index:-1}
+@media(prefers-reduced-motion:no-preference){
+ .hero h1{animation:unfold 1.15s cubic-bezier(.15,.7,.21,1) both}
+ .hero a{animation:enter .8s .32s backwards}
+ .study h1{animation:unfold .9s ease-out both}
+ @keyframes unfold{from{opacity:0;transform:perspective(700px) rotateX(-50deg) translateY(28px);letter-spacing:.025em;filter:blur(8px)}}
+}
+@media(min-width:1200px) and (max-width:1450px){
+ header{grid-template-columns:1fr auto 1fr;height:78px;padding:0 2%;gap:8px}
+ nav{grid-row:1;grid-column:2;gap:15px;font-size:14px}
+ .tools label{padding:6px;gap:3px}
+ .tools select{font-size:13px}
+ .tools a{margin-left:3px}
+}

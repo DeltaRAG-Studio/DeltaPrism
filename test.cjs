@@ -8,7 +8,7 @@ function boot(languages, id) {
   const html = fs.readFileSync(id ? 'experiments/exp'+id+'.html' : 'index.html','utf8');
   const events = {};
   const elements = {};
-  const make = () => ({options:[{}],setAttribute(k,v){this[k]=v}});
+  const make = () => ({paused:true,getAttribute(k){return this[k]},options:[{}],setAttribute(k,v){this[k]=v}});
   for(const [,id] of html.matchAll(/id="([^"]+)"/g)) elements[id]=make();
   const labels = Array.from(html.matchAll(/data-t="([^"]+)"/g),m=>({dataset:{t:m[1]}}));
   const buttons = [make(),make(),make()];
@@ -31,6 +31,7 @@ for(const [tag,lang] of Object.entries({'zh-HK':'zh-TW','zh-Hans':'zh-CN','ja-JP
   const {root,labels,elements,buttons}=boot([tag]);
   assert.equal(root.lang,lang);
   assert(labels.every(e=>e.textContent));
+  assert.equal(elements.film.src,lang==='zh-CN'?'promo/DeltaRAG-75s.mp4':'promo/DeltaRAG-75s-en.mp4');
   buttons[2].onclick();
   assert.match(elements.strong.textContent,/45/);
 }
@@ -63,3 +64,24 @@ for(const id of [3,5,9,10]){
   }
 }
 console.log('28 study variants passed');
+for(const file of ['index.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+  const html=fs.readFileSync(file,'utf8');
+  for(const [tag] of html.matchAll(/<a [^>]+>/g)) assert(tag.includes('target="_blank"') && tag.includes('noopener'));
+  assert.equal(html.match(/<nav>(.*?)<\/nav>/)[1].match(/<a /g).length,4);
+}
+for (const form of [3,5,9,10]){
+  let count=0;
+  const surface={dataset:{form},clientWidth:375,clientHeight:175,
+    classList:{contains:()=>false},addEventListener(){},
+    getContext:()=>({setTransform(){},clearRect(){},beginPath(){},fill(){},
+      arc(x,y,r){assert(Number.isFinite(x+y+r));count++}})};
+  vm.runInNewContext(fs.readFileSync('objects.js','utf8'),{
+    document:{querySelectorAll:()=>[surface],documentElement:{dataset:{}},addEventListener(){}},
+    matchMedia:()=>({matches:true,addEventListener(){}}),devicePixelRatio:2,
+    cancelAnimationFrame(){},requestAnimationFrame(){assert.fail('reduced motion')},
+    IntersectionObserver:class{constructor(cb){cb([{isIntersecting:true}])}observe(){}},
+    ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}}
+  });
+  assert(count>100);
+}
+console.log('Navigation and static particle checks passed');
