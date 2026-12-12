@@ -42,6 +42,7 @@ tail -f /var/log/deltarag-autopull.log          # 同步日志
 | 本地有分叉提交、工作区干净 | `git merge --no-edit origin/main`，冲突则 `merge --abort` 回滚 |
 | 工作区有未提交改动 | 跳过本轮，只记日志 |
 | 当前分支不是 `main` | 跳过本轮 |
+| 变更里含 `deploy/nginx/` | 先 `nginx -t`，通过才 `nginx -s reload`；不通过则保留旧配置 |
 
 脚本**从不执行** `reset --hard`、`checkout --force`、`stash drop`，也不会覆盖本地未提交的改动。
 宝塔面板生成的 `.htaccess`、`.user.ini`、`404.html`、`502.html` 已在 `.gitignore` 中，不会污染仓库。

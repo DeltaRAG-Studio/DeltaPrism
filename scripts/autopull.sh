@@ -101,6 +101,33 @@ fetch_remote() {
     fi
 }
 
+# 仓库里的 deploy/nginx/ 变更后需要 reload 才生效；测试不通过就不 reload
+reload_nginx() {
+    local bin=""
+    if [ -x /www/server/nginx/sbin/nginx ]; then
+        bin="/www/server/nginx/sbin/nginx"
+    elif command -v nginx >/dev/null 2>&1; then
+        bin="$(command -v nginx)"
+    fi
+
+    if [ -z "$bin" ]; then
+        log WARN "没找到 nginx，跳过 reload（本地开发环境正常）"
+        return 0
+    fi
+
+    if "$bin" -t >>"$LOG_FILE" 2>&1; then
+        if "$bin" -s reload >>"$LOG_FILE" 2>&1; then
+            log OK "deploy/nginx/ 有变更，已 reload（${bin}）"
+            return 0
+        fi
+        log WARN "nginx -s reload 失败"
+        return 1
+    fi
+
+    log ERROR "nginx -t 未通过，保留旧配置不 reload，请检查 deploy/nginx/"
+    return 1
+}
+
 # --- 单轮同步 -----------------------------------------------------------------
 sync_once() {
     cd "$REPO_DIR" || { log ERROR "进不去 $REPO_DIR"; return 2; }
@@ -164,8 +191,16 @@ sync_once() {
         fi
     fi
 
-    gitc diff --name-only "$local_head" HEAD >>"$LOG_FILE" 2>&1 || true
-    log OK "已更新到 $(gitc rev-parse --short HEAD)，本次变更文件：$(gitc diff --name-only "$local_head" HEAD | wc -l | tr -d ' ') 个"
+    local changed count
+    changed="$(gitc diff --name-only "$local_head" HEAD || true)"
+    count="$(printf '%s\n' "$changed" | grep -c '[^[:space:]]' || true)"
+    printf '%s\n' "$changed" >>"$LOG_FILE"
+    log OK "已更新到 $(gitc rev-parse --short HEAD)，本次变更文件：${count} 个"
+
+    # deploy/nginx/ 动了就必须 reload，否则规则不生效
+    if printf '%s\n' "$changed" | grep -q '^deploy/nginx/'; then
+        reload_nginx || true
+    fi
 
     if [ ! -f index.html ]; then
         log WARN "更新后 index.html 不见了，请检查仓库结构"
