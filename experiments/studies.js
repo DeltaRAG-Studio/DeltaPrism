@@ -46,10 +46,64 @@ const studies={
 };
 function renderExperiment(id,lang,t){
   const study=studies[id];
+  renderAnalysis(id,lang);
   document.title=t['exp'+id]+' · DeltaRAG';
   const parts=study[lang].split('|');
   ['method','finding','limit'].forEach((key,i)=>get(key).textContent=parts[i]);
   get('report').href='https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/'+study.report;
   get('metrics').innerHTML=study.rows.map(([label,value])=>
     '<div>'+label+'<b>'+(value/100).toLocaleString(lang,{style:'percent',maximumFractionDigits:2})+'</b><i style="width:'+value+'%"></i></div>').join('');
+}
+
+const analysisText={
+ en:['Full report in Chinese ↓','Candidates','Method','Weight','Structure','Content','Model','Requests','Tokens saved','Budget and precision','Accuracy and cost','Fusion weights','Selective reranking',
+ 'Docling reranks candidate regions and returns four results. Increasing the pool from 8 to 12 adds just 0.15 percentage points of page recall. Region hits fall by 1.38 points and the estimated cost per thousand queries rises by ¥1.06. The paired test resampled nine documents 10,000 times.',
+ 'The version-aware tree adapter wins on section retrieval but averages 8,359 generative tokens per query. The blended route uses none. Its estimated cost still includes retrieval services. The unversioned control returned obsolete material in 20% of the anti-ghost test cases.',
+ 'Across 760 queries, section titles test structure and sentences containing numbers test content. At the preregistered weight of 0.50, none of the four families passed the non-inferiority test. Increasing the weight improves one task while hurting the other.',
+ 'This replay keeps candidates fixed. Selective reranking moves Bailian from 136 to 137 first-place hits out of 143. Jina stays at 143. Token savings are estimates, separate from the rebuilt snapshot test. A further 21 structural edits were located using supplied old lines, with no unchanged controls.'],
+ 'zh-CN':['完整中文报告 ↓','候选数','方法','权重','结构查询','内容查询','模型','请求组','节省词元','候选预算与定位精度','定位准确度与查询成本','融合权重如何影响召回','按需重排的成本',
+ 'Docling 对候选区域重排后返回前四项。把候选数从 8 增至 12，页面召回率仅提高 0.15 个百分点，区域命中率却下降 1.38 个百分点，每千次查询估算成本增加 1.06 元。配对检验按 9 份文档重采样 10,000 次。',
+ '支持版本的目录树适配器更擅长定位章节，平均每题消耗 8,359 个生成式词元。混合路由无需生成式词元，仍有检索服务费用。未区分版本的对照组在过期内容测试中有 20% 召回了失效材料。',
+ '760 条查询中，章节标题用于测试结构定位，含数字的句子用于测试内容定位。预注册权重为 0.50，四个文档家族均未通过非劣效检验。提高权重能改善结构召回，却会损失内容召回。',
+ '固定候选回放中，百炼首位命中从 136/143 升到 137/143，Jina 保持 143/143。词元节省量是估算值，与重建后的快照实验分开计算。另有 21 处结构变化在给定旧行后全部定位，但没有未变样本用于估计误报。'],
+ 'zh-TW':['完整簡中報告 ↓','候選數','方法','權重','結構查詢','內容查詢','模型','請求組','節省詞元','候選預算與定位精度','準確度與查詢成本','融合權重的影響','按需重新排序',
+ 'Docling 重新排序後取前四項。候選數從 8 增至 12，頁面召回率僅提高 0.15 個百分點，區域命中率下降 1.38 個百分點，每千次查詢多花 1.06 元。配對檢驗按 9 份文件重抽樣 10,000 次。',
+ '支援版本的目錄樹定位章節較準，每題平均消耗 8,359 個生成詞元。混合路由無需生成詞元，仍有檢索費用。未區分版本的對照組在過期內容測試中有 20% 找到失效資料。',
+ '760 條查詢以章節標題測結構、含數字的句子測內容。預先登記的權重 0.50 在四個家族均未通過非劣性檢驗。提高權重改善結構召回，卻降低內容召回。',
+ '固定候選回放中，百煉首位命中從 136/143 升至 137/143，Jina 維持 143/143。詞元節省為估算值，與重建測試分開計算。另 21 處結構變化有提供舊行，沒有未變樣本可估計誤報。'],
+ ja:['中国語の報告書 ↓','候補数','方式','重み','構造','内容','モデル','要求数','トークン削減率','候補数と精度','精度と費用','重みの影響','選択的な再順位付け',
+ 'Docling は上位 4 件を返す。候補を 8 から 12 に増やすとページ再現率は 0.15 ポイント上がるが、領域命中率は 1.38 ポイント下がり、千件あたり 1.06 元高くなる。',
+ '版対応の木探索は章の特定に強いが、平均 8,359 生成トークンを消費。混合方式は生成ゼロで検索費用のみ。版を混ぜると失効情報の試験で 20% が誤検出。',
+ '760 件で章題と数値入り文を比較。事前登録した重み 0.50 では全 4 系列が非劣性基準に届かず、重みを増すと構造の再現率は上がり内容は下がる。',
+ '候補固定時の首位命中は百煉で 136 から 137、Jina は 143 のまま。削減率は推定値。構造変更 21 件は旧行を指定し、未変更の対照はない。'],
+ de:['Vollbericht auf Chinesisch ↓','Kandidaten','Methode','Gewicht','Struktur','Inhalt','Modell','Anfragen','Tokenersparnis','Kandidaten und Präzision','Genauigkeit und Kosten','Gewichtung','Selektive Neusortierung',
+ 'Docling liefert vier Treffer. Bei 12 statt 8 Kandidaten steigt der Seiten-Recall um 0,15 Punkte, die regionale Trefferquote sinkt um 1,38 Punkte. Tausend Anfragen kosten 1,06 Yuan mehr.',
+ 'Der Baumadapter findet Abschnitte genauer, verbraucht aber im Mittel 8.359 generative Tokens. Die Mischung benötigt nur Suchdienste. Ohne Versionierung erschienen in 20 % der Veraltungstests alte Inhalte.',
+ '760 Anfragen mit Überschriften oder Zahlensätzen. Bei Gewicht 0,50 bestand keine der vier Familien den Nichtunterlegenheitstest. Mehr Gewicht hilft der Struktur und schadet dem Inhalt.',
+ 'Bei festen Kandidaten stieg Bailian von 136 auf 137 Ersttreffer, Jina blieb bei 143. Tokenersparnisse sind geschätzt. Für 21 Änderungen waren die alten Zeilen bekannt, unveränderte Kontrollen fehlten.'],
+ fr:['Rapport intégral en chinois ↓','Candidats','Méthode','Poids','Structure','Contenu','Modèle','Requêtes','Jetons économisés','Budget et précision','Précision et coût','Poids de fusion','Reclassement sélectif',
+ 'Docling renvoie quatre résultats. Passer de 8 à 12 candidats augmente le rappel par page de 0,15 point mais réduit les succès par zone de 1,38 point et ajoute 1,06 yuan pour mille requêtes.',
+ 'L’arbre versionné situe mieux les sections et consomme 8 359 jetons génératifs en moyenne. Le mode mixte paie seulement la recherche. Sans version, 20 % des tests de péremption retrouvent du contenu obsolète.',
+ '760 requêtes par titre ou phrase chiffrée. Au poids prévu de 0,50, aucune des quatre familles ne satisfait le test de non-infériorité. Un poids élevé favorise la structure au détriment du contenu.',
+ 'À candidats fixes, Bailian passe de 136 à 137 succès au premier rang et Jina reste à 143. Les économies sont estimées. Les 21 changements étaient localisés à partir de lignes connues, sans témoins inchangés.'],
+ es:['Informe completo en chino ↓','Candidatos','Método','Peso','Estructura','Contenido','Modelo','Solicitudes','Ahorro de tokens','Presupuesto y precisión','Precisión y coste','Peso de fusión','Reordenación selectiva',
+ 'Docling devuelve cuatro resultados. Pasar de 8 a 12 candidatos suma 0,15 puntos de exhaustividad por página, resta 1,38 puntos de acierto regional y cuesta 1,06 yuanes más por mil consultas.',
+ 'El árbol con versiones localiza mejor las secciones y consume 8359 tokens generativos de media. El modo mixto solo paga la búsqueda. Sin versiones, el 20 % de las pruebas de caducidad recuperó material obsoleto.',
+ '760 consultas con títulos o frases numéricas. Con el peso previsto de 0,50 ninguna familia superó la prueba de no inferioridad. Más peso favorece la estructura y perjudica el contenido.',
+ 'Con candidatos fijos, Bailian pasó de 136 a 137 aciertos en primer lugar y Jina mantuvo 143. El ahorro es estimado. Los 21 cambios partían de líneas conocidas sin controles sin cambios.']
+};
+function renderAnalysis(id,lang){
+  const a=analysisText[lang];
+  const [offset,headers,rows]={
+    3:[0,[a[1],'Recall@4','Hit@4','P95 (ms)','CNY / 1k'],[
+      [4,'78.78%','66.20%',2187.2,1.45],[8,'85.11%','69.44%',1855.1,2.53],[12,'85.26%','68.06%',2766.4,3.59],[20,'83.64%','67.59%',2922.2,5.76]]],
+    5:[1,[a[2],'Section Hit@5','Page Recall@5','MRR@5','CNY / 1k'],[
+      ['flat_hybrid','56.92%','60.00%','0.356','0.65'],['toc_hybrid','58.46%','60.00%','0.393','0.66'],['routed_auto','49.23%','55.38%','0.352','0.57'],['routed_blended','58.46%','61.54%','0.393','0.66'],['pageindex_llm_tree','93.85%','78.46%','0.847','17.15']]],
+    9:[2,[a[3],'Recall@4',a[4],a[5]],[
+      ['0.25','0.7776','0.4993','0.9798'],['0.50','0.8357','0.7200','0.9350'],['0.75','0.8332','0.8194','0.8577'],['1.00','0.8148','0.8764','0.7825'],['1.50','0.7463','0.9258','0.6203']]],
+    10:[3,[a[6],'Hit@1 (/143)',a[7],a[8]],[['Bailian','136 → 137','89 → 21','77.04%'],['Jina','143 → 143','89 → 18','80.26%']]]
+  }[id];
+  get('archive').textContent=a[0];
+  const cells=(row,tag)=>'<tr>'+row.map(value=>'<'+tag+'>'+value+'</'+tag+'>').join('')+'</tr>';
+  get('analysis').innerHTML='<h3>'+a[9+offset]+'</h3><div class="scroll" tabindex="0"><table><thead>'+cells(headers,'th')+'</thead><tbody>'+rows.map(r=>cells(r,'td')).join('')+'</tbody></table></div><p>'+a[13+offset]+'</p>';
 }

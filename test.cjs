@@ -59,6 +59,9 @@ for(const id of [3,5,9,10]){
     const {elements,labels}=boot([lang],id);
     assert(labels.every(e=>e.textContent));
     for(const key of ['method','finding','limit']) assert(elements[key].textContent);
+    assert(elements.analysis.innerHTML.includes('<table>'));
+    assert(!elements.analysis.innerHTML.includes('undefined'));
+    assert(elements.archive.textContent);
     assert(elements.metrics.innerHTML.includes('<b>'));
     assert(elements.report.href.endsWith('.md'));
   }
@@ -100,3 +103,22 @@ const html = fs.readFileSync('index.html','utf8');
 const heroMarkup = html.split('<div class="hero">')[1].split('</div>')[0];
 assert.equal(heroMarkup.match(/<canvas/g).length,1);
 assert(html.includes('github.svg'));
+async function checkCopy(mode){
+  const button={setAttribute(){},classList:{toggle(){},remove(){}}};
+  const status={setAttribute(){}};
+  const wrapper={classList:{contains:()=>true},append(){}};
+  const code={textContent:'echo ok\n',parentElement:{parentElement:wrapper}};
+  let value='',selected=false;
+  vm.runInNewContext(fs.readFileSync('interactions.js','utf8'),{
+    document:{querySelectorAll:()=>[code],createElement:k=>k==='button'?button:status,execCommand:()=>mode==='fallback'},
+    navigator:mode==='api'?{clipboard:{writeText:s=>{value=s}}}:{},
+    getSelection:()=>({selectAllChildren(){selected=true},removeAllRanges(){selected=false}}),
+    messages:{en:{copy:'Copy',copied:'Copied',manual:'Manual'}},root:{lang:'en'},
+    MutationObserver:class{observe(){}},window:{},setTimeout(){},clearTimeout(){}
+  });
+  await button.onclick();
+  if(mode==='api') assert.equal(value,'echo ok');
+  assert.equal(selected,mode==='manual');
+  assert.equal(status.textContent,mode==='manual'?'Manual':'Copied');
+}
+Promise.all(['api','fallback','manual'].map(checkCopy)).then(()=>console.log('Clipboard checks passed'));

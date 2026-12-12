@@ -62,11 +62,11 @@
 <small>03 &nbsp; / &nbsp; <span data-t="start"></span></small>
 <h2 data-t="run"></h2>
 <p data-t="setup"></p>
-<div class="snippet"><button data-t="copy" aria-live="polite"></button><pre><code>docker run -d --name deltarag -p 127.0.0.1:18080:8080 -v deltarag_data:/app/data ghcr.io/deltarag-studio/deltarag:latest</code></pre></div>
+<div class="snippet"><pre><code>docker run -d --name deltarag -p 127.0.0.1:18080:8080 -v deltarag_data:/app/data ghcr.io/deltarag-studio/deltarag:latest</code></pre></div>
 <p data-t="token"></p>
-<div class="snippet"><button data-t="copy" aria-live="polite"></button><pre><code>docker exec deltarag cat /app/data/.bootstrap-token</code></pre></div>
-<a target="_blank" rel="noopener noreferrer" class="pill" href="http://localhost:18080">Studio ↗</a>
-<a target="_blank" rel="noopener noreferrer" id="docs" data-t="docs"></a>
+<div class="snippet"><pre><code>docker exec deltarag cat /app/data/.bootstrap-token</code></pre></div>
+<div class="actions"><a target="_blank" rel="noopener noreferrer" class="pill" href="http://localhost:18080">Studio ↗</a>
+<a target="_blank" rel="noopener noreferrer" id="docs" data-t="docs"></a></div>
 </section>
 </main>
 <footer>DeltaRAG Studio <a href="#" data-t="top"></a></footer>

@@ -1,22 +1,42 @@
-for(const button of document.querySelectorAll('.snippet button')){
+for(const code of document.querySelectorAll('pre code')){
+  const pre=code.parentElement;
+  if (!pre.parentElement.classList.contains('snippet')) {
+    const wrap=document.createElement('div');
+    wrap.className='snippet';
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+  }
+  const button=document.createElement('button');
+  const status=document.createElement('span');
+  status.className='feedback';
+  status.setAttribute('role','status');
+  button.type='button';
+  button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g><path class="check" d="m4 12 5 5L20 6"/></svg>';
+  pre.parentElement.append(button,status);
   let timer;
-  button.onclick = async () => {
-    const code = button.nextElementSibling.querySelector('code');
-    const t = messages[root.lang];
-    let status = t.copied;
+  function reset(){
+    button.classList.remove('done');
+    button.title=messages[root.lang].copy;
+    button.setAttribute('aria-label',button.title);
+    status.textContent='';
+  }
+  reset();
+  new MutationObserver(reset).observe(root,{attributes:true,attributeFilter:['lang']});
+  button.onclick=async()=>{
+    let copied=false;
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      await navigator.clipboard.writeText(code.textContent.trimEnd());
+      copied=true;
     } catch {
-      const selection = getSelection();
+      const selection=getSelection();
       selection.selectAllChildren(code);
-      try {
-        if (!document.execCommand('copy')) status = t.manual;
-        else selection.removeAllRanges();
-      } catch { status = t.manual; }
+      try {copied=document.execCommand('copy')} catch {}
+      if(copied) selection.removeAllRanges();
     }
-    button.textContent = status;
+    button.classList.toggle('done',copied);
+    status.textContent=messages[root.lang][copied?'copied':'manual'];
     clearTimeout(timer);
-    timer = setTimeout(()=>button.textContent=messages[root.lang].copy,2000);
+    timer=setTimeout(reset,2000);
   };
 }
 if ('IntersectionObserver' in window) {

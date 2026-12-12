@@ -1,5 +1,5 @@
 const extra = {
- en:['Try online','Copy','Copied','Select and copy','Experiments','Region retrieval','Revision navigation','Citation drift','Historical snapshots','Watch DeltaRAG','Scope','Results','Limitations'],
+ en:['Try online','Copy','Copied','Select and copy','Experiments','Region retrieval','Revision navigation','Citation drift','Historical snapshots','Watch Video','Scope','Results','Limitations'],
  'zh-CN':['在线体验','复制','已复制','请手动复制','实验详情','图文区域检索','跨版本目录导航','引用位置漂移','历史快照检索','观看 DeltaRAG 短片','实验设计','实测结果','适用边界'],
  'zh-TW':['線上體驗','複製','已複製','請手動複製','實驗詳情','圖文區域檢索','跨版本目錄導覽','引用位置漂移','歷史快照檢索','觀看 DeltaRAG 短片','實驗設計','實測結果','適用範圍'],
  ja:['オンラインで試す','コピー','コピー済み','手動でコピー','実験の詳細','領域検索','版別の目次検索','引用位置の変化','過去時点の検索','DeltaRAG を見る','実験設計','結果','制約'],
