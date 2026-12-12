@@ -1,40 +1,49 @@
-// Draw successive contours as translucent sheets with a spectral edge.
+// Project a moving grid of points. Pointer displacement fades with distance.
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let visible = true, frame, last = -Infinity;
+let visible=true, frame, last=-100, target=-1, cursor=-1;
 function draw(t=0){
   cancelAnimationFrame(frame);
-  if(!motion.matches && visible) frame=requestAnimationFrame(draw);
-  if(t && t-last<40) return;
+  if(!visible || document.hidden) return;
+  if(!motion.matches) frame=requestAnimationFrame(draw);
+  if(t && t-last<32) return;
   last=t;
   const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
-  if(canvas.width!==w*d || canvas.height!==h*d){
-    canvas.width=w*d;
-    canvas.height=h*d;
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+    canvas.width=Math.round(w*d);
+    canvas.height=Math.round(h*d);
     ctx.setTransform(d,0,0,d,0,0);
   }
   ctx.clearRect(0,0,w,h);
-  const phase=motion.matches?0:Math.sin(t*.00048)*.24;
-  for(let i=0;i<100;i++){
-    const z=i/100;
+  const phase=motion.matches?0:t*.0004;
+  cursor+=((motion.matches?-1:target)-cursor)*.085;
+  const dark=root.dataset.theme==='dark';
+  const columns=Math.min(210,Math.ceil(w/6));
+  for(let j=0;j<68;j++){
+    const z=j/67;
+    ctx.fillStyle='hsl('+(j>=43&&j<=50?195-(j-43)*27:196+46*z)+',93%,'+(dark?72:47)+'%)';
+    ctx.globalAlpha=.26+z*.7;
     ctx.beginPath();
-    for(let j=0;j<=200;j++){
-      const x=j/200;
-      const y=.32+.63*z+.23*Math.sin(6*x-1.6+z*4+phase)
-        +.095*Math.sin(12*x+z*5-phase)+.04*Math.cos(17*x-5*z);
-      ctx.lineTo(x*w,h*y);
+    for(let i=-2;i<=columns+2;i++){
+      const u=i/columns;
+      const x=u*w+Math.sin(phase+z*6)*4;
+      const y=h*(.34+.67*z+.21*Math.sin(6*u+4*z+phase)+.10*Math.cos(11*u-3*z-phase*.7)
+        -.13*Math.exp(-65*(u-cursor)**2)*Math.sin(z*5));
+      const radius=(.65+z*1.05)*(1+.19*Math.sin(i*12+j*4+phase*4));
+      ctx.moveTo(x+radius,y);
+      ctx.arc(x,y,radius,0,Math.PI*2);
     }
-    const hue=i>64 && i<75 ? 186-(i-65)*18 : 198+40*z;
-    ctx.strokeStyle='hsla('+hue+',95%,65%,.68)';
-    ctx.lineWidth=1;
-    ctx.stroke();
-    ctx.lineTo(w,h*2);
-    ctx.lineTo(0,h*2);
-    ctx.fillStyle='hsla('+hue+',95%,'+(80-36*z)+'%,.085)';
     ctx.fill();
   }
 }
+canvas.parentElement.onpointermove=e=>{
+  const box=canvas.getBoundingClientRect();
+  target=e.clientY>=box.top?(e.clientX-box.left)/box.width:-1;
+};
+canvas.parentElement.onpointerleave=()=>target=-1;
 new ResizeObserver(()=>draw()).observe(canvas);
+new MutationObserver(()=>draw()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw()}).observe(canvas);
-motion.onchange=()=>draw();
+document.addEventListener('visibilitychange',()=>draw());
+motion.onchange=()=>{cursor=-1;draw()};

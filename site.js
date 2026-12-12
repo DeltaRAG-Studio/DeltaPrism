@@ -37,6 +37,10 @@ function render() {
     get(id).title = t[id];
     get(id).options[0].textContent = t.auto;
   }
+  if (root.dataset.experiment) {
+    renderExperiment(root.dataset.experiment, lang, t);
+    return;
+  }
   get('docs').href = 'https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/README' + (lang==='en'?'':'.'+lang) + '.md';
   const date = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
   document.querySelectorAll('#dates button').forEach((btn,i)=>{

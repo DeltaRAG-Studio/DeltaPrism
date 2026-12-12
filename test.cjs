@@ -2,16 +2,17 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync('index.html','utf8');
+
 const storage = new Map();
-function boot(languages) {
+function boot(languages, id) {
+  const html = fs.readFileSync(id ? 'experiments/exp'+id+'.html' : 'index.html','utf8');
   const events = {};
   const elements = {};
   const make = () => ({options:[{}],setAttribute(k,v){this[k]=v}});
   for(const [,id] of html.matchAll(/id="([^"]+)"/g)) elements[id]=make();
   const labels = Array.from(html.matchAll(/data-t="([^"]+)"/g),m=>({dataset:{t:m[1]}}));
   const buttons = [make(),make(),make()];
-  const root = {dataset:{}};
+  const root = {dataset:{experiment:id}};
   const media = {matches:true,addEventListener(k,f){this.update=f}};
   const context = vm.createContext({
     navigator:{languages},matchMedia:()=>media,
@@ -21,7 +22,8 @@ function boot(languages) {
       querySelector:s=>elements[s]??=make()},
     addEventListener:(k,f)=>events[k]=f
   });
-  for(const file of ['locales.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  for(const file of ['locales.js','extra.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  if(id) vm.runInContext(fs.readFileSync('experiments/studies.js','utf8'),context);
   events.DOMContentLoaded();
   return {root,media,buttons,labels,elements,events};
 }
@@ -51,3 +53,13 @@ change('language','auto');
 assert.equal(root.lang,'fr');
 assert.equal(root.dataset.theme,'light');
 console.log('Preference and translation checks passed');
+for(const id of [3,5,9,10]){
+  for(const lang of ['en','zh-CN','zh-TW','de','fr','es','ja']){
+    const {elements,labels}=boot([lang],id);
+    assert(labels.every(e=>e.textContent));
+    for(const key of ['method','finding','limit']) assert(elements[key].textContent);
+    assert(elements.metrics.innerHTML.includes('<b>'));
+    assert(elements.report.href.endsWith('.md'));
+  }
+}
+console.log('28 study variants passed');

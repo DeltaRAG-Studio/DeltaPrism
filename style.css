@@ -54,3 +54,32 @@ pre{padding:22px;background:var(--panel);border-radius:14px;white-space:pre-wrap
 .hero a[href="#example"]::after{content:" ↓"}
 #docs{display:inline-block;margin-top:18px}
 @media(max-width:650px){.hero{min-height:max(575px,calc(100svh - 115px));padding-bottom:max(265px,40svh)}}
+.hero a[href="#movie"]{display:inline-block;margin-top:12px}
+.hero a[href="#movie"]::before{content:'▶  ';font-size:.8em}
+figure{margin:5vw auto 0;width:min(92%,1100px)}
+video{width:100%;aspect-ratio:16/9;border-radius:20px;display:block;background:#090a0d}
+figcaption{margin:15px 0;color:var(--dim);text-align:center}
+.snippet{display:grid;background:var(--panel);border-radius:16px;padding:14px;gap:12px}
+.snippet button{justify-self:end;padding:8px 16px;margin:0}
+.snippet pre{margin:0;padding:0 6px 10px;min-width:0;word-break:break-all}
+#experiments a{display:grid;grid-template-columns:75px 1fr auto;align-items:center;font-size:clamp(20px,3vw,30px);padding:26px 0;border-top:1px solid var(--line)}
+#experiments h2{margin-bottom:40px}
+#experiments a:hover{color:var(--accent);text-decoration:none}
+@media(prefers-reduced-motion:no-preference){
+.pill,button,#experiments span{transition:transform .28s,color .3s}
+.pill:hover,button:hover{transform:translateY(-3px)}
+#experiments a:hover span{transform:translateX(10px)}
+.hero h1,.hero p{animation:enter .9s ease-out backwards}
+.hero p{animation-delay:.14s}
+#scores i{transform-origin:left;animation:stretch .8s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(20px);filter:blur(8px)}}
+@keyframes stretch{from{transform:scaleX(0)}}
+}
+.study{padding-top:55px}
+.study h1{font-size:clamp(44px,6vw,84px);margin:38px 0 16px}
+.study h3{margin:54px 0 20px}
+#metrics div{background:var(--panel);padding:16px;margin-bottom:8px;border-radius:12px}
+#metrics b{float:right}
+#metrics i{display:block;height:6px;border-radius:6px;background:var(--accent);margin-top:12px;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){#metrics i{animation:stretch .75s ease-out}}
+@media(max-width:1250px){nav{display:none}}
