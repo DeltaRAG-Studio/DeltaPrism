@@ -38,3 +38,15 @@ tail -f /var/log/deltarag-autopull.log
 
 如果 `nginx -t` 没通过，autopull 会拒绝 reload 并在日志里写 `nginx -t 失败`，
 此时线上仍跑着旧配置，站点不会挂——排查后重推即可。
+
+## 改了 JS/CSS 记得改版本号
+
+Cloudflare 的 Browser Cache TTL（本区当前 4 小时）会覆盖源站的 `Cache-Control`，
+所以同一个 URL 上的 JS/CSS 在边缘会存活数小时。改 `studies.js`、`site.js`、`style.css`
+这类文件后，把引用处的 `?v=YYYYMMDD` 一起改掉，新 URL 就是新缓存项，立即生效：
+
+```html
+<script src="studies.js?v=20261213"></script>
+```
+
+HTML 本身是 `cf-cache-status: DYNAMIC`，不进边缘缓存，改完即生效，不用管版本号。
