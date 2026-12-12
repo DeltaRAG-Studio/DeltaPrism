@@ -1,54 +1,70 @@
-const revisions = [
-  [30,8,'The original clause takes effect on January 1.'],
-  [30,12,'Four pages were inserted. The text is unchanged, so only the citation moves.'],
-  [45,12,'The new payment term takes effect. Earlier searches still return 30 days.']
-];
-const buttons = document.querySelectorAll('button');
-buttons.forEach((button,i) => button.onclick = () => {
-  buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
-  const [days,page,note] = revisions[i];
-  document.querySelector('strong').textContent = days+' days';
-  document.querySelector('#cite').textContent = 'Revision '+(i+1)+' · Page '+page+' · § 4.2';
-  document.querySelector('#note').textContent = note;
-});
-
-// Draw successive contours as translucent sheets with a spectral edge.
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let visible = true, frame, last = -Infinity;
-function draw(t=0){
-  cancelAnimationFrame(frame);
-  if(!motion.matches && visible) frame=requestAnimationFrame(draw);
-  if(t && t-last<40) return;
-  last=t;
-  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
-  if(canvas.width!==w*d || canvas.height!==h*d){
-    canvas.width=w*d;
-    canvas.height=h*d;
-    ctx.setTransform(d,0,0,d,0,0);
-  }
-  ctx.clearRect(0,0,w,h);
-  const phase=motion.matches?0:Math.sin(t*.00048)*.24;
-  for(let i=0;i<100;i++){
-    const z=i/100;
-    ctx.beginPath();
-    for(let j=0;j<=200;j++){
-      const x=j/200;
-      const y=.32+.63*z+.23*Math.sin(6*x-1.6+z*4+phase)
-        +.095*Math.sin(12*x+z*5-phase)+.04*Math.cos(17*x-5*z);
-      ctx.lineTo(x*w,h*y);
-    }
-    const hue=i>64 && i<75 ? 186-(i-65)*18 : 198+40*z;
-    ctx.strokeStyle='hsla('+hue+',95%,65%,.68)';
-    ctx.lineWidth=1;
-    ctx.stroke();
-    ctx.lineTo(w,h*2);
-    ctx.lineTo(0,h*2);
-    ctx.fillStyle='hsla('+hue+',95%,'+(80-36*z)+'%,.085)';
-    ctx.fill();
-  }
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const root = document.documentElement;
+const get = id => document.getElementById(id);
+function read(key, allowed) {
+  try {
+    const value = localStorage.getItem('delta.' + key);
+    if (allowed.includes(value)) return value;
+  } catch {}
+  return 'auto';
 }
-new ResizeObserver(()=>draw()).observe(canvas);
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw()}).observe(canvas);
-motion.onchange=()=>draw();
+let language = read('language', Object.keys(messages));
+let theme = read('theme', ['dark','light']);
+function locale() {
+  if (language !== 'auto') return language;
+  for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+    const base = tag.split('-')[0].toLowerCase();
+    if (base === 'zh') return /-Hant|-TW|-HK|-MO/i.test(tag) && !/-Hans/i.test(tag) ? 'zh-TW' : 'zh-CN';
+    if (Object.hasOwn(messages,base)) return base;
+  }
+  return 'en';
+}
+function appearance() {
+  root.dataset.theme = theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : theme;
+  if (get('icon')) get('icon').textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
+}
+appearance();
+root.lang = locale();
+systemDark.addEventListener('change',appearance);
+let selected = 0;
+function render() {
+  const lang = root.lang = locale();
+  const t = messages[lang];
+  document.title = 'DeltaRAG — ' + t.tag;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t[el.dataset.t]);
+  for (const id of ['language','theme']) {
+    get(id).setAttribute('aria-label', t[id]);
+    get(id).title = t[id];
+    get(id).options[0].textContent = t.auto;
+  }
+  get('docs').href = 'https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/README' + (lang==='en'?'':'.'+lang) + '.md';
+  const date = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
+  document.querySelectorAll('#dates button').forEach((btn,i)=>{
+    btn.textContent = date.format(new Date(2026,i*3,1));
+    btn.setAttribute('aria-pressed',i===selected);
+    btn.onclick = () => { selected=i; render(); };
+  });
+  document.querySelector('strong').textContent = t.answer.replace('#', selected===2?45:30);
+  get('cite').textContent = t.cite.replace('#',selected+1).replace('@',selected?12:8)+' · § 4.2';
+  get('note').textContent = t['note'+selected];
+  const pct = n => (n/100).toLocaleString(lang,{style:'percent',minimumFractionDigits:2});
+  document.querySelector('.stat').textContent = pct(96.44);
+  get('scores').innerHTML = [['SciFact',10,76.27,78.41],['NFCorpus',10,38.38,39.94],['ViDoRe TAT-DQA',5,55.51,72.55]].map(([name,k,a,b])=>
+    '<div>'+name+' · nDCG@'+k+'<b>'+pct(a)+' → '+pct(b)+'</b><i style="--before:'+a+'%;--after:'+b+'%"></i></div>').join('');
+}
+addEventListener('DOMContentLoaded',()=>{
+  for (const key of ['language','theme']) {
+    get(key).value = key==='language'?language:theme;
+    get(key).onchange = e => {
+      const value = e.target.value;
+      if(key==='language') language=value;
+      else theme=value;
+      try { localStorage.setItem('delta.'+key,value); } catch {}
+      appearance();
+      render();
+    };
+  }
+  appearance();
+  render();
+  addEventListener('languagechange',render);
+});
