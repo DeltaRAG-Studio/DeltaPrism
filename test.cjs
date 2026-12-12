@@ -69,10 +69,16 @@ for(const id of [3,5,9,10]){
 console.log('28 study variants passed');
 for(const file of ['index.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
   const html=fs.readFileSync(file,'utf8');
+  assert(html.includes('mailto:ethan@deltarag.org'));
+  if(file!=='index.html') assert.equal(html.split('class="toc"')[1].split('</div>')[0].match(/<a /g).length,5);
   for(const [tag] of html.matchAll(/<a [^>]+>/g)){
     const href=tag.match(/href="([^"]+)"/)?.[1];
     const external=href ? /^https?:/.test(href) : /id="(report|docs)"/.test(tag);
     assert.equal(tag.includes('target="_blank"'),external,tag);
+    if(href?.startsWith('mailto:')){
+      assert.equal(href,'mailto:ethan@deltarag.org');
+      continue;
+    }
     if(external) assert(tag.includes('noopener'),tag);
     else {
       const [path,anchor]=href.split('#');
@@ -110,7 +116,7 @@ async function checkCopy(mode){
   const code={textContent:'echo ok\n',parentElement:{parentElement:wrapper}};
   let value='',selected=false;
   vm.runInNewContext(fs.readFileSync('interactions.js','utf8'),{
-    document:{querySelectorAll:()=>[code],createElement:k=>k==='button'?button:status,execCommand:()=>mode==='fallback'},
+    document:{querySelectorAll:s=>s==='pre code'?[code]:[],createElement:k=>k==='button'?button:status,execCommand:()=>mode==='fallback'},
     navigator:mode==='api'?{clipboard:{writeText:s=>{value=s}}}:{},
     getSelection:()=>({selectAllChildren(){selected=true},removeAllRanges(){selected=false}}),
     messages:{en:{copy:'Copy',copied:'Copied',manual:'Manual'}},root:{lang:'en'},

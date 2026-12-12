@@ -21,9 +21,17 @@
 <a href="../index.html#experiments">← <span data-t="experiments"></span></a>
 <h1 data-t="exp3"></h1>
 <small>DeltaRAG · Exp 03</small>
-<canvas class="object" aria-hidden="true"></canvas><h3 data-t="scope"></h3><p id="method"></p>
-<h3 data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
-<div id="analysis"></div><h3 data-t="limits"></h3><p id="limit"></p>
+<div class="toc" role="navigation" aria-labelledby="toc-title">
+<strong id="toc-title" data-t="contents"></strong>
+<a href="#scope" data-t="scope"></a>
+<a href="#results" data-t="results"></a>
+<a href="#analysis" data-t="analysis"></a>
+<a href="#limits" data-t="limits"></a>
+<a href="#contents" data-t="full"></a>
+</div>
+<canvas class="object" aria-hidden="true"></canvas><h3 id="scope" data-t="scope"></h3><p id="method"></p>
+<h3 id="results" data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
+<div id="analysis"></div><h3 id="limits" data-t="limits"></h3><p id="limit"></p>
 <div class="actions"><a href="#contents" id="archive"></a><a target="_blank" rel="noopener noreferrer" class="pill" id="report" data-t="report"></a>
 <a target="_blank" rel="noopener noreferrer" href="https://app.deltarag.org" data-t="try"></a></div>
 <!-- report --><div class="paper" lang="zh-CN"><h2 id="contents">完整实验记录</h2><ul><li><a href="#part-0">一、语料冻结与独立盲审结论</a></li><li><a href="#part-1">二、主假设门禁与核心对照结论</a></li><li><a href="#part-2">三、完整消融与候选预算 Pareto 分析</a></li><li><a href="#part-3">四、分查询模态与分文档类别细分（预算 = 8，开启精排）</a></li><li><a href="#part-4">五、在线用量、费用核算与限流恢复记录</a></li><li><a href="#part-5">六、归档证据与 Pareto 图</a></li></ul><p>运行日期：2026-12-06｜模型：<code>dashscope/qwen3-vl-embedding</code>（1024d）+ <code>dashscope/qwen3-vl-rerank</code>｜解析后端：<strong>Docling 2.156.0</strong>（CPU 3 线程）与 <strong>MinerU 2.7.6</strong>（原生评测入口，MPS + CPU 回退）｜冻结语料：9 份公开 PDF、72 个证据组、<strong>216 道测试题 × 18 组对照臂</strong>（每后端 3,888 条查询记录）。</p>
@@ -76,7 +84,11 @@
 <li><strong>Docling 正式归档</strong>：<a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/summary.json" target="_blank" rel="noopener noreferrer">summary.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/pareto.pdf" target="_blank" rel="noopener noreferrer">pareto.pdf</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/pareto_points.json" target="_blank" rel="noopener noreferrer">pareto_points.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/per_query.jsonl.gz" target="_blank" rel="noopener noreferrer">per_query.jsonl.gz</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/failure_samples.json" target="_blank" rel="noopener noreferrer">failure_samples.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-docling/billing.json" target="_blank" rel="noopener noreferrer">billing.json</a></li>
 <li><strong>MinerU 正式归档</strong>：<a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/summary.json" target="_blank" rel="noopener noreferrer">summary.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/pareto.pdf" target="_blank" rel="noopener noreferrer">pareto.pdf</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/pareto_points.json" target="_blank" rel="noopener noreferrer">pareto_points.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/per_query.jsonl.gz" target="_blank" rel="noopener noreferrer">per_query.jsonl.gz</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/failure_samples.json" target="_blank" rel="noopener noreferrer">failure_samples.json</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/evidence/multimodal-e2e-2026-12-06/formal-mineru/billing.json" target="_blank" rel="noopener noreferrer">billing.json</a></li>
 </ul><a href="#contents">↑ 目录</a></div></div><!-- end report --></section></main>
-<footer>DeltaRAG Studio <a href="#" data-t="top"></a></footer>
+<footer>
+<strong>DeltaRAG Studio</strong>
+<address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
+<a href="#" data-t="top"></a>
+</footer>
 <script src="studies.js"></script><script src="../interactions.js"></script>
 <script src="../objects.js"></script>
 </body></html>

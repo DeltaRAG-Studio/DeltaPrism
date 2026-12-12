@@ -144,3 +144,48 @@ canvas.object{position:relative;width:100%;height:clamp(175px,27vw,300px);displa
 #analysis .scroll td{white-space:nowrap}
 @media(min-width:760px){.scroll :is(td,th):first-child{position:sticky;left:0;box-shadow:1px 0 var(--line);max-width:240px}}
 @media(max-width:650px){.paper{font-size:16px}.scroll th,.scroll td{padding:11px 12px}.snippet button{width:40px;height:40px;top:8px;right:6px}}
+
+/* Section navigation stays within the experiment. */
+.toc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 22px;
+  position:sticky;top:0;z-index:4;background:var(--surface);padding:14px 0;
+  margin-top:28px;border-block:1px solid var(--line);font-size:14px}
+.toc strong{color:var(--dim);font-weight:500}
+.toc a{padding:5px 0}
+.toc a[aria-current],.toc a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:100px}
+@media(max-width:760px){
+ .toc{gap:4px 14px;font-size:13px;padding-block:9px}
+ .toc strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:128px}
+}
+footer{height:auto;min-height:130px;flex-wrap:wrap;gap:20px;padding:38px 5%;background:var(--panel)}
+footer address{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;font-style:normal}
+footer address span{color:var(--dim);font-size:14px}
+footer a:hover{color:var(--accent)}
+@media(max-width:650px){footer{flex-direction:column;align-items:flex-start}}
+
+/* Keep ornament in the margins, away from copy and interactive graphics. */
+.home{overflow:clip}
+.home>section{position:relative;isolation:isolate}
+.home>section::before,.home>section::after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ width:clamp(200px,34vw,620px);height:100%;top:0;right:85%;
+ background:radial-gradient(ellipse closest-side,rgba(86,135,255,.115),transparent);
+}
+.home>section::after{
+ background:radial-gradient(circle,var(--accent) 1px,transparent 1.25px) 0 0/19px 19px;
+ mask-image:radial-gradient(ellipse closest-side,#000,transparent);
+ opacity:.19;
+}
+.home>:is(#study,#start)::before,.home>:is(#study,#start)::after{right:auto;left:85%}
+.home>#study::before{background:radial-gradient(ellipse closest-side,rgba(134,94,255,.13),transparent)}
+.home>#experiments::before{background:radial-gradient(ellipse closest-side,rgba(14,183,165,.12),transparent)}
+@media(prefers-reduced-motion:no-preference) and (min-width:1000px){
+ .home>section::after{animation:drift 20s linear infinite}
+ .home>:is(#study,#start)::after{animation-direction:reverse}
+ @keyframes drift{to{background-position:19px -38px}}
+}
+@media(max-width:999px){
+ .home>section::after{display:none}
+ .home>section::before{opacity:.7}
+}

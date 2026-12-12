@@ -21,9 +21,17 @@
 <a href="../index.html#experiments">← <span data-t="experiments"></span></a>
 <h1 data-t="exp9"></h1>
 <small>DeltaRAG · Exp 09</small>
-<canvas class="object" aria-hidden="true"></canvas><h3 data-t="scope"></h3><p id="method"></p>
-<h3 data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
-<div id="analysis"></div><h3 data-t="limits"></h3><p id="limit"></p>
+<div class="toc" role="navigation" aria-labelledby="toc-title">
+<strong id="toc-title" data-t="contents"></strong>
+<a href="#scope" data-t="scope"></a>
+<a href="#results" data-t="results"></a>
+<a href="#analysis" data-t="analysis"></a>
+<a href="#limits" data-t="limits"></a>
+<a href="#contents" data-t="full"></a>
+</div>
+<canvas class="object" aria-hidden="true"></canvas><h3 id="scope" data-t="scope"></h3><p id="method"></p>
+<h3 id="results" data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
+<div id="analysis"></div><h3 id="limits" data-t="limits"></h3><p id="limit"></p>
 <div class="actions"><a href="#contents" id="archive"></a><a target="_blank" rel="noopener noreferrer" class="pill" id="report" data-t="report"></a>
 <a target="_blank" rel="noopener noreferrer" href="https://app.deltarag.org" data-t="try"></a></div>
 <!-- report --><div class="paper" lang="zh-CN"><h2 id="contents">完整实验记录</h2><ul><li><a href="#part-0">一、96.44% 是一个被单篇文档支配的加权均值</a></li><li><a href="#part-1">二、预注册方案</a></li><li><a href="#part-2">三、结果一：H1 未通过，而且不是「差一点」</a></li><li><a href="#part-3">四、结果二：三套金标分开算，结论就分裂了</a></li><li><a href="#part-4">五、结果三：成本线在公开单价上为正，只有 GPU 端点会反转</a></li><li><a href="#part-5">六、H1 失败的两种解释：把权重扫一遍，结论是「不是权重」</a></li><li><a href="#part-6">七、这一轮明确没做到的</a></li><li><a href="#part-7">八、下一步（按依赖排序）</a></li><li><a href="#part-8">九、复现与证据</a></li><li><a href="#part-9">十、可以写进论文的句子</a></li><li><a href="#part-10">十一、不要写进论文的句子</a></li></ul><p>Exp 7A 已经证明「复用会漂移」——2,551 页真实修订里，7,019 个精确复用块有 6,769 个（96.44%）换了页码或章节。但它<strong>没有</strong>证明「解耦值得做」。这份文档先把那个单点数字拆开，再把「值不值得」变成一个可证伪的实验，最后给出第一轮实测结果：<strong>H1 未通过，而它在三套金标上失败的位置，正好回答了「解耦到底买到了什么」。</strong></p>
@@ -125,7 +133,11 @@
 <blockquote>
 <p>解耦在检索质量上通过了非劣效检验（<strong>未通过</strong>）。96.44% 的漂移率可以直接外推（被 RISC-V 一族支配）。解耦省钱（一次全量更新省 0.0012–0.0157 美元）。Late chunking 是更好的表示（语义召回最高，但检索最差：0.409）。Δparse 证明增量更慢（归因未建立）。E 臂的扩展无效（它确实改变排序：结构 +2.1、内容 −6.1，只是语料里几乎没有交叉引用可扩展）。调 w 就能让 D 达标（0/4 族在 0.25–1.5 全区间内通过）。</p>
 </blockquote><a href="#contents">↑ 目录</a></div></div><!-- end report --></section></main>
-<footer>DeltaRAG Studio <a href="#" data-t="top"></a></footer>
+<footer>
+<strong>DeltaRAG Studio</strong>
+<address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
+<a href="#" data-t="top"></a>
+</footer>
 <script src="studies.js"></script><script src="../interactions.js"></script>
 <script src="../objects.js"></script>
 </body></html>

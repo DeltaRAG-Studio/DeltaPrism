@@ -21,9 +21,17 @@
 <a href="../index.html#experiments">← <span data-t="experiments"></span></a>
 <h1 data-t="exp10"></h1>
 <small>DeltaRAG · Exp 10</small>
-<canvas class="object" aria-hidden="true"></canvas><h3 data-t="scope"></h3><p id="method"></p>
-<h3 data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
-<div id="analysis"></div><h3 data-t="limits"></h3><p id="limit"></p>
+<div class="toc" role="navigation" aria-labelledby="toc-title">
+<strong id="toc-title" data-t="contents"></strong>
+<a href="#scope" data-t="scope"></a>
+<a href="#results" data-t="results"></a>
+<a href="#analysis" data-t="analysis"></a>
+<a href="#limits" data-t="limits"></a>
+<a href="#contents" data-t="full"></a>
+</div>
+<canvas class="object" aria-hidden="true"></canvas><h3 id="scope" data-t="scope"></h3><p id="method"></p>
+<h3 id="results" data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
+<div id="analysis"></div><h3 id="limits" data-t="limits"></h3><p id="limit"></p>
 <div class="actions"><a href="#contents" id="archive"></a><a target="_blank" rel="noopener noreferrer" class="pill" id="report" data-t="report"></a>
 <a target="_blank" rel="noopener noreferrer" href="https://app.deltarag.org" data-t="try"></a></div>
 <!-- report --><div class="paper" lang="zh-CN"><h2 id="contents">完整实验记录</h2><ul><li><a href="#part-0">结论</a></li><li><a href="#part-1">G1 固定候选的重排调用</a></li><li><a href="#part-2">G2 重建后独立对照</a></li><li><a href="#part-3">H 结构变化的独立盲测</a></li><li><a href="#part-4">复核和后续</a></li></ul><p>2026-12-12。按独立 AI 盲评研究口径结项。人工验证独立列为后续工作，既有记录中的人工准入状态保持不变。研究脚本未改变生产检索默认行为。后续工程实现和逐题回放见<a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/EXP10_RUNTIME.md" target="_blank" rel="noopener noreferrer">检索功能试用指南</a>。</p><div id="part-0"><h2>结论</h2>
@@ -53,7 +61,11 @@
 </code></pre>
 <p>从原始缓存重新建库需使用独立工作副本及新的输出目录，以防覆盖原始排序。运行 PYTHONPATH=.:benchmarks .venv/bin/python benchmarks/run_exp10g.py，另两轮分别追加 --repeat 1 和 --repeat 2。原始文件和带片段的完整输出分开保存在本地，不随仓库分发。公开逐题记录不含密钥。</p>
 <p>人工验证、全新自然语言留出集与线上性能验收单列为后续工作。尤其需要验证标识符歧义、开放域召回和目录查找成本。对这批模型和样本无法给出统一启用目录加权的建议。</p><a href="#contents">↑ 目录</a></div></div><!-- end report --></section></main>
-<footer>DeltaRAG Studio <a href="#" data-t="top"></a></footer>
+<footer>
+<strong>DeltaRAG Studio</strong>
+<address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
+<a href="#" data-t="top"></a>
+</footer>
 <script src="studies.js"></script><script src="../interactions.js"></script>
 <script src="../objects.js"></script>
 </body></html>
