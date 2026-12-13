@@ -1,5 +1,8 @@
 const logURL='https://raw.githubusercontent.com/DeltaRAG-Studio/DeltaRAG/main/CHANGELOG.md';
 function parseLog(source){
+  // Strip emoji sequences before rendering remote Markdown. Keep ordinary
+  // digits, heading markers and mathematical notation intact.
+  source=source.replace(/[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}](?:[\uFE0E\uFE0F\u200D\u{E0020}-\u{E007F}])*/gu,'');
   const entries=[];
   for(const line of source.replace(/\r/g,'').split('\n')){
     const match=line.match(/^## +\[?(Unreleased|v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?)\]?(?: +[-–] +(\d{4}-\d{2}-\d{2}))?\s*$/i);

@@ -116,7 +116,7 @@ function renderAnalysis(id,lang){
       ['flat_hybrid','56.92%','60.00%','0.356','0.65'],['toc_hybrid','58.46%','60.00%','0.393','0.66'],['routed_auto','49.23%','55.38%','0.352','0.57'],['routed_blended','58.46%','61.54%','0.393','0.66'],['pageindex_llm_tree','93.85%','78.46%','0.847','17.15']]],
     9:[2,[a[3],'Recall@4',a[4],a[5]],[
       ['0.25','0.7776','0.4993','0.9798'],['0.50','0.8357','0.7200','0.9350'],['0.75','0.8332','0.8194','0.8577'],['1.00','0.8148','0.8764','0.7825'],['1.50','0.7463','0.9258','0.6203']]],
-    10:[3,[a[6],'Hit@1 (/143)',a[7],a[8]],[['Bailian','136 → 137','89 → 21','77.04%'],['Jina','143 → 143','89 → 18','80.26%']]]
+    10:[3,[a[6],'Hit@1 (/143)',a[7],a[8]],[['Bailian','136 <span class="change-arrow" aria-hidden="true"></span> 137','89 <span class="change-arrow" aria-hidden="true"></span> 21','77.04%'],['Jina','143 <span class="change-arrow" aria-hidden="true"></span> 143','89 <span class="change-arrow" aria-hidden="true"></span> 18','80.26%']]]
   }[id];
   get('archive').textContent=a[0];
   const cells=(row,tag)=>'<tr>'+row.map(value=>'<'+tag+'>'+value+'</'+tag+'>').join('')+'</tr>';

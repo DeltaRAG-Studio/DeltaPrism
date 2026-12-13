@@ -540,3 +540,10 @@ nav a[aria-current=page]{color:var(--accent)}
 #changelog .log-meta a{color:var(--accent)}
 #latest-release{width:100%;margin:0}
 #latest-release details>div{padding-bottom:0}
+
+.change-arrow{
+  display:inline-block;vertical-align:-.12em;width:1em;height:1em;
+  background:currentColor;
+  -webkit-mask:var(--i-right) center/contain no-repeat;
+  mask:var(--i-right) center/contain no-repeat;
+}

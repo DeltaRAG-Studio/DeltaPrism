@@ -209,3 +209,15 @@ for(const [width,baseHeight,toolbar,safe] of [[320,148,0,0],[390,304,96,34],[430
   }
 }
 console.log('Mobile particle coverage passed');
+
+const pictographs=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3]/u;
+for(const file of ['index.html','changelog.html','site.js','style.css','extra.js','locales.js',
+  'experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+  assert(!pictographs.test(fs.readFileSync(file,'utf8')),file);
+}
+const logTest=vm.createContext({logSnapshot:'',addEventListener(){}});
+vm.runInContext(fs.readFileSync('changelog.js','utf8'),logTest);
+const entry=logTest.parseLog('## [1.2.3]\n### Added\n- \u{1F680} \u{1F1E9}\u{1F1EA} 1\uFE0F\u20E3 \u2197\uFE0F Fix #12')[0];
+assert(!pictographs.test(logTest.logBody(entry.lines)));
+assert(logTest.logBody(entry.lines).includes('Fix #12'));
+console.log('Icon and remote text checks passed');
