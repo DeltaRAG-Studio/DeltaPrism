@@ -29,6 +29,26 @@ function appearance() {
 }
 appearance();
 root.lang = locale();
+
+// --view-h: 真实可视高度，供首屏和浪高使用。
+// 不直接用 svh：iOS 15.4 之前、微信 X5 内核和部分安卓 WebView 不认这个单位，
+// 会让整条 min-height 失效（首屏就填不满）。visualViewport 是唯一可信来源，
+// 100vh 在 iOS 上取的是「地址栏收起后」的高度，会偏高。
+function fitViewport(force) {
+  const vv = window.visualViewport;
+  if (vv && Math.abs((vv.scale || 1) - 1) > 0.02) return;   // 双指缩放时不动
+  if (!force && window.scrollY > 8) return;                 // 滚动中不重排，避免跳动
+  const height = Math.round(vv ? vv.height : window.innerHeight);
+  if (height > 0) root.style.setProperty('--view-h', height + 'px');
+}
+fitViewport(true);
+addEventListener('resize', () => fitViewport(false));
+addEventListener('load', () => fitViewport(true));
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', () => fitViewport(false));
+  visualViewport.addEventListener('scroll', () => fitViewport(false));
+}
+
 systemDark.addEventListener('change',appearance);
 let selected = 0;
 function render() {
@@ -78,8 +98,12 @@ addEventListener('DOMContentLoaded',()=>{
     if (header) root.style.setProperty('--header-h', header.offsetHeight + 'px');
   };
   measure();
+  fitViewport(true);
   addEventListener('resize', measure);
-  addEventListener('orientationchange', measure);
+  addEventListener('orientationchange', () => {
+    // iOS 在转屏后要等一帧才有新的可视高度
+    setTimeout(() => { fitViewport(true); measure(); }, 120);
+  });
   if (header && 'ResizeObserver' in window) new ResizeObserver(measure).observe(header);
 
   for (const key of ['language','theme']) {
