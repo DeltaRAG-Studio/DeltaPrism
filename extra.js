@@ -21,3 +21,14 @@ const pageLabels={
 };
 for(const [lang,[contents,analysis,full,contact]] of Object.entries(pageLabels))
   Object.assign(messages[lang],{contents,analysis,full,contact});
+const logLabels={
+ en:['Changelog','Latest','Unreleased','Saved copy · GitHub unavailable'],
+ 'zh-CN':['更新日志','最新版','未发布','暂时无法访问 GitHub，正在显示本地快照'],
+ 'zh-TW':['更新日誌','最新版','尚未發布','暫時無法連線至 GitHub，顯示本機快照'],
+ ja:['更新履歴','最新版','未リリース','GitHub に接続できないため保存版を表示中'],
+ de:['Änderungen','Aktuell','Unveröffentlicht','GitHub nicht erreichbar · lokale Kopie'],
+ fr:['Nouveautés','Dernière version','À venir','GitHub indisponible · copie locale'],
+ es:['Novedades','Última versión','Sin publicar','GitHub no disponible · copia local']
+};
+for(const [lang,[changelog,latest,pending,saved]] of Object.entries(logLabels))
+  Object.assign(messages[lang],{changelog,latest,pending,saved});

@@ -42,6 +42,11 @@ function render() {
     get(id).title = t[id];
     get(id).options[0].textContent = t.auto;
   }
+  if (get('versions')) {
+    document.title=t.changelog+' · DeltaRAG';
+    renderLog(t);
+    return;
+  }
   if (root.dataset.experiment) {
     renderExperiment(root.dataset.experiment, lang, t);
     return;

@@ -12,13 +12,13 @@ function boot(languages, id) {
   for(const [,id] of html.matchAll(/id="([^"]+)"/g)) elements[id]=make();
   const labels = Array.from(html.matchAll(/data-t="([^"]+)"/g),m=>({dataset:{t:m[1]}}));
   const buttons = [make(),make(),make()];
-  const root = {dataset:{experiment:id}};
+  const root = {style:{setProperty(){}},dataset:{experiment:id}};
   const media = {matches:true,addEventListener(k,f){this.update=f}};
   const context = vm.createContext({
-    navigator:{languages},matchMedia:()=>media,
+    location:{hash:""},window:{},navigator:{languages},matchMedia:()=>media,
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
     document:{documentElement:root,getElementById:id=>elements[id],
-      querySelectorAll:s=>s==='[data-t]'?labels:buttons,
+      querySelectorAll:s=>s==='[data-t]'?labels:s==='#dates button'?buttons:[],
       querySelector:s=>elements[s]??=make()},
     addEventListener:(k,f)=>events[k]=f
   });
@@ -67,10 +67,10 @@ for(const id of [3,5,9,10]){
   }
 }
 console.log('28 study variants passed');
-for(const file of ['index.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+for(const file of ['index.html','changelog.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
   const html=fs.readFileSync(file,'utf8');
   assert(html.includes('mailto:ethan@deltarag.org'));
-  if(file!=='index.html') assert.equal(html.split('class="toc"')[1].split('</div>')[0].match(/<a /g).length,5);
+  if(file.startsWith('experiments/')) assert.equal(html.split('class="toc"')[1].split('</div>')[0].match(/<a /g).length,5);
   for(const [tag] of html.matchAll(/<a [^>]+>/g)){
     const href=tag.match(/href="([^"]+)"/)?.[1];
     const external=href ? /^https?:/.test(href) : /id="(report|docs)"/.test(tag);
@@ -82,12 +82,13 @@ for(const file of ['index.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.htm
     if(external) assert(tag.includes('noopener'),tag);
     else {
       const [path,anchor]=href.split('#');
-      const dest=path ? require('node:path').resolve(require('node:path').dirname(file),path) : file;
+      let dest=path ? require('node:path').resolve(require('node:path').dirname(file),path) : file;
+      if(fs.statSync(dest).isDirectory()) dest=require('node:path').join(dest,'index.html');
       assert(fs.existsSync(dest),tag);
       if(anchor) assert(fs.readFileSync(dest,'utf8').includes('id="'+anchor+'"'),tag);
     }
   }
-  assert.equal(html.match(/<nav>(.*?)<\/nav>/)[1].match(/<a /g).length,4);
+  assert.equal(html.match(/<nav>(.*?)<\/nav>/)[1].match(/<a /g).length,5);
 }
 for (const form of [3,5,9,10]){
   let count=0;
@@ -106,7 +107,7 @@ for (const form of [3,5,9,10]){
 }
 console.log('Navigation and static particle checks passed');
 const html = fs.readFileSync('index.html','utf8');
-const heroMarkup = html.split('<div class="hero">')[1].split('</div>')[0];
+const heroMarkup = html.split('<div class="hero">')[1].split('<figure')[0];
 assert.equal(heroMarkup.match(/<canvas/g).length,1);
 assert(html.includes('github.svg'));
 async function checkCopy(mode){
@@ -153,3 +154,30 @@ for(const id of [3,5,9,10]){
   assert.equal(expanded,'false');
 }
 console.log('Side navigation checks passed');
+
+async function verifyLog(){
+  const versions={querySelectorAll:()=>[]},status={};
+  const t={pending:'Pending',latest:'Latest',saved:'Offline'};
+  let refresh,source;
+  const context=vm.createContext({
+    get:id=>id==='versions'?versions:status,root:{lang:'en'},messages:{en:t},
+    URL,AbortController,setTimeout,clearTimeout,addEventListener:(_,fn)=>refresh=fn,
+    fetch:async()=>({ok:true,text:async()=>source})
+  });
+  for(const name of ['snapshot.js','changelog.js'])vm.runInContext(fs.readFileSync(name,'utf8'),context);
+  context.renderLog(t);
+  const html=versions.innerHTML;
+  assert.equal(html.match(/<details /g).length,17);
+  assert.deepEqual(html.match(/<details [^>]+ open>/g),['<details id="v0.3.3" open>']);
+  assert(html.includes('blob/main/docs/EXP10_RUNTIME.md'));
+  source='## [Unreleased]\n- test\n## [0.4.0] - 2027-01-01\n- <img src=x> [bad](javascript:alert)\n## [0.3.3]\n- old';
+  await refresh();
+  assert(versions.innerHTML.includes('id="v0.4.0" open'));
+  assert(!versions.innerHTML.includes('<img')&&!versions.innerHTML.includes('javascript:'));
+  source='unavailable';
+  await refresh();
+  assert.equal(status.textContent,'Offline');
+  assert(versions.innerHTML.includes('id="v0.4.0" open'));
+  console.log('Changelog checks passed');
+}
+verifyLog();

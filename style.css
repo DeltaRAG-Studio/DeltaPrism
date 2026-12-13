@@ -491,3 +491,27 @@ canvas.object{
          max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));gap:12px}
   footer address{order:3;flex-basis:100%}
 }
+
+/* Release history */
+nav a[aria-current=page]{color:var(--accent)}
+.history{width:min(850px,90%);margin:clamp(44px,8vw,110px) auto}
+.history h1{font-size:clamp(42px,6vw,80px);letter-spacing:-.04em}
+.log-meta{display:flex;flex-wrap:wrap;gap:12px 24px;color:var(--dim);margin:22px 0 42px;font-size:14px}
+.history details{border-top:1px solid var(--line);border-bottom:none}
+.history summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:24px 0;list-style:none}
+.history summary::-webkit-details-marker{display:none}
+.history summary strong{font-weight:500;font-size:clamp(19px,3vw,26px)}
+.history summary span{color:var(--accent);background:var(--panel);border-radius:24px;padding:5px 10px;font-size:13px}
+.history time{margin-left:auto;color:var(--dim);font-size:14px}
+.history details>div{line-height:1.75;font-size:16px;padding-bottom:28px;overflow-wrap:anywhere}
+.history h2{font-size:22px;letter-spacing:-.02em;margin:28px 0 12px}
+.history ul{padding-left:1.25em}
+.history li{margin-bottom:12px}
+.history li::marker{color:var(--accent)}
+.history code{background:var(--panel);padding:2px 4px;border-radius:4px;font-size:.88em}
+@media(max-width:600px){
+ .history summary{flex-wrap:wrap;gap:8px}
+ .history time{font-size:12px}
+ nav{row-gap:0}
+}
+.history li a{color:var(--accent);text-underline-offset:3px}
