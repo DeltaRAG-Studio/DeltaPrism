@@ -96,20 +96,27 @@ nav a{padding-block:11px;line-height:1.35}
 [data-theme=dark] .brand img,
 [data-theme=dark] .github img{filter:invert(1)}
 
-/* 4 — hero ------------------------------------------------------------------ */
+/* 4 — hero ------------------------------------------------------------------
+   首屏高度 = 100vh - header。这里刻意用 vh 而不是 svh/dvh：
+   1) vh 在手机上取的是「浏览器 UI 收起」的高度，所以动画块会一直画到屏幕
+      物理底边、盖住底部导航栏/地址栏——下面那屏不会漏出来一条视频；
+   2) svh/dvh 在 iOS 15.4 之前、微信 X5 内核、部分安卓 WebView 不被支持，
+      整条 min-height 会被丢弃，首屏直接塌掉。
+   动画是 flex 里的最后一项 + margin-top:auto：内容贴顶，动画贴底并吃满剩余高度。 */
 .hero{
-  /* 用 --view-h（JS 实测的可视高度）而不是 svh：iOS 15.4 之前、微信 X5 内核、
-     部分安卓 WebView 不认识 svh，整条 min-height 会被丢弃，首屏就填不满。 */
-  --wave:calc(var(--view-h, 100vh) * .46);
-  position:relative;isolation:isolate;
+  --pad:24px;
+  position:relative;
   display:flex;flex-direction:column;align-items:center;
-  min-height:calc(var(--view-h, 100vh) - var(--header-h));
-  padding:clamp(56px,10vh,150px) 24px calc(var(--wave) + 8px);
+  min-height:calc(100vh - var(--header-h));
+  padding:clamp(48px,9vh,140px) var(--pad) 0;
   text-align:center;
 }
 .hero canvas{
-  position:absolute;left:0;right:0;bottom:0;top:auto;
-  width:100%;height:var(--wave);z-index:-1;pointer-events:none;
+  flex:none;align-self:stretch;
+  width:calc(100% + var(--pad) * 2);
+  height:clamp(210px,42vh,460px);
+  margin:auto calc(var(--pad) * -1) 0;
+  pointer-events:none;
 }
 .hero h1{font-size:clamp(66px,8vw,130px);animation:enter .65s ease-out backwards}
 .hero p{
@@ -117,14 +124,13 @@ nav a{padding-block:11px;line-height:1.35}
   font-size:clamp(21px,2.1vw,36px);letter-spacing:-.035em;line-height:1.3;
   text-wrap:balance;
 }
-.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.ghost{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
-  min-height:50px;padding:13px 24px;border-radius:99px;
-  border:1px solid var(--line);color:var(--ink);background:transparent;
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px}
+.watch{
+  display:inline-flex;align-items:center;gap:.45em;
+  min-height:44px;padding:6px 2px;color:var(--ink);
 }
-.ghost:hover{background:var(--panel);opacity:1;text-decoration:none}
-.ghost .icon{width:16px;height:16px;flex:none;margin-left:-.15em}
+.watch:hover{color:var(--accent);text-decoration:none}
+.watch .icon{width:16px;height:16px;flex:none}
 
 /* 5 — sections -------------------------------------------------------------- */
 section{
@@ -274,7 +280,7 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
 /* table of contents */
 .toc{
   position:fixed;left:3vw;top:50%;transform:translateY(-50%);z-index:5;
-  width:174px;max-height:calc(var(--view-h, 100vh) - 180px);overflow-y:auto;
+  width:174px;max-height:calc(100vh - 180px);overflow-y:auto;
   display:grid;font-size:14px;line-height:1.45;color:var(--dim);
 }
 .toc strong{font-weight:600;color:var(--ink);padding:0 0 14px 14px}
@@ -304,7 +310,7 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
     bottom:calc(66px + env(safe-area-inset-bottom));
     transform:none;padding:16px;width:min(260px,90vw);
     background:var(--surface);border:1px solid var(--line);border-radius:14px;
-    box-shadow:0 6px 26px #0002;max-height:calc(var(--view-h, 100vh) - 120px);
+    box-shadow:0 6px 26px #0002;max-height:calc(100vh - 120px);
   }
   .toc-toggle[aria-expanded=true]+.toc{display:grid}
   .toc-toggle[aria-expanded=true]{color:var(--accent)}
@@ -355,7 +361,7 @@ canvas.object{
 /* motion ------------------------------------------------------------------- */
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  .pill,.ghost,button{transition:opacity .18s,color .18s,background-color .18s,transform .18s}
+  .pill,.watch,button{transition:opacity .18s,color .18s,background-color .18s,transform .18s}
   #experiments span{transition:transform .28s,color .3s}
   #experiments a:hover span{transform:translateX(10px)}
   #scores i{transform-origin:left;animation:stretch .8s ease-out}
@@ -368,28 +374,20 @@ canvas.object{
    Tablet: the copy is centred between the header and the wave instead of
    hugging the top, which otherwise leaves a tall empty band on portrait iPads.
    --------------------------------------------------------------------------- */
-@media(max-width:999px){
-  .hero{justify-content:center;padding-top:min(12vh,90px)}
-}
-
-/* Laptop-height windows: keep a breathing gap between the buttons and the wave. */
+/* 矮窗口（笔记本 700-760、横屏手机）：动画让出高度，文案同步缩小。 */
 @media(min-width:701px) and (max-height:760px){
-  .hero{--wave:calc(var(--view-h, 100vh) * .36);padding-top:clamp(40px,7vh,96px)}
-  .hero h1{font-size:clamp(58px,7vw,112px)}
-  .hero p{font-size:clamp(20px,1.9vw,30px);margin:14px auto 26px}
+  .hero{padding-top:clamp(36px,6.5vh,80px)}
+  .hero canvas{height:clamp(180px,38vh,340px)}
+  .hero h1{font-size:clamp(56px,7vw,108px)}
+  .hero p{font-size:clamp(20px,1.9vw,28px);margin:12px auto 22px}
 }
-
-/* Landscape phones (must come after the laptop rule so it wins): the viewport is only ~390px tall, so scale the whole block. */
 @media(max-height:560px){
-  .hero{
-    --wave:calc(var(--view-h, 100vh) * .32);
-    justify-content:center;
-    padding:24px 20px calc(var(--wave) + 6px);
-  }
-  .hero h1{font-size:clamp(34px,5.4vw,62px)}
-  .hero p{font-size:clamp(15px,2vw,21px);margin:8px auto 16px;line-height:1.4}
-  .hero .cta{gap:10px}
-  .cta .pill,.cta .ghost{min-height:42px;padding:9px 18px}
+  .hero{padding-top:20px}
+  .hero canvas{height:clamp(110px,32vh,220px)}
+  .hero h1{font-size:clamp(32px,5.4vw,58px)}
+  .hero p{font-size:clamp(15px,2vw,20px);margin:6px auto 12px;line-height:1.4}
+  .hero .cta{gap:8px 16px}
+  .cta .pill{min-height:40px;padding:9px 18px}
 }
 
 /* ---------------------------------------------------------------------------
@@ -397,12 +395,13 @@ canvas.object{
    composition stays untouched.
    --------------------------------------------------------------------------- */
 @media(max-width:700px){
-  :root{--header-h:100px}
+  :root{--header-h:calc(100px + env(safe-area-inset-top, 0px))}
 
   header{
     grid-template-columns:auto minmax(0,1fr);
     height:auto;gap:2px 8px;
-    padding:9px max(16px,3%,env(safe-area-inset-right)) 9px max(16px,3%,env(safe-area-inset-left));
+    padding:max(9px,env(safe-area-inset-top)) max(16px,3%,env(safe-area-inset-right))
+            9px max(16px,3%,env(safe-area-inset-left));
   }
   .brand{grid-area:1/1;font-size:18px;gap:7px;letter-spacing:-.6px}
   .brand img{width:26px;height:26px}
@@ -414,18 +413,17 @@ canvas.object{
   }
   nav a{padding-block:9px;white-space:nowrap}
 
-  .hero{
-    --wave:calc(var(--view-h, 100vh) * .22);
-    justify-content:center;text-align:center;
-    padding:34px 20px calc(var(--wave) + 28px);
-  }
-  .hero h1{font-size:clamp(44px,15.5vw,88px)}
+  /* 与参考截图一致：文案贴顶（标题约 26% 屏高），动画占下方约 42% 屏高并画到屏幕底边。 */
+  .hero{--pad:20px;padding:clamp(18px,5.6vh,52px) var(--pad) 0}
+  .hero canvas{height:clamp(180px,42vh,400px)}
+  .hero h1{font-size:clamp(46px,16.9vw,84px)}
   .hero p{
-    margin:14px auto 26px;font-size:clamp(17px,4.7vw,21px);
-    line-height:1.5;letter-spacing:-.02em;
+    margin:14px auto 24px;font-size:clamp(19px,5.4vw,24px);
+    line-height:1.45;letter-spacing:-.02em;
   }
-  .cta{gap:10px;width:100%}
-  .cta .pill,.cta .ghost{flex:1 1 0;max-width:210px;min-height:46px;padding:12px 16px}
+  .cta{gap:10px 18px}
+  .cta .pill{min-height:47px;padding:12px 24px}
+  .watch{font-size:15px;min-height:44px}
 
   section{width:calc(100% - 40px);padding:56px 0}
   section p{font-size:17px;line-height:1.62;letter-spacing:-.01em;margin:20px 0}
