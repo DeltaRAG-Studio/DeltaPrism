@@ -21,7 +21,8 @@ function draw(t=0){
   const dark=root.dataset.theme==='dark';
   const columns=Math.min(210,Math.ceil(w/6));
   // Continue the grid below the fold so troughs cannot expose a blank band.
-  const rows=w<1000?104:68;
+  const baseHeight=canvas.parentElement.clientHeight || h;
+  const rows=w<1000 ? Math.ceil(104 + (h-baseHeight)*100/baseHeight) : 68;
   for(let j=0;j<rows;j++){
     const z=j/67, depth=Math.min(z,1);
     ctx.fillStyle='hsl('+(j>=43&&j<=50?195-(j-43)*27:196+46*depth)+',93%,'+(dark?72:47)+'%)';
@@ -30,7 +31,7 @@ function draw(t=0){
     for(let i=-2;i<=columns+2;i++){
       const u=i/columns;
       const x=u*w+Math.sin(phase+z*6)*4;
-      const y=h*(.34+.67*z+.21*Math.sin(6*u+4*depth+phase)+.10*Math.cos(11*u-3*depth-phase*.7)
+      const y=baseHeight*(.34+.67*z+.21*Math.sin(6*u+4*depth+phase)+.10*Math.cos(11*u-3*depth-phase*.7)
         -.13*Math.exp(-65*(u-cursor)**2)*Math.sin(depth*5));
       const radius=(.65+depth*1.05)*(1+.19*Math.sin(i*12+j*4+phase*4));
       ctx.moveTo(x+radius,y);
@@ -39,11 +40,11 @@ function draw(t=0){
     ctx.fill();
   }
 }
-canvas.parentElement.onpointermove=e=>{
+canvas.closest('.hero').onpointermove=e=>{
   const box=canvas.getBoundingClientRect();
   target=e.clientY>=box.top?(e.clientX-box.left)/box.width:-1;
 };
-canvas.parentElement.onpointerleave=()=>target=-1;
+canvas.closest('.hero').onpointerleave=()=>target=-1;
 new ResizeObserver(()=>draw()).observe(canvas);
 new MutationObserver(()=>draw()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw()}).observe(canvas);

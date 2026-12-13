@@ -114,12 +114,17 @@ nav a{padding-block:11px;line-height:1.35}
   padding:clamp(48px,9vh,140px) var(--pad) 0;
   text-align:center;
 }
-.hero canvas{
+.hero .wave-frame{
   flex:none;align-self:stretch;
   width:calc(100% + var(--pad) * 2);
   height:clamp(210px,42vh,460px);
   margin:auto calc(var(--pad) * -1) 0;
   pointer-events:none;
+}
+.wave-frame{position:relative}
+.wave-frame canvas{
+  position:absolute;inset:0 auto auto 0;display:block;width:100%;
+  height:calc(100% + var(--wave-extension,0px));
 }
 .hero h1{font-size:clamp(66px,8vw,130px);animation:enter .65s ease-out backwards}
 .hero p{
@@ -387,18 +392,18 @@ canvas.object{
   .hero > *{flex:none}
   /* order 让画布排到 ::after 之后：第二段空隙才落在「文案」与「动画」之间，
      否则 ::after 会跑到画布下面，把动画顶离屏幕底边。 */
-  .hero canvas{order:1;height:clamp(170px,38vh,430px);margin:0 calc(var(--pad) * -1)}
+  .hero .wave-frame{order:1;height:clamp(170px,38vh,430px);margin:0 calc(var(--pad) * -1)}
 }
 
 /* 矮窗口（笔记本 700-760、横屏手机）：动画让出高度，文案同步缩小。
    放在上一条之后，才能在短屏上覆盖它的高度与留白。 */
 @media(max-height:760px){
-  .hero canvas{height:clamp(150px,34vh,340px)}
+  .hero .wave-frame{height:clamp(150px,34vh,340px)}
   .hero h1{font-size:clamp(46px,7vw,104px)}
   .hero p{font-size:clamp(19px,1.9vw,26px);margin:12px auto 20px}
 }
 @media(max-height:560px){
-  .hero canvas{height:clamp(100px,30vh,200px)}
+  .hero .wave-frame{height:clamp(100px,30vh,200px)}
   .hero h1{font-size:clamp(32px,5.4vw,58px)}
   .hero p{font-size:clamp(15px,2vw,20px);margin:6px auto 12px;line-height:1.4}
   .hero .cta{gap:8px 16px}
@@ -507,17 +512,29 @@ nav a[aria-current=page]{color:var(--accent)}
 .history li a{color:var(--accent);text-underline-offset:3px}
 
 @media(max-width:999px){
-  .landing{overflow:visible}
+  /* Reserve the overscan outside the flex layout. The canvas alone paints
+     into this space, so extra toolbar height never shifts the copy. */
+  .landing{
+    --wave-extension:0px;
+    box-sizing:content-box;
+    padding-bottom:var(--wave-extension);
+  }
+  @supports (padding-bottom:env(safe-area-inset-bottom)){
+    .landing{--wave-extension:calc(max(0px,100vh - var(--landing-height,100vh)) + env(safe-area-inset-bottom,0px))}
+  }
+  @supports (height:100lvh) and (height:100dvh){
+    .landing{--wave-extension:calc(max(0px,100lvh - 100dvh) + env(safe-area-inset-bottom,0px))}
+  }
   .hero{flex:1 0 auto;min-width:0}
-  .hero canvas{flex:0 1 auto;min-height:84px;display:block}
+  .hero .wave-frame{flex:0 1 auto;min-height:84px;display:block}
   @supports (height:100dvh){
-    .hero canvas{height:clamp(110px,36dvh,430px)}
+    .hero .wave-frame{height:clamp(110px,36dvh,430px)}
   }
 }
 @media(max-width:999px) and (max-height:660px){
   .hero h1{font-size:clamp(36px,12vw,56px)}
   .hero p{margin:12px auto 16px;font-size:17px;line-height:1.35}
-  .hero canvas{height:26vh;height:26dvh}
+  .hero .wave-frame{height:26vh;height:26dvh}
 }
 #changelog .log-meta{margin:18px 0 24px}
 #changelog .log-meta a{color:var(--accent)}

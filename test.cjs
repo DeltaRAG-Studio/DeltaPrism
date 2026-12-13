@@ -189,12 +189,13 @@ async function verifyLog(){
 verifyLog();
 
 // Sample the actual drawing code across mobile widths and animation phases.
-assert.match(html,/class="landing">[\s\S]*?<header>[\s\S]*?<canvas[^>]*><\/canvas>\s*<\/div>\s*<\/div>\s*<main class="home">\s*<figure id="movie">/);
-for(const [width,height] of [[320,148],[390,304],[430,335],[844,102]]){
+assert.match(html,/class="landing">[\s\S]*?<header>[\s\S]*?<div class="wave-frame"><canvas[^>]*><\/canvas><\/div>\s*<\/div>\s*<\/div>\s*<main class="home">\s*<figure id="movie">/);
+for(const [width,baseHeight,toolbar,safe] of [[320,148,0,0],[390,304,96,34],[430,335,0,34],[844,102,54,21]]){
+  const height=baseHeight+toolbar+safe;
   const bins=new Set();
   const ctx={setTransform(){},clearRect(){bins.clear()},beginPath(){},moveTo(){},fill(){},
     arc(x,y){if(x>=0&&x<width&&y>=height-7&&y<=height) bins.add(Math.floor(x/width*8))}};
-  const canvas={clientWidth:width,clientHeight:height,parentElement:{},getContext:()=>ctx};
+  const canvas={clientWidth:width,clientHeight:height,parentElement:{clientHeight:baseHeight},closest:()=>({}),getContext:()=>ctx};
   class Observer{observe(){}}
   const context=vm.createContext({
     document:{querySelector:()=>canvas,addEventListener(){}},root:{dataset:{theme:'dark'}},
