@@ -1,81 +1,82 @@
-// Project points in camera space, sorting by depth for translucent surfaces.
-for (const surface of document.querySelectorAll('canvas.object')) {
-  const context = surface.getContext('2d');
-  const mode = Number(surface.dataset.form || document.documentElement.dataset.experiment);
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+// Keep model-space points between frames. Project into reusable depth bands
+// instead of allocating, sorting and painting thousands of separate paths.
+for (const canvas of document.querySelectorAll('canvas.object')) {
+  const mode = Number(canvas.dataset.form || document.documentElement.dataset.experiment);
   const {sin,cos,PI} = Math;
-  let frame,visible=false,previous=-100,xTilt=0,yTilt=0;
-  const zone=surface;
-  zone.addEventListener('pointermove',event=>{
-    const rect=zone.getBoundingClientRect();
-    xTilt=(event.clientX-rect.left)/rect.width-.5;
-    yTilt=(event.clientY-rect.top)/rect.height-.5;
-  });
-  zone.addEventListener('pointerleave',()=>{xTilt=yTilt=0});
-  function paint(ms=0){
-    cancelAnimationFrame(frame);
-    if (!visible || document.hidden) return;
-    if(!still.matches) frame=requestAnimationFrame(paint);
-    if(ms && ms-previous<40) return;
-    previous=ms;
-    const w=surface.clientWidth,h=surface.clientHeight,d=Math.min(devicePixelRatio,2);
-    if(surface.width!==Math.round(w*d)||surface.height!==Math.round(h*d)){
-      surface.width=Math.round(w*d);
-      surface.height=Math.round(h*d);
-      context.setTransform(d,0,0,d,0,0);
-    }
-    context.clearRect(0,0,w,h);
-    const t=still.matches?0:ms*.00055;
-    const yaw=.38+.52*sin(t)+(still.matches?0:xTilt*.65);
-    const pitch=-.23+.14*cos(t)+(still.matches?0:yTilt*.5);
-    const scale=Math.min(w/4.6,h/2.95);
-    const points=[];
-    function dot(x,y,z,color,size=1.5){
-      const a=x*cos(yaw)+z*sin(yaw), b=z*cos(yaw)-x*sin(yaw);
-      const depth=y*sin(pitch)+b*cos(pitch);
-      const k=5/(5-depth);
-      points.push([depth,w/2+a*k*scale,h/2+(y*cos(pitch)-b*sin(pitch))*scale*k,color,k*size]);
-    }
-    if(mode===3){
-      // Equilateral prism, with particles following each edge.
-      for(let edge=0;edge<3;edge++){
-        const a=edge*2*PI/3,b=a+2*PI/3;
-        for(let i=0;i<60;i++)for(let j=0;j<=16;j++){
-          const u=i/60;
-          const border=j===0||j===16||i===0;
-          dot(sin(a)*(1-u)+sin(b)*u,.15-cos(a)*(1-u)-cos(b)*u,(j-8)/12,
-            border?225:188+edge*32, border?2.1:1);
-        }
-      }
-    } else if(mode===9){
-      for(let i=0;i<230;i++)for(let strand=0;strand<2;strand++){
-        const a=i/22+t+strand*PI;
-        dot((i-115)/62,.68*sin(a),.68*cos(a),strand?255:190,2.1);
-        if(i%7===0 && strand===0)for(let j=-7;j<8;j++)
-          dot((i-115)/62,j*.08*sin(a),j*.08*cos(a),215,1);
-      }
-    } else {
-      // Stacked document planes with a travelling highlighted line.
-      for(let j=-2;j<=2;j++)for(let i=-16;i<=16;i++)for(let l=-11;l<=11;l++){
-        const edge=Math.abs(i)===16||Math.abs(l)===11;
-        if(!edge && (l%3 || Math.abs(i)>13))continue;
-        const active=j===Math.round(2*sin(t));
-        const spread=.34+.055*cos(t);
-        dot(i*.064+(active?.3:0),j*spread+l*.019,l*.073,
-          active?(mode===10?159:266):205,active?1.9:1.15);
+  const points = [];
+  function dot(x,y,z,hue,r,layer=0) {
+    points.push({x,y,z,hue,r,layer,px:0,py:0,radius:0,next:null});
+  }
+  if (mode === 3) {
+    for (let edge=0; edge<3; edge++) {
+      const a=edge*2*PI/3, b=a+2*PI/3;
+      for (let i=0; i<60; i++) for (let j=0; j<=16; j++) {
+        const u=i/60, border=j===0 || j===16 || i===0;
+        dot(sin(a)*(1-u)+sin(b)*u, .15-cos(a)*(1-u)-cos(b)*u,
+          (j-8)/12, border?225:188+edge*32, border?2.1:1);
       }
     }
-    const dark=document.documentElement.dataset.theme==='dark';
-    for(const [z,x,y,hue,r] of points.sort((a,b)=>a[0]-b[0])){
-      context.fillStyle='hsla('+hue+',90%,'+(dark?74:41)+'%,'+Math.min(1,.68+z*.24)+')';
-      context.beginPath();
-      context.arc(x,y,r,0,2*PI);
-      context.fill();
+  } else if (mode === 9) {
+    for (let i=0; i<230; i++) {
+      const a=i/22, x=(i-115)/62;
+      dot(x,.68*sin(a),.68*cos(a),190,2.1);
+      dot(x,-.68*sin(a),-.68*cos(a),255,2.1);
+      if (i%7===0) for (let j=-7; j<8; j++) dot(x,j*.08*sin(a),j*.08*cos(a),215,1);
+    }
+  } else {
+    for (let j=-2; j<=2; j++) for (let i=-16; i<=16; i++) for (let l=-11; l<=11; l++) {
+      const edge=Math.abs(i)===16 || Math.abs(l)===11;
+      if (edge || (!(l%3) && Math.abs(i)<=13)) dot(i*.064,l*.019,l*.073,205,1.15,j);
     }
   }
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;paint()}).observe(surface);
-  new ResizeObserver(()=>paint()).observe(surface);
-  new MutationObserver(()=>paint()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  still.addEventListener('change',()=>paint());
-  document.addEventListener('visibilitychange',()=>paint());
+  const planes = mode === 5 || mode === 10;
+  const highlight = mode === 10 ? 159 : 266;
+  const hues = [...new Set(points.map(p=>p.hue))];
+  if (planes) hues.push(highlight);
+  // Paint far to near, quantizing opacity in .03 increments.
+  const bands = Array.from({length:32}, (_,i)=>({
+    alpha:Math.min(1,.68+(i-15.5)*.03),
+    groups:hues.map(hue=>({head:null,light:'hsl('+hue+',90%,41%)',dark:'hsl('+hue+',90%,74%)'}))
+  }));
+  for (const p of points) p.group = hues.indexOf(p.hue);
+
+  animateParticles(canvas, canvas, (ctx,{w,h},ms,x,y,strength,dark) => {
+    const t=ms*.00055, st=sin(t), ct=cos(t);
+    const yaw=.38+.52*st+x*strength*.65, pitch=-.23+.14*ct+y*strength*.5;
+    const sy=sin(yaw), cy=cos(yaw), sp=sin(pitch), cp=cos(pitch);
+    const scale=Math.min(w/4.6,h/2.95);
+    for (const p of points) {
+      let u=p.x, v=p.y, z=p.z, r=p.r, group=p.group;
+      if (mode === 9) {
+        v=p.y*ct+p.z*st;
+        z=p.z*ct-p.y*st;
+      } else if (planes) {
+        const active=Math.max(0,1-Math.abs(p.layer-2*st));
+        u+=.3*active;
+        v+=p.layer*(.34+.055*ct);
+        r+=.75*active;
+        if (active>.5) group=1;
+      }
+      const a=u*cy+z*sy, b=z*cy-u*sy;
+      const depth=v*sp+b*cp, k=5/(5-depth);
+      p.px=w/2+a*k*scale;
+      p.py=h/2+(v*cp-b*sp)*scale*k;
+      p.radius=k*r;
+      const bucket=bands[Math.max(0,Math.min(31,Math.floor(16+depth*8)))].groups[group];
+      p.next=bucket.head;
+      bucket.head=p;
+    }
+    for (const band of bands) for (const group of band.groups) {
+      if (!group.head) continue;
+      ctx.globalAlpha=band.alpha;
+      ctx.fillStyle=dark ? group.dark : group.light;
+      ctx.beginPath();
+      for (let p=group.head; p; p=p.next) {
+        ctx.moveTo(p.px+p.radius,p.py);
+        ctx.arc(p.px,p.py,p.radius,0,2*PI);
+      }
+      ctx.fill();
+      group.head=null;
+    }
+  });
 }

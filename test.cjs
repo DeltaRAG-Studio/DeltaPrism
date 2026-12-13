@@ -90,13 +90,14 @@ for(const file of ['index.html','changelog.html',...[3,5,9,10].map(id=>'experime
   }
   assert.equal(html.match(/<nav>(.*?)<\/nav>/)[1].match(/<a /g).length,5);
 }
+const particleClock=fs.readFileSync('particles.js','utf8');
 for (const form of [3,5,9,10]){
   let count=0;
   const surface={dataset:{form},clientWidth:375,clientHeight:175,
     classList:{contains:()=>false},addEventListener(){},
-    getContext:()=>({setTransform(){},clearRect(){},beginPath(){},fill(){},
+    getContext:()=>({setTransform(){},clearRect(){},beginPath(){},fill(){},moveTo(){},
       arc(x,y,r){assert(Number.isFinite(x+y+r));count++}})};
-  vm.runInNewContext(fs.readFileSync('objects.js','utf8'),{
+  vm.runInNewContext(particleClock+fs.readFileSync('objects.js','utf8'),{
     document:{querySelectorAll:()=>[surface],documentElement:{dataset:{}},addEventListener(){}},
     matchMedia:()=>({matches:true,addEventListener(){}}),devicePixelRatio:2,
     cancelAnimationFrame(){},requestAnimationFrame(){assert.fail('reduced motion')},
@@ -195,14 +196,14 @@ for(const [width,baseHeight,toolbar,safe] of [[320,148,0,0],[390,304,96,34],[430
   const bins=new Set();
   const ctx={setTransform(){},clearRect(){bins.clear()},beginPath(){},moveTo(){},fill(){},
     arc(x,y){if(x>=0&&x<width&&y>=height-7&&y<=height) bins.add(Math.floor(x/width*8))}};
-  const canvas={clientWidth:width,clientHeight:height,parentElement:{clientHeight:baseHeight},closest:()=>({}),getContext:()=>ctx};
+  const canvas={clientWidth:width,clientHeight:height,parentElement:{clientHeight:baseHeight},closest:()=>({addEventListener(){}}),getContext:()=>ctx};
   class Observer{observe(){}}
   const context=vm.createContext({
-    document:{querySelector:()=>canvas,addEventListener(){}},root:{dataset:{theme:'dark'}},
-    matchMedia:()=>({matches:false}),devicePixelRatio:2,requestAnimationFrame(){},cancelAnimationFrame(){},
-    ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:Observer
+    document:{querySelector:()=>canvas,addEventListener(){},documentElement:{dataset:{theme:'dark'}}},
+    matchMedia:()=>({matches:false,addEventListener(){}}),devicePixelRatio:2,requestAnimationFrame(cb){context.draw=cb},cancelAnimationFrame(){},
+    ResizeObserver:Observer,IntersectionObserver:class extends Observer{constructor(cb){super();cb([{isIntersecting:true}])}},MutationObserver:Observer
   });
-  vm.runInContext(fs.readFileSync('waves.js','utf8'),context);
+  vm.runInContext(particleClock+fs.readFileSync('waves.js','utf8'),context);
   for(let t=0;t<16000;t+=1000){
     context.draw(t);
     assert.equal(bins.size,8,'Bottom edge coverage at '+width+'px, '+t+'ms');
@@ -212,7 +213,7 @@ console.log('Mobile particle coverage passed');
 
 const pictographs=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3]/u;
 for(const file of ['index.html','changelog.html','site.js','style.css','extra.js','locales.js',
-  'experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+  'player.js','particles.js','objects.js','waves.js','interactions.js','experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
   assert(!pictographs.test(fs.readFileSync(file,'utf8')),file);
 }
 const logTest=vm.createContext({logSnapshot:'',addEventListener(){}});
@@ -221,3 +222,49 @@ const entry=logTest.parseLog('## [1.2.3]\n### Added\n- \u{1F680} \u{1F1E9}\u{1F1
 assert(!pictographs.test(logTest.logBody(entry.lines)));
 assert(logTest.logBody(entry.lines).includes('Fix #12'));
 console.log('Icon and remote text checks passed');
+
+// Drive the real particle clock with 90 Hz timestamps, not a wall-clock FPS
+// assertion. High frequency pointer input must not force extra layout reads.
+{
+  const events={};
+  let pending, intersect, draws=0, reads=0;
+  const canvas={
+    clientWidth:400,clientHeight:200,
+    getContext:()=>({setTransform(){},clearRect(){draws++}}),
+    getBoundingClientRect(){reads++;return {left:0,top:0,width:400,height:200}},
+    addEventListener:(name,fn)=>events[name]=fn
+  };
+  const doc={documentElement:{dataset:{}},addEventListener:(name,fn)=>events[name]=fn};
+  const motion={matches:false,addEventListener:(name,fn)=>events[name]=fn};
+  class Observer {observe(){}}
+  const context=vm.createContext({
+    document:doc,devicePixelRatio:2,matchMedia:()=>motion,
+    requestAnimationFrame(cb){assert(!pending);pending=cb;return 1},
+    cancelAnimationFrame(){pending=null},
+    IntersectionObserver:class extends Observer{constructor(cb){super();intersect=cb}},
+    ResizeObserver:Observer,MutationObserver:Observer
+  });
+  vm.runInContext(particleClock,context);
+  context.animateParticles(canvas,canvas,()=>{});
+  assert(!pending);
+  intersect([{isIntersecting:true}]);
+  for(let i=0;i<90;i++){
+    for(let j=0;j<5;j++)events.pointermove({clientX:i+j,clientY:50,pointerType:'mouse'});
+    const callback=pending;
+    pending=null;
+    callback(i*1000/90);
+  }
+  assert.equal(draws,90);
+  assert.equal(reads,90);
+  doc.hidden=true;events.visibilitychange();
+  assert(!pending);
+  doc.hidden=false;events.visibilitychange();
+  assert(pending);
+  intersect([{isIntersecting:false}]);
+  assert(!pending);
+  motion.matches=true;events.change();
+  intersect([{isIntersecting:true}]);
+  assert.equal(draws,91);
+  assert(!pending);
+  console.log('Particle clock checks passed');
+}
