@@ -156,11 +156,12 @@ for(const id of [3,5,9,10]){
 console.log('Side navigation checks passed');
 
 async function verifyLog(){
+  let home=false;
   const versions={querySelectorAll:()=>[]},status={};
   const t={pending:'Pending',latest:'Latest',saved:'Offline'};
   let refresh,source;
   const context=vm.createContext({
-    get:id=>id==='versions'?versions:status,root:{lang:'en'},messages:{en:t},
+    get:id=>id==='versions'?(home?null:versions):id==='latest-release'?(home?versions:null):status,root:{lang:'en'},messages:{en:t},
     URL,AbortController,setTimeout,clearTimeout,addEventListener:(_,fn)=>refresh=fn,
     fetch:async()=>({ok:true,text:async()=>source})
   });
@@ -178,7 +179,12 @@ async function verifyLog(){
   await refresh();
   assert.equal(status.textContent,'Offline');
   assert(versions.innerHTML.includes('id="v0.4.0" open'));
-  console.log('Changelog checks passed');
+  home=true;
+  context.renderLog(t);
+  assert.equal(versions.innerHTML.match(/<details /g).length,1);
+  assert(versions.innerHTML.includes('id="v0.4.0" open'));
+  assert(!versions.innerHTML.includes('pending')&&!versions.innerHTML.includes('0.3.3'));
+  console.log('Changelog and homepage checks passed');
 }
 verifyLog();
 

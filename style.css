@@ -519,3 +519,7 @@ nav a[aria-current=page]{color:var(--accent)}
   .hero p{margin:12px auto 16px;font-size:17px;line-height:1.35}
   .hero canvas{height:26vh;height:26dvh}
 }
+#changelog .log-meta{margin:18px 0 24px}
+#changelog .log-meta a{color:var(--accent)}
+#latest-release{width:100%;margin:0}
+#latest-release details>div{padding-bottom:0}

@@ -52,10 +52,11 @@ function logBody(lines){
 }
 let versions=parseLog(logSnapshot), offline=false;
 function renderLog(t){
-  const container=get('versions');
+  const archive=get('versions');
+  const container=archive || get('latest-release');
   const previous=new Map([...container.querySelectorAll('details')].map(el=>[el.id,el.open]));
   const latest=versions.find(v=>/^\d/.test(v.name));
-  container.innerHTML=versions.map(v=>{
+  container.innerHTML=(archive?versions:[latest]).map(v=>{
     const released=/^\d/.test(v.name);
     const id=released?'v'+v.name:'pending';
     const expanded=previous.get(id)??(v===latest);
@@ -67,6 +68,10 @@ function renderLog(t){
   get('log-status').textContent=offline?t.saved:'';
 }
 addEventListener('DOMContentLoaded',async()=>{
+  if(get('latest-release')){
+    renderLog(messages[root.lang]);
+    new MutationObserver(()=>renderLog(messages[root.lang])).observe(root,{attributes:true,attributeFilter:['lang']});
+  }
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),9000);
   try{

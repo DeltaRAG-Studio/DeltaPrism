@@ -32,3 +32,8 @@ const logLabels={
 };
 for(const [lang,[changelog,latest,pending,saved]] of Object.entries(logLabels))
   Object.assign(messages[lang],{changelog,latest,pending,saved});
+for(const [lang,label] of Object.entries({
+  en:'View all versions','zh-CN':'查看全部版本','zh-TW':'查看所有版本',
+  ja:'すべてのバージョンを見る',de:'Alle Versionen ansehen',
+  fr:'Voir toutes les versions',es:'Ver todas las versiones'
+})) messages[lang].allVersions=label;
