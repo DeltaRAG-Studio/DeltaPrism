@@ -181,3 +181,24 @@ async function verifyLog(){
   console.log('Changelog checks passed');
 }
 verifyLog();
+
+// Sample the actual drawing code across mobile widths and animation phases.
+assert.match(html,/class="landing">[\s\S]*?<header>[\s\S]*?<canvas[^>]*><\/canvas>\s*<\/div>\s*<\/div>\s*<main class="home">\s*<figure id="movie">/);
+for(const [width,height] of [[320,148],[390,304],[430,335],[844,102]]){
+  const bins=new Set();
+  const ctx={setTransform(){},clearRect(){bins.clear()},beginPath(){},moveTo(){},fill(){},
+    arc(x,y){if(x>=0&&x<width&&y>=height-7&&y<=height) bins.add(Math.floor(x/width*8))}};
+  const canvas={clientWidth:width,clientHeight:height,parentElement:{},getContext:()=>ctx};
+  class Observer{observe(){}}
+  const context=vm.createContext({
+    document:{querySelector:()=>canvas,addEventListener(){}},root:{dataset:{theme:'dark'}},
+    matchMedia:()=>({matches:false}),devicePixelRatio:2,requestAnimationFrame(){},cancelAnimationFrame(){},
+    ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:Observer
+  });
+  vm.runInContext(fs.readFileSync('waves.js','utf8'),context);
+  for(let t=0;t<16000;t+=1000){
+    context.draw(t);
+    assert.equal(bins.size,8,'Bottom edge coverage at '+width+'px, '+t+'ms');
+  }
+}
+console.log('Mobile particle coverage passed');

@@ -77,16 +77,21 @@ function render() {
     '<div>'+name+' · nDCG@'+k+'<b>'+pct(a)+' → '+pct(b)+'</b><i style="--before:'+a+'%;--after:'+b+'%"></i></div>').join('');
 }
 addEventListener('DOMContentLoaded',()=>{
-  // Publish the real header height so the hero can fill exactly one screen,
-  // whatever the nav wraps to at this width and language.
-  const header = document.querySelector('header');
-  const measure = () => {
-    if (header) root.style.setProperty('--header-h', header.offsetHeight + 'px');
-  };
-  measure();
-  addEventListener('resize', measure);
-  addEventListener('orientationchange', () => setTimeout(measure, 120));  // 转屏后 iOS 要等一帧
-  if (header && 'ResizeObserver' in window) new ResizeObserver(measure).observe(header);
+  // Legacy mobile browsers lack dynamic viewport units.
+  if (document.querySelector('.landing') && window.innerHeight &&
+      !window.CSS?.supports('height','100dvh')) {
+    const fit=()=>{
+      const viewport=window.visualViewport;
+      if (viewport && viewport.scale !== 1) return;
+      const height=Math.ceil(viewport?.height || window.innerHeight);
+      if(height>0) root.style.setProperty('--landing-height',height+'px');
+    };
+    fit();
+    window.visualViewport?.addEventListener('resize',fit);
+    addEventListener('resize',fit);
+    addEventListener('pageshow',fit);
+    addEventListener('orientationchange',()=>setTimeout(fit,150));
+  }
 
   for (const key of ['language','theme']) {
     get(key).value = key==='language'?language:theme;

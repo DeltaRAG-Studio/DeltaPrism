@@ -10,7 +10,6 @@
   --surface:#fff; --ink:#101114; --dim:#535d70; --line:#dce1ea;
   --accent:#234bd8; --panel:#edf3ff; --end:#dee8ff;
 
-  /* Measured at runtime (site.js); the values here are the pre-paint estimate. */
   --header-h:78px;
 
   /* Line icons baked into masks so they inherit currentColor and never turn
@@ -31,15 +30,6 @@
 *{box-sizing:border-box}
 html{
   scroll-padding-top:16px;
-  /* 底部安全区（iPhone Home 指示条 / 安卓手势条）。开了 viewport-fit=cover 之后，
-     这块区域属于页面，但有些浏览器里它落在 100vh 之外，首屏动画就停在它上沿，
-     露出一条底色。首屏高度统一加上这个量，动画就能一直铺到物理底边。
-     默认 0px；env() 不支持的老内核（旧 X5 / WebView）走默认值，
-     否则 var() 代入失败会让整条 min-height 变成 auto，首屏直接塌掉。 */
-  --safe-b:0px;
-}
-@supports(padding-bottom:env(safe-area-inset-bottom)){
-  html{--safe-b:env(safe-area-inset-bottom, 0px)}
 }
 body{
   margin:0;background:var(--surface);color:var(--ink);
@@ -107,20 +97,20 @@ nav a{padding-block:11px;line-height:1.35}
 [data-theme=dark] .brand img,
 [data-theme=dark] .github img{filter:invert(1)}
 
-/* 4 — hero ------------------------------------------------------------------
-   首屏高度 = 100vh - header。这里刻意用 vh 而不是 svh/dvh：
-   1) vh 在手机上取的是「浏览器 UI 收起」的高度，所以动画块会一直画到屏幕
-      物理底边、盖住底部导航栏/地址栏——下面那屏不会漏出来一条视频；
-   2) svh/dvh 在 iOS 15.4 之前、微信 X5 内核、部分安卓 WebView 不被支持，
-      整条 min-height 会被丢弃，首屏直接塌掉。
-   动画是 flex 里的最后一项 + margin-top:auto：内容贴顶，动画贴底并吃满剩余高度。
-   末尾再加 --safe-b（底部安全区）：有些浏览器把 Home 指示条那条区域放在 100vh
-   之外，只算 100vh 的话动画会停在它上沿，露出一条底色。 */
+/* Header and hero share one viewport. Wrapping the nav uses space in the
+   same flex column without a second header-height measurement. */
+.landing{
+  display:flex;flex-direction:column;
+  min-height:var(--landing-height,100vh);
+  overflow:hidden;
+}
+@supports (height:100dvh){.landing{min-height:100dvh}}
+.landing>header{flex:none}
 .hero{
   --pad:24px;
   position:relative;
   display:flex;flex-direction:column;align-items:center;
-  min-height:calc(100vh - var(--header-h) + var(--safe-b));
+  flex:1 0 auto;
   padding:clamp(48px,9vh,140px) var(--pad) 0;
   text-align:center;
 }
@@ -515,3 +505,17 @@ nav a[aria-current=page]{color:var(--accent)}
  nav{row-gap:0}
 }
 .history li a{color:var(--accent);text-underline-offset:3px}
+
+@media(max-width:999px){
+  .landing{overflow:visible}
+  .hero{flex:1 0 auto;min-width:0}
+  .hero canvas{flex:0 1 auto;min-height:84px;display:block}
+  @supports (height:100dvh){
+    .hero canvas{height:clamp(110px,36dvh,430px)}
+  }
+}
+@media(max-width:999px) and (max-height:660px){
+  .hero h1{font-size:clamp(36px,12vw,56px)}
+  .hero p{margin:12px auto 16px;font-size:17px;line-height:1.35}
+  .hero canvas{height:26vh;height:26dvh}
+}

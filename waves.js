@@ -20,17 +20,19 @@ function draw(t=0){
   cursor+=((motion.matches?-1:target)-cursor)*.085;
   const dark=root.dataset.theme==='dark';
   const columns=Math.min(210,Math.ceil(w/6));
-  for(let j=0;j<68;j++){
-    const z=j/67;
-    ctx.fillStyle='hsl('+(j>=43&&j<=50?195-(j-43)*27:196+46*z)+',93%,'+(dark?72:47)+'%)';
-    ctx.globalAlpha=.26+z*.7;
+  // Continue the grid below the fold so troughs cannot expose a blank band.
+  const rows=w<1000?104:68;
+  for(let j=0;j<rows;j++){
+    const z=j/67, depth=Math.min(z,1);
+    ctx.fillStyle='hsl('+(j>=43&&j<=50?195-(j-43)*27:196+46*depth)+',93%,'+(dark?72:47)+'%)';
+    ctx.globalAlpha=.26+depth*.7;
     ctx.beginPath();
     for(let i=-2;i<=columns+2;i++){
       const u=i/columns;
       const x=u*w+Math.sin(phase+z*6)*4;
-      const y=h*(.34+.67*z+.21*Math.sin(6*u+4*z+phase)+.10*Math.cos(11*u-3*z-phase*.7)
-        -.13*Math.exp(-65*(u-cursor)**2)*Math.sin(z*5));
-      const radius=(.65+z*1.05)*(1+.19*Math.sin(i*12+j*4+phase*4));
+      const y=h*(.34+.67*z+.21*Math.sin(6*u+4*depth+phase)+.10*Math.cos(11*u-3*depth-phase*.7)
+        -.13*Math.exp(-65*(u-cursor)**2)*Math.sin(depth*5));
+      const radius=(.65+depth*1.05)*(1+.19*Math.sin(i*12+j*4+phase*4));
       ctx.moveTo(x+radius,y);
       ctx.arc(x,y,radius,0,Math.PI*2);
     }
