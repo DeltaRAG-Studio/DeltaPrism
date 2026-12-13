@@ -46,8 +46,8 @@ Cloudflare 的 Browser Cache TTL（本区当前 4 小时）会覆盖源站的 `C
 这类文件后，把引用处的 `?v=YYYYMMDD` 一起改掉，新 URL 就是新缓存项，立即生效：
 
 ```html
-<script src="studies.js?v=20261213h"></script>
-<link rel="stylesheet" href="style.css?v=20261213b">
+<script src="studies.js?v=20261213s"></script>
+<link rel="stylesheet" href="style.css?v=20261213s">
 ```
 
 HTML 本身是 `cf-cache-status: DYNAMIC`，不进边缘缓存，改完即生效，不用管版本号。

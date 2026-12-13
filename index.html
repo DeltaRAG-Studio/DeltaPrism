@@ -10,10 +10,10 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=20261213q">
-<script src="locales.js?v=20261213i"></script>
-<script src="extra.js?v=20261213k"></script>
-<script src="site.js?v=20261213m"></script>
+<link rel="stylesheet" href="style.css?v=20261213s">
+<script src="locales.js?v=20261213s"></script>
+<script src="extra.js?v=20261213s"></script>
+<script src="site.js?v=20261213s"></script>
 <body id="top">
 <div class="landing">
 <header><a class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
@@ -30,53 +30,13 @@
 <a target="_blank" rel="noopener noreferrer" class="pill" href="https://app.deltarag.org" data-t="try"></a>
 <a class="watch" href="#movie"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.4 5.6v12.8a1 1 0 0 0 1.53.85l9.4-6.4a1 1 0 0 0 0-1.7l-9.4-6.4a1 1 0 0 0-1.53.85Z"/></svg><span data-t="movie"></span></a>
 </div>
-<a class="page-cue" href="#movie" aria-labelledby="movie-title">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m5 6 7 6 7-6"/><path d="m5 12 7 6 7-6"/></svg>
-</a>
 <div class="wave-frame"><canvas aria-hidden="true"></canvas></div>
 </div>
 </div>
 <main class="home">
 <figure id="movie">
-<div class="player" role="group" aria-labelledby="movie-title">
-  <video controls playsinline preload="none" poster="poster.jpg" id="film" aria-labelledby="movie-title"></video>
-  <button type="button" id="show-controls" aria-controls="transport" aria-keyshortcuts="H" hidden></button>
-  <div class="transport" id="transport" hidden>
-    <button type="button" id="play" aria-controls="film">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path class="play-mark" d="M7 5.4a1 1 0 0 1 1.52-.86l11 6.6a1 1 0 0 1 0 1.72l-11 6.6A1 1 0 0 1 7 18.6Z"/>
-        <path class="pause-mark" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
-      </svg>
-    </button>
-    <span id="elapsed">00:00</span>
-    <input id="seek" type="range" value="0" min="0" max="75" step="0.1">
-    <span id="duration">01:15</span>
-    <button type="button" id="mute" aria-controls="film">
-      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
-        <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-        <path class="sound-mark" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
-        <path class="mute-mark" d="m16 10 5 5m0-5-5 5"/>
-      </svg>
-    </button>
-    <input id="volume" type="range" value="1" min="0" max="1" step="0.05">
-    <select id="speed">
-      <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
-      <option value="1" selected>1×</option><option value="1.25">1.25×</option>
-      <option value="1.5">1.5×</option><option value="2">2×</option>
-    </select>
-    <button type="button" id="expand" aria-controls="film">
-      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
-        <path class="expand-mark" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>
-        <path class="shrink-mark" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
-      </svg>
-    </button>
-    <button type="button" id="hide-controls" aria-controls="transport" aria-keyshortcuts="H">
-      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
-    </button>
-  </div>
-  <span class="player-status" role="status"></span>
-</div>
-<figcaption><span id="movie-title" data-t="movie"></span> · 01:15</figcaption>
+<video controls playsinline preload="none" poster="poster.jpg" id="film"></video>
+<figcaption><span data-t="movie"></span> · 01:15</figcaption>
 </figure>
 <section id="example">
 <small>01 &nbsp; / &nbsp; <span data-t="how"></span></small>
@@ -126,26 +86,15 @@
 <div class="history" id="latest-release"></div>
 </section>
 </main>
-<nav class="page-rail" aria-labelledby="rail-title">
-<span id="rail-title" hidden data-t="contents"></span>
-<a href="#top" aria-current="location"><span>DeltaRAG</span></a>
-<a href="#movie"><span data-t="movie"></span></a>
-<a href="#example"><span data-t="how"></span></a>
-<a href="#study"><span data-t="research"></span></a>
-<a href="#experiments"><span data-t="experiments"></span></a>
-<a href="#start"><span data-t="start"></span></a>
-<a href="#changelog"><span data-t="changelog"></span></a>
-</nav>
 <footer>
 <strong>DeltaRAG Studio</strong>
 <address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
 <a class="to-top" href="#top" data-t="top"></a>
 </footer>
-<script src="player.js?v=20261213q"></script>
-<script src="interactions.js?v=20261213p"></script>
-<script src="particles.js?v=20261213n"></script>
-<script src="waves.js?v=20261213n"></script>
-<script src="objects.js?v=20261213n"></script>
-<script src="snapshot.js?v=20261213i"></script>
-<script src="changelog.js?v=20261213m"></script>
+<script src="interactions.js?v=20261213s"></script>
+<script src="particles.js?v=20261213s"></script>
+<script src="waves.js?v=20261213s"></script>
+<script src="objects.js?v=20261213s"></script>
+<script src="snapshot.js?v=20261213s"></script>
+<script src="changelog.js?v=20261213s"></script>
 </body></html>

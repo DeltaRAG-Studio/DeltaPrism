@@ -39,110 +39,15 @@ for(const code of document.querySelectorAll('pre code')){
     timer=setTimeout(reset,2000);
   };
 }
-// Native view timelines keep the page turn reversible. Older browsers get
-// the same lift on entry without intercepting scroll, keys or fragment links.
-const railLinks = [...document.querySelectorAll('.page-rail a')];
-if (railLinks.length) {
-  const chapters = railLinks.map(link=>document.getElementById(link.hash.slice(1)));
-  let current = 0, pending = false, lastY = scrollY;
-  function track() {
-    pending = false;
-    lastY = scrollY;
-    const threshold = innerHeight * .36;
-    let next = 0;
-    if (scrollY + innerHeight >= root.scrollHeight - 2) next = chapters.length - 1;
-    else for (let i=1; i<chapters.length; i++) {
-      if (chapters[i].getBoundingClientRect().top > threshold) break;
-      next = i;
-    }
-    if (current === next) return;
-    railLinks[current].removeAttribute('aria-current');
-    railLinks[next].setAttribute('aria-current','location');
-    current = next;
-  }
-  function update() {
-    if (!pending) { pending = true; requestAnimationFrame(track); }
-  }
-  addEventListener('scroll', update, {passive:true});
-  addEventListener('resize', update);
-  addEventListener('pageshow', update);
-  new ResizeObserver(update).observe(document.querySelector('.home'));
-  update();
-
-  // Let the wheel and trackpad coast normally. Only settle the gaps between
-  // chapters; every position inside a chapter taller than the viewport is valid.
-  const pages = [document.querySelector('.landing'), ...chapters.slice(1)];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let timer, origin;
-  function cancelSnap() {
-    clearTimeout(timer);
-    timer = null;
-  }
-  function settle() {
-    timer = null;
-    const y = scrollY, travel = y - origin;
-    if (!travel || y <= 0 || y + innerHeight >= root.scrollHeight - 1 ||
-        reduced.matches || document.fullscreenElement) return;
-    const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const tolerance = Math.min(120, innerHeight * .16);
-    let previous = 0, target = y;
-    for (const page of pages) {
-      const box = page.getBoundingClientRect();
-      const margin = parseFloat(getComputedStyle(page).scrollMarginTop) || 0;
-      const start = Math.max(0, Math.round(y + box.top - padding - margin));
-      const end = Math.max(start, Math.round(y + box.bottom - innerHeight));
-      if (y < start) {
-        // A deliberate wheel notch should turn the page, not bounce back.
-        // For a long fling use the nearest edge instead of skipping another page.
-        const step = Math.min(32, (start - previous) / 4);
-        let split = (start + previous) / 2;
-        if (Math.abs(travel) < innerHeight * .55)
-          split = travel > 0 ? previous + step : start - step;
-        target = y < split ? previous : start;
-        break;
-      }
-      if (y <= end) {
-        if (origin < start - 1 && y - start < tolerance) target = start;
-        if (origin > end + 1 && end - y < tolerance) target = end;
-        break;
-      }
-      previous = end;
-    }
-    if (Math.abs(target - y) > 1) scrollTo({top:target, behavior:'smooth'});
-  }
-  function postpone() {
-    clearTimeout(timer);
-    timer = setTimeout(settle, 120);
-  }
-  addEventListener('wheel', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ||
-        Math.abs(event.deltaY) <= Math.abs(event.deltaX) || reduced.matches ||
-        document.fullscreenElement || event.target.closest?.('input,select,textarea,[contenteditable]'))
-      return cancelSnap();
-    // Passive wheel listeners can already see the scrolled position.
-    if (!timer) origin = lastY;
-    postpone();
-  }, {passive:true});
-  addEventListener('scroll', () => { if (timer) postpone(); }, {passive:true});
-  for (const name of ['pointerdown','keydown','hashchange','resize','blur','pagehide'])
-    addEventListener(name, cancelSnap);
-}
-if ('IntersectionObserver' in window &&
-    !(CSS.supports('animation-timeline: view()') &&
-      CSS.supports('animation-range: entry-crossing 0px entry-crossing 20vh'))) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries=>{
-    for (const entry of entries) {
-      if (!entry.isIntersecting || reduced.matches) continue;
-      if (entry.boundingClientRect.top < 0 || entry.target.matches(':focus-within')) continue;
-      if (entry.target.getAnimations().length) continue;
-      entry.target.animate([
-        {opacity:.25, transform:'perspective(1200px) translateY(32px) rotateX(-5deg)'},
-        {opacity:1, transform:'none'}
-      ], {duration:540,easing:'cubic-bezier(.22,1,.36,1)'});
+    for(const entry of entries) if(entry.isIntersecting){
+      observer.unobserve(entry.target);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        entry.target.animate([{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'});
     }
   });
-  document.querySelectorAll('.home .player, .home>section>*, .study>h3, .study>p, .study>.object').forEach(el=>observer.observe(el));
+  document.querySelectorAll('section,figure,#scores,article').forEach(el=>observer.observe(el));
 }
 
 const tocLinks = [...document.querySelectorAll('.toc a')];

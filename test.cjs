@@ -213,7 +213,7 @@ console.log('Mobile particle coverage passed');
 
 const pictographs=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3]/u;
 for(const file of ['index.html','changelog.html','site.js','style.css','extra.js','locales.js',
-  'player.js','particles.js','objects.js','waves.js','interactions.js','experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+  'particles.js','objects.js','waves.js','interactions.js','experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
   assert(!pictographs.test(fs.readFileSync(file,'utf8')),file);
 }
 const logTest=vm.createContext({logSnapshot:'',addEventListener(){}});
