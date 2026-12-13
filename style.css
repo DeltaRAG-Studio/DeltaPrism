@@ -33,8 +33,13 @@ html{
   scroll-padding-top:16px;
   /* 底部安全区（iPhone Home 指示条 / 安卓手势条）。开了 viewport-fit=cover 之后，
      这块区域属于页面，但有些浏览器里它落在 100vh 之外，首屏动画就停在它上沿，
-     露出一条底色。首屏高度统一加上这个量，动画就能一直铺到物理底边。 */
-  --safe-b:env(safe-area-inset-bottom, 0px);
+     露出一条底色。首屏高度统一加上这个量，动画就能一直铺到物理底边。
+     默认 0px；env() 不支持的老内核（旧 X5 / WebView）走默认值，
+     否则 var() 代入失败会让整条 min-height 变成 auto，首屏直接塌掉。 */
+  --safe-b:0px;
+}
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  html{--safe-b:env(safe-area-inset-bottom, 0px)}
 }
 body{
   margin:0;background:var(--surface);color:var(--ink);
