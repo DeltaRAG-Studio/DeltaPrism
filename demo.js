@@ -15,8 +15,7 @@ function scheduleDemo(){
   clearTimeout(timerDemo);
   if(autoDemo && inView && !document.hidden){
     timerDemo=setTimeout(()=>{
-      scene++;
-      if(scene===3)autoDemo=false;
+      scene=(scene+1)%4;
       renderDemo(root.lang,messages[root.lang]);
       scheduleDemo();
     },6200);
@@ -40,7 +39,7 @@ function renderDemo(lang,t){
   control.title=copy[autoDemo?1:scene===3?2:0];
   control.setAttribute('aria-label',control.title);
   control.onclick=()=>{
-    if(scene===3)scene=0;
+    if(!autoDemo && scene===3)scene=0;
     autoDemo=!autoDemo;
     renderDemo(root.lang,messages[root.lang]);
     scheduleDemo();
@@ -65,14 +64,14 @@ function renderDemo(lang,t){
   get('note').textContent=copy[scene+3];
 }
 addEventListener('DOMContentLoaded',()=>{
-  if(!('IntersectionObserver' in window)){autoDemo=false;return}
-  new IntersectionObserver(([entry])=>{
-    inView=entry.isIntersecting;
+  if(!('IntersectionObserver' in window)){inView=true;scheduleDemo()}
+  else new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting && entry.intersectionRatio>=.35;
     scheduleDemo();
-  },{threshold:0}).observe(get('demo').querySelector('.scene'));
+  },{threshold:.35}).observe(get('demo').querySelector('.scene'));
   document.addEventListener('visibilitychange',scheduleDemo);
   reduceDemo.addEventListener('change',()=>{
-    autoDemo=false;
+    autoDemo=!reduceDemo.matches;
     renderDemo(root.lang,messages[root.lang]);
     scheduleDemo();
   });

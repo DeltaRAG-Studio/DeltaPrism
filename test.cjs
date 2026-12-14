@@ -284,8 +284,7 @@ console.log('Icon and remote text checks passed');
     assert.equal(get('term').textContent,days);
     if(tick)tick();
   }
-  assert.equal(get('playback').dataset.action,'again');
-  get('playback').onclick();
+  assert.equal(get('playback').dataset.action,'pause');
   assert.equal(get('folio').textContent,8);
   get('playback').onclick();
   assert.equal(tick,null);
@@ -295,3 +294,33 @@ console.log('Icon and remote text checks passed');
   assert.equal(get('term').textContent,45);
 }
 console.log('Contract walkthrough checks passed');
+{
+  const events={},calls=[];
+  let intersect,frame;
+  const animate=(_,options)=>{calls.push(options.delay);return {cancel(){}}};
+  const bar={animate,parentElement:{querySelector:()=>null}};
+  const scores={id:'scores',dataset:{},querySelectorAll:()=>[bar,bar,bar]};
+  const table={dataset:{},querySelectorAll:()=>[{animate},{animate}]};
+  const stat={dataset:{value:'96.44'}};
+  const motion={matches:false,addEventListener(_,fn){events.motion=fn}};
+  vm.runInNewContext(fs.readFileSync('charts.js','utf8'),{
+    document:{documentElement:{lang:'en'},querySelectorAll:()=>[scores,table,stat],addEventListener:(k,f)=>events[k]=f},
+    addEventListener:(k,f)=>events[k]=f,window:{IntersectionObserver:true},
+    IntersectionObserver:class{constructor(cb){intersect=cb}observe(){}},
+    MutationObserver:class{observe(){}},matchMedia:()=>motion,performance:{now:()=>0},
+    requestAnimationFrame:cb=>{frame=cb;return 1},cancelAnimationFrame(){}
+  });
+  events.DOMContentLoaded();
+  assert.equal(calls.length,0);
+  const show=isIntersecting=>intersect([scores,table,stat].map(target=>({target,isIntersecting})));
+  show(true);
+  assert.deepEqual(calls,[0,115,230,0,55]);
+  frame(1100);
+  assert.equal(stat.textContent,'96.44%');
+  show(false);show(true);
+  assert.equal(calls.length,10);
+  motion.matches=true;events.motion();
+  show(false);show(true);
+  assert.equal(calls.length,10);
+  console.log('Chart visibility, replay and reduced-motion checks passed');
+}

@@ -64,7 +64,9 @@ function render() {
   get('docs').href = 'https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/README' + (lang==='en'?'':'.'+lang) + '.md';
   renderDemo(lang,t);
   const pct = n => (n/100).toLocaleString(lang,{style:'percent',minimumFractionDigits:2});
-  document.querySelector('.stat').textContent = pct(96.44);
+  const statistic=document.querySelector('.stat');
+  statistic.dataset.value='96.44';
+  statistic.textContent=pct(Number(statistic.dataset.value));
   get('scores').innerHTML = [['SciFact',10,76.27,78.41],['NFCorpus',10,38.38,39.94],['ViDoRe TAT-DQA',5,55.51,72.55]].map(([name,k,a,b])=>
     '<div>'+name+' · nDCG@'+k+'<b>'+pct(a)+ ' <span class="change-arrow" aria-hidden="true"></span> ' +pct(b)+'</b><i style="--before:'+a+'%;--after:'+b+'%"></i></div>').join('');
 }

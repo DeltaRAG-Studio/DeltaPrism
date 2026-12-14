@@ -47,7 +47,7 @@ if ('IntersectionObserver' in window) {
         entry.target.animate([{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'});
     }
   });
-  document.querySelectorAll('section,figure,#scores,article').forEach(el=>observer.observe(el));
+  document.querySelectorAll('section,figure,article').forEach(el=>observer.observe(el));
 }
 
 const tocLinks = [...document.querySelectorAll('.toc a')];

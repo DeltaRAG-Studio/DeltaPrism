@@ -251,7 +251,7 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
   grid-column:1/-1;display:block;height:6px;border-radius:6px;
   background:var(--accent);margin-top:12px;transform-origin:left;
 }
-@media(prefers-reduced-motion:no-preference){#metrics i{animation:stretch .75s ease-out}}
+
 
 .paper{border-top:1px solid var(--line);padding-top:46px;font-size:17px;line-height:1.85}
 .paper h2{font-size:clamp(25px,3vw,36px);line-height:1.35;letter-spacing:-.025em;font-weight:600;margin:54px 0 22px}
@@ -372,13 +372,13 @@ canvas.object{
   .pill,.watch,button{transition:opacity .18s,color .18s,background-color .18s,transform .18s}
   #experiments span{transition:transform .28s,color .3s}
   #experiments a:hover span{transform:translateX(10px)}
-  #scores i{transform-origin:left;animation:stretch .8s ease-out}
+  #scores i{transform-origin:left}
   .study h1{animation:enter .75s ease-out both}
   @keyframes enter{from{opacity:0;transform:translateY(20px)}}
   .hero p{--enter-delay:.07s}
   .hero .cta{--enter-delay:.14s}
   .hero :is(h1,p,.cta){animation:enter .62s cubic-bezier(.22,1,.36,1) var(--enter-delay,0s) backwards}
-  @keyframes stretch{from{transform:scaleX(0)}}
+
 }
 
 /* ---------------------------------------------------------------------------
