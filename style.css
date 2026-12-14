@@ -631,23 +631,31 @@ footer .to-top::after{width:16px;height:16px}
 #demo #folio{width:max-content;margin-left:auto}
 #demo{--marker:#ffe476;--halo:rgba(242,181,0,.42)}
 [data-theme=dark] #demo{--marker:#ffdc59;--halo:rgba(255,209,46,.32)}
-#demo[data-step="0"] #answer,
-#demo[data-step="1"] :is(#folio,#cite),
-#demo[data-step="2"] :is(.clause,#answer),
-#demo[data-step="3"] :is(#answer,#dates button[aria-pressed=true]){
- background:var(--marker);color:#271e05;
- box-shadow:0 0 0 3px var(--marker);
- animation:marker-breathe 2.8s ease-in-out infinite;
- animation-play-state:paused
+/* The overlay contains the same text, so both sides of the pen stay legible. */
+#demo .marked{position:relative;isolation:isolate}
+#demo .ink{
+  position:absolute;inset:-3px;padding:3px;pointer-events:none;
+  background:var(--marker);color:#271e05;border-radius:inherit;
+  text-align:inherit;line-height:inherit;box-sizing:border-box;
 }
-#demo[data-step="2"] .clause del{color:inherit;opacity:.72}
+#demo button .ink{display:flex;align-items:center;justify-content:center}
+#demo .ink del{color:inherit;opacity:.72}
+@keyframes marker-sweep{
+  from{clip-path:polygon(-8% -10%,-1% -10%,-5% 110%,-8% 110%)}
+  to{clip-path:polygon(-8% -10%,106% -10%,102% 110%,-8% 110%)}
+}
 @keyframes marker-breathe{
-  0%,100%{box-shadow:0 0 0 3px var(--marker),0 0 4px 1px transparent}
-  50%{box-shadow:0 0 0 3px var(--marker),0 0 17px 5px var(--halo)}
+  0%,100%{box-shadow:0 0 4px 1px transparent}
+  50%{box-shadow:0 0 17px 5px var(--halo)}
 }
 @media(prefers-reduced-motion:no-preference){
- #demo[data-playing="true"] :is(#answer,#cite,#folio,.clause,#dates button[aria-pressed=true]){animation-play-state:running}
-}
-@media(prefers-reduced-motion:no-preference){
- #demo :is(.clause,#answer,#cite,#folio,.steps i){transition:background-color .35s,color .35s,box-shadow .35s}
+  #demo{--pulse:paused}
+  #demo[data-playing="true"]{--pulse:running}
+  #demo .reply{--pen-delay:.82s}
+  #demo[data-visible="true"] .ink{
+    animation:marker-sweep .68s cubic-bezier(.42,0,.2,1) var(--pen-delay,.22s) backwards,
+              marker-breathe 2.8s ease-in-out calc(var(--pen-delay,.22s) + .68s) infinite;
+    animation-play-state:running,var(--pulse);
+  }
+  #demo .steps i{transition:background-color .35s}
 }

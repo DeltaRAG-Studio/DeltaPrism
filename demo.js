@@ -30,11 +30,29 @@ function scheduleDemo(){
     },6200);
   }
 }
+function markDemo(demo){
+  if(!demo.querySelectorAll)return;
+  demo.querySelectorAll('.marked').forEach(el=>el.classList.remove('marked'));
+  demo.querySelectorAll('.ink').forEach(el=>el.remove());
+  const targets=['#answer','#folio, #cite','.clause, #answer','#dates [aria-pressed=true], #answer'];
+  demo.querySelectorAll(targets[scene]).forEach(el=>{
+    const ink=document.createElement('span');
+    ink.className='ink';
+    ink.setAttribute('aria-hidden','true');
+    for(const child of el.childNodes){
+      const copy=child.cloneNode(true);
+      copy.removeAttribute?.('id');
+      ink.append(copy);
+    }
+    el.classList.add('marked');
+    el.append(ink);
+  });
+}
 function renderDemo(lang,t){
   const copy=demoText[lang], revision=[0,1,2,1][scene];
   const date=new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
   document.querySelectorAll('#dates button').forEach((btn,i)=>{
-    btn.textContent=date.format(new Date(2026,i*3,1));
+    if(!btn.querySelector?.('.ink') || get('demo').dataset.rendered!==lang+scene) btn.textContent=date.format(new Date(2026,i*3,1));
     btn.setAttribute('aria-pressed',i===revision);
     btn.onclick=()=>{
       autoDemo=false;
@@ -56,6 +74,8 @@ function renderDemo(lang,t){
   const days=revision===2?45:30, page=revision?12:8;
   const demo=get('demo');
   demo.dataset.playing=String(autoDemo);
+  if(demo.dataset.rendered===lang+scene)return;
+  demo.dataset.rendered=lang+scene;
   if(demo.dataset.step!==String(scene)){
     demo.dataset.step=String(scene);
     if(!reduceDemo.matches && demo.animate){
@@ -73,6 +93,7 @@ function renderDemo(lang,t){
   get('counter').textContent='0'+(scene+1)+' / 04';
   get('focus-title').textContent=sceneTitles[lang][scene];
   get('note').textContent=copy[scene+3];
+  markDemo(demo);
 }
 addEventListener('DOMContentLoaded',()=>{
   if('IntersectionObserver' in window){
@@ -80,10 +101,12 @@ addEventListener('DOMContentLoaded',()=>{
       const visible=entry.isIntersecting && entry.intersectionRatio>=.35;
       if(visible===inView)return;
       inView=visible;
+      get('demo').dataset.visible=String(visible);
       scheduleDemo();
     },{threshold:[0,.35]}).observe(get('demo').querySelector('.scene'));
   }else{
     inView=true;
+    get('demo').dataset.visible='true';
     scheduleDemo();
   }
   document.addEventListener('visibilitychange',scheduleDemo);
