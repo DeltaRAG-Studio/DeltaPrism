@@ -55,6 +55,7 @@ function renderDemo(lang,t){
   };
   const days=revision===2?45:30, page=revision?12:8;
   const demo=get('demo');
+  demo.dataset.playing=String(autoDemo);
   if(demo.dataset.step!==String(scene)){
     demo.dataset.step=String(scene);
     if(!reduceDemo.matches && demo.animate){
