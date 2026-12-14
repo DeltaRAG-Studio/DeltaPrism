@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-experiment="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
+<title>DeltaRAG</title>
+<link rel="canonical" href="https://deltarag.org/experiments/stage0.html">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=20261214hub">
+<script src="../locales.js?v=20261213s"></script>
+<script src="../extra.js?v=20261213s"></script>
+<script src="../experiments/catalog.js?v=1"></script>
+<script src="../site.js?v=20261214hub"></script>
+<body>
+<header><a class="brand" href="../"><img src="../logo.svg" width="32" alt="">DeltaRAG</a>
+<nav><a href="../#example" data-t="how"></a><a href="../#study" data-t="research"></a><a href="index.html" data-t="experiments"></a><a href="../#start" data-t="start"></a><a href="../changelog.html" data-t="changelog"></a></nav>
+<div class="tools">
+<label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg><select id="language"><option value="auto"></option>
+<option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option></select></label>
+<label><span id="icon"></span> <select id="theme"><option value="auto"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select></label>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/DeltaRAG-Studio/DeltaRAG" class="github" aria-label="GitHub" title="GitHub"><img src="../github.svg" width="22" height="22" alt=""></a></div></header>
+
+<button type="button" class="toc-toggle" aria-controls="study-toc" aria-expanded="false" aria-labelledby="toc-title">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg>
+</button>
+<div class="toc" id="study-toc" role="navigation" aria-labelledby="toc-title">
+<strong id="toc-title" data-t="contents"></strong>
+<a href="#scope" data-t="scope"></a>
+<a href="#results" data-t="results"></a>
+<a href="#analysis" data-t="analysis"></a>
+<a href="#limits" data-t="limits"></a>
+<a href="#contents" data-t="full"></a>
+</div>
+<main><section class="study">
+<a href="index.html"><span data-t="hub"></span></a>
+<h1 data-t="exp0"></h1>
+<small>DeltaRAG · Stage 0</small>
+<canvas class="object" aria-hidden="true"></canvas><h3 id="scope" data-t="scope"></h3><p id="method"></p>
+<h3 id="results" data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
+<div id="analysis"></div><h3 id="limits" data-t="limits"></h3><p id="limit"></p>
+<div class="actions"><a href="#contents" id="archive"></a><a target="_blank" rel="noopener noreferrer" class="pill" id="report" href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/STAGE0_BASELINE_2026-12-05.md" data-t="report"></a>
+<a target="_blank" rel="noopener noreferrer" href="https://app.deltarag.org" data-t="try"></a></div>
+<div class="paper" lang="zh-CN"><h2 id="contents">完整实验记录 · 简体中文</h2><ul><li><a href="#part-0">对比结果</a></li><li><a href="#part-1">正确性与失败记录</a></li><li><a href="#part-2">据实排序</a></li></ul><p>运行日期 2026-12-05，引擎基线 <code>bc5539c</code>。本地 SQLite、PyMuPDF 回退解析、模拟视觉嵌入，关闭重排。每条写入路径运行三次，表中为中位数。原始记录位于 <code>benchmarks/runs/stage0-2026-12-05.json</code>。复跑命令与断言定义见 <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/STAGE0_ACCEPTANCE.md" target="_blank" rel="noopener noreferrer">验收口径</a>。</p><div id="part-0"><h2>对比结果</h2>
+<p>每格依次列出 <strong>完整版面解析页数／实际嵌入条目数／端到端写入耗时</strong>。嵌入条目包含目录锚点和视觉输入。页数指进入完整版面解析的页面，跳过的页面仍有指纹预扫描开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>修订场景</th><th>全量重建</th><th>全量解析＋向量缓存</th><th>现有增量</th></tr></thead><tbody><tr><td>文本数字与矢量图修改</td><td>50／109／169.0 ms</td><td>50／3／132.3 ms</td><td><strong>2／3／78.2 ms</strong></td></tr><tr><td>插页、段落跨页与表格间插页</td><td>52／114／178.5 ms</td><td>52／7／147.2 ms</td><td><strong>4／7／72.1 ms</strong></td></tr><tr><td>删除一页后剩余页面移位</td><td>51／111／174.1 ms</td><td>51／1／138.5 ms</td><td><strong>0／1／61.3 ms</strong></td></tr><tr><td>预约版本写入</td><td>52／114／176.6 ms</td><td>52／4／129.3 ms</td><td>52／4／132.2 ms</td></tr><tr><td>NIST FIPS 203 草案 → 终稿</td><td>56／874／2.08 s</td><td>56／735／14.70 s</td><td>56／735／14.62 s</td></tr></tbody></table></div>
+<p>三种局部修订合在一起，缓存路径的写入中位数为 <strong>138.5 ms</strong>，增量路径为 <strong>72.1 ms</strong>。两者在各个修订场景的嵌入条目完全相同。局部修订的额外提速来自少做版面解析，模型计算量的大头已经由向量复用节省。</p>
+<p>公开大改版没有命中页级跳过。增量组跨版本片段对齐耗时中位数 <strong>12.52 s</strong>，约占总耗时的 <strong>86%</strong>，完整版面解析约 <strong>1.40 s</strong>。朴素重建保留双时态版本和快照，省去演化相似匹配，所以两组的耗时差里包含这项能力的成本。预约版本也没有页级跳过，缓存依然减少了嵌入条目。 <a href="https://csrc.nist.gov/pubs/fips/203/ipd" target="_blank" rel="noopener noreferrer">NIST 草案</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer">NIST 终稿</a></p><a href="#contents">目录</a></div>
+<div id="part-1"><h2>正确性与失败记录</h2>
+<p><strong>492/494 项检查通过。</strong> 受控语料 444 项、公开语料 48 项全部通过，其中包括版本快照与全量解析等价、数字或矢量图变化、归档与彻底删除、业务时间边界、补录审计、预约隔离和历史页码。两项失败来自独立的故障探针。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>失败</th><th>期望</th><th>实测与代码定位</th></tr></thead><tbody><tr><td>异步嵌入无法恢复</td><td>模型恢复并重启后，本地探针在 1 秒观察窗内获得已存储向量并进入 <code>READY</code>。</td><td>注入一次嵌入失败，重启后仍为 <code>PENDING</code>。有关键词命中，无真实稠密命中。回填在失败后返回，原后台任务只存在于进程内。 <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/src/deltarag/engine/diff_engine.py#L338" target="_blank" rel="noopener noreferrer">回填</a> · <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/src/deltarag/engine/service.py#L132" target="_blank" rel="noopener noreferrer">服务启动</a></td></tr><tr><td>限定文档检索返回无依据的向量得分</td><td>没有存储向量的片段只应携带真实可用通道的得分。</td><td>同一片段在限定文档查询中被加入稠密候选，向量为空但存在向量得分。限定范围兜底当前会用默认 0 分加入该候选。 <a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/src/deltarag/engine/retrieval.py#L228" target="_blank" rel="noopener noreferrer">限定文档召回</a></td></tr></tbody></table></div>
+<p>预跑采用过一个范围过宽的公开草案标记，三组都在两页上匹配。核对源 PDF 和解析文本后，正式轮改用草案撤回日期作为单页锚点。该预跑记录单独保留为 <code>benchmarks/runs/stage0-smoke.json</code>，未计入上表。</p><a href="#contents">目录</a></div>
+<div id="part-2"><h2>据实排序</h2>
+<ol>
+<li><strong>先修限定文档的评分与就绪语义，再补可恢复的异步回填。</strong> 前者改动范围小，能防止将未就绪的片段误报为已有向量。后者使后台写入能从暂时故障和重启中恢复。这两个问题分别有现成的失败断言。</li>
+<li><strong>随后优化大改版的片段对齐。</strong> 先记录旧片段数、新片段数、候选对数与各匹配阶段耗时。评估按模态、章节或内容特征缩小候选范围，保留现有拆分、合并、移动及历史引用的正确性。用 NIST 修订和局部修订共同验收，避免只对一个负载调优。</li>
+<li><strong>保留局部页跳过，补预约与后端覆盖。</strong> 现阶段它是局部 PDF 更新的主要额外收益。后续独立测预约写入、Docling 与 PostgreSQL，等有真实模型运行数据后再设生产延迟与成本目标。</li>
+</ol>
+<p>本轮只有单个公开修订对。三次重复用于建立本地基线。纯视觉查询质量、跨页表格逻辑重建、无关语料规模压力、在线费用及生产 P95 尚未在本轮验证。</p><a href="#contents">目录</a></div></div></section></main><footer>
+<strong>DeltaRAG Studio</strong>
+<address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
+<a href="#" data-t="top"></a>
+</footer>
+<script src="results.js?v=1"></script><script src="../interactions.js?v=20261214b"></script>
+<script src="../particles.js?v=20261213s"></script>
+<script src="../objects.js?v=20261213s"></script>
+<script src="../charts.js?v=20261214b"></script>
+</body></html>

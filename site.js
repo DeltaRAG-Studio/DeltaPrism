@@ -47,6 +47,7 @@ function render() {
     renderLog(t);
     return;
   }
+  if (root.dataset.hub) {document.title=t.hub+' · DeltaRAG';return;}
   if (root.dataset.experiment) {
     renderExperiment(root.dataset.experiment, lang, t);
     return;

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-experiment="1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
+<title>DeltaRAG</title>
+<link rel="canonical" href="https://deltarag.org/experiments/exp1.html">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=20261214hub">
+<script src="../locales.js?v=20261213s"></script>
+<script src="../extra.js?v=20261213s"></script>
+<script src="../experiments/catalog.js?v=1"></script>
+<script src="../site.js?v=20261214hub"></script>
+<body>
+<header><a class="brand" href="../"><img src="../logo.svg" width="32" alt="">DeltaRAG</a>
+<nav><a href="../#example" data-t="how"></a><a href="../#study" data-t="research"></a><a href="index.html" data-t="experiments"></a><a href="../#start" data-t="start"></a><a href="../changelog.html" data-t="changelog"></a></nav>
+<div class="tools">
+<label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg><select id="language"><option value="auto"></option>
+<option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option></select></label>
+<label><span id="icon"></span> <select id="theme"><option value="auto"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select></label>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/DeltaRAG-Studio/DeltaRAG" class="github" aria-label="GitHub" title="GitHub"><img src="../github.svg" width="22" height="22" alt=""></a></div></header>
+
+<button type="button" class="toc-toggle" aria-controls="study-toc" aria-expanded="false" aria-labelledby="toc-title">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg>
+</button>
+<div class="toc" id="study-toc" role="navigation" aria-labelledby="toc-title">
+<strong id="toc-title" data-t="contents"></strong>
+<a href="#scope" data-t="scope"></a>
+<a href="#results" data-t="results"></a>
+<a href="#analysis" data-t="analysis"></a>
+<a href="#limits" data-t="limits"></a>
+<a href="#contents" data-t="full"></a>
+</div>
+<main><section class="study">
+<a href="index.html"><span data-t="hub"></span></a>
+<h1 data-t="exp1"></h1>
+<small>DeltaRAG · Exp 01</small>
+<canvas class="object" aria-hidden="true"></canvas><h3 id="scope" data-t="scope"></h3><p id="method"></p>
+<h3 id="results" data-t="results"></h3><div id="metrics"></div><p id="finding"></p>
+<div id="analysis"></div><h3 id="limits" data-t="limits"></h3><p id="limit"></p>
+<div class="actions"><a href="#contents" id="archive"></a><a href="exp6.html#part-3">Exp 6 · PostgreSQL</a><a target="_blank" rel="noopener noreferrer" class="pill" id="report" href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/STAGE1_UPDATE_SCALE_2026-12-05.md" data-t="report"></a>
+<a target="_blank" rel="noopener noreferrer" href="https://app.deltarag.org" data-t="try"></a></div>
+<div class="paper" lang="zh-CN"><h2 id="contents">完整实验记录 · 简体中文</h2><ul><li><a href="#part-0">实验设计</a></li><li><a href="#part-1">结果</a></li></ul><p>本实验对应<a href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/docs/ALPHA_AUDIT_AND_ROADMAP.md#1-%E5%81%9A%E7%A8%B3%E4%B8%80%E6%AC%A1%E5%A2%9E%E9%87%8F%E6%8F%90%E4%BA%A4" target="_blank" rel="noopener noreferrer">路线图阶段 1</a>的固定变更量、扩大无关语料对照。测量同一文档的更新成本在同库文档数增长时如何变化，并核对更新后的内容与历史快照。</p><div id="part-0"><h2>实验设计</h2>
+<p>复用阶段 0 的 50 页受控 PDF 与第一组修订。每次在独立 SQLite 库中先写入 0、100 或 1,000 份无关 Markdown 文档，再写入目标 PDF 初版。对比两种更新策略：</p>
+<ul>
+<li><strong>全量解析 + 向量缓存</strong>。重新解析全部 50 页，复用未变化条目的向量。</li>
+<li><strong>页级增量</strong>。按页指纹跳过未变化页，沿用相同的向量复用规则。</li>
+</ul>
+<p>每组 5 次，交替执行策略顺序。计时仅覆盖目标修订的写入，包含实际调用路径的解析、比对、模拟嵌入与提交。初版入库和背景文档构建在计时之外。运行环境为 Apple M3 Pro、macOS 27.2.1、Python 3.12.16，使用 SQLite、阶段 0 的快速 PDF 解析配置和模拟嵌入，服务代码基于 <code>9811dbe</code>。</p>
+<pre><code class="language-bash">uv run --no-sync python benchmarks/run_update_scale.py --repeats 5
+</code></pre>
+<p>逐次数据、分阶段耗时和快照指纹写入 <code>benchmarks/runs/update-scale.json</code>。</p><a href="#contents">目录</a></div>
+<div id="part-1"><h2>结果</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th style="text-align:right">同库无关文档数</th><th style="text-align:right">全量解析 + 缓存耗时中位数（范围）</th><th style="text-align:right">页级增量耗时中位数（范围）</th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:right">158.51 ms（140.96–179.14）</td><td style="text-align:right">87.91 ms（77.34–93.31）</td></tr><tr><td style="text-align:right">100</td><td style="text-align:right">141.11 ms（136.60–160.97）</td><td style="text-align:right">82.73 ms（76.52–112.73）</td></tr><tr><td style="text-align:right">1,000</td><td style="text-align:right">144.71 ms（140.12–222.02）</td><td style="text-align:right">82.09 ms（80.54–93.51）</td></tr></tbody></table></div>
+<p>各组均为 <strong>50 页对 2 页</strong>，两种策略每次均嵌入 <strong>3 个条目</strong>。30 次独立运行通过 270 项源内容检查，初版历史快照保持一致，修订版快照指纹在所有运行间一致。此次对照中可量化的工作量收益来自页解析，解析页数减少 96%。</p>
+<p>本轮中位数未随同库无关文档数增加而上升。样本量和规模上限只支持本组受控实验的描述。三次试跑中，1,000 文档组曾出现增量策略略慢的中位数，耗时仍需扩大样本复核。阶段 1 的万级负载、PostgreSQL、完整 Docling/MinerU 解析、真实模型与并发恢复仍待验证。</p><a href="#contents">目录</a></div></div></section></main><footer>
+<strong>DeltaRAG Studio</strong>
+<address><span data-t="contact"></span> <a href="mailto:ethan@deltarag.org">ethan@deltarag.org</a></address>
+<a href="#" data-t="top"></a>
+</footer>
+<script src="results.js?v=1"></script><script src="../interactions.js?v=20261214b"></script>
+<script src="../particles.js?v=20261213s"></script>
+<script src="../objects.js?v=20261213s"></script>
+<script src="../charts.js?v=20261214b"></script>
+</body></html>

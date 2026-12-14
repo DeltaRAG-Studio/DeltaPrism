@@ -691,3 +691,18 @@ footer .to-top::after{width:16px;height:16px}
  .measure button{font-size:14px;padding-inline:12px}
 }
 #scores[data-mode="latency"] i{background:linear-gradient(to right,var(--accent) var(--before),#dc963c var(--before) var(--after),var(--panel) var(--after))}
+
+/* Public studies index */
+.hub{width:min(90%,960px);margin:clamp(46px,7vw,98px) auto}
+.hub h1{font-size:clamp(44px,7vw,88px);margin:12px 0 58px}
+.hub section{width:100%;display:grid;grid-template-columns:30% 1fr;column-gap:5%;padding:28px 0;border-top:1px solid var(--line);border-bottom:0}
+.hub h2{grid-row:1/5;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.03em;line-height:1.28;margin:14px 0}
+.hub section a{grid-column:2;display:grid;grid-template-columns:70px 1fr 18px;align-items:center;gap:12px;padding:15px 0;font-size:19px}
+.hub section a::after{content:"";width:18px;height:18px;background:currentColor;mask:var(--i-right) center/contain no-repeat;-webkit-mask:var(--i-right) center/contain no-repeat}
+.hub a:hover,#experiments .browse{color:var(--accent);text-decoration:none}
+#experiments .browse{font-size:18px}
+@media(max-width:700px){
+ .hub section{display:block;padding:18px 0}
+ .hub section a{grid-template-columns:58px 1fr 16px;font-size:16px;gap:8px}
+ .hub h1{margin-bottom:32px}
+}

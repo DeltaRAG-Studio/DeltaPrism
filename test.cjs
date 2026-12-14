@@ -4,15 +4,20 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const storage = new Map();
+const ids=Array.from({length:11},(_,i)=>i);
+const studyPath=id=>id===0?'experiments/stage0.html':'experiments/exp'+id+'.html';
+const hubHtml=fs.readFileSync('experiments/index.html','utf8');
+for(const id of ids) assert(hubHtml.includes('href="'+studyPath(id).split('/')[1]+'"'));
+
 function boot(languages, id) {
-  const html = fs.readFileSync(id ? 'experiments/exp'+id+'.html' : 'index.html','utf8');
+  const html = fs.readFileSync(id===undefined?'index.html':studyPath(id),'utf8');
   const events = {};
   const elements = {};
   const make = () => ({dataset:{},paused:true,getAttribute(k){return this[k]},options:[{}],setAttribute(k,v){this[k]=v}});
   for(const [,id] of html.matchAll(/id="([^"]+)"/g)) elements[id]=make();
   const labels = Array.from(html.matchAll(/data-t="([^"]+)"/g),m=>({dataset:{t:m[1]}}));
   const buttons = [make(),make(),make()];
-  const root = {style:{setProperty(){}},dataset:{experiment:id}};
+  const root = {style:{setProperty(){}},dataset:{experiment:id===undefined?'':String(id)}};
   const media = {matches:true,addEventListener(k,f){this.update=f}};
   const context = vm.createContext({
     location:{hash:""},window:{},clearTimeout,navigator:{languages},matchMedia:()=>media,
@@ -22,8 +27,8 @@ function boot(languages, id) {
       querySelector:s=>elements[s]??=make()},
     addEventListener:(k,f)=>events[k]=f
   });
-  for(const file of ['locales.js','extra.js','demo.js','evidence.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
-  if(id) vm.runInContext(fs.readFileSync('experiments/studies.js','utf8'),context);
+  for(const file of ['locales.js','extra.js','demo.js','evidence.js','experiments/catalog.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  if(id!==undefined) vm.runInContext(fs.readFileSync(html.includes('results.js')?'experiments/results.js':'experiments/studies.js','utf8'),context);
   events.DOMContentLoaded();
   return {root,media,buttons,labels,elements,events};
 }
@@ -60,7 +65,7 @@ change('language','auto');
 assert.equal(root.lang,'fr');
 assert.equal(root.dataset.theme,'light');
 console.log('Preference and translation checks passed');
-for(const id of [3,5,9,10]){
+for(const id of ids){
   for(const lang of ['en','zh-CN','zh-TW','de','fr','es','ja']){
     const {elements,labels}=boot([lang],id);
     assert(labels.every(e=>e.textContent));
@@ -69,14 +74,14 @@ for(const id of [3,5,9,10]){
     assert(!elements.analysis.innerHTML.includes('undefined'));
     assert(elements.archive.textContent);
     assert(elements.metrics.innerHTML.includes('<b>'));
-    assert(elements.report.href.endsWith('.md'));
+    assert(elements.report.href?.endsWith('.md')||fs.readFileSync(studyPath(id),'utf8').includes('id="report" href="https://github.com/'));
   }
 }
-console.log('28 study variants passed');
-for(const file of ['index.html','changelog.html',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+console.log('77 study variants passed');
+for(const file of ['index.html','changelog.html','experiments/index.html',...ids.map(studyPath)]){
   const html=fs.readFileSync(file,'utf8');
   assert(html.includes('mailto:ethan@deltarag.org'));
-  if(file.startsWith('experiments/')) assert.equal(html.split('class="toc"')[1].split('</div>')[0].match(/<a /g).length,5);
+  if(file.startsWith('experiments/')&&file!=='experiments/index.html') assert.equal(html.split('class="toc"')[1].split('</div>')[0].match(/<a /g).length,5);
   for(const [tag] of html.matchAll(/<a [^>]+>/g)){
     const href=tag.match(/href="([^"]+)"/)?.[1];
     const external=href ? /^https?:/.test(href) : /id="(report|docs)"/.test(tag);
@@ -136,8 +141,8 @@ async function checkCopy(mode){
   assert.equal(status.textContent,mode==='manual'?'Manual':'Copied');
 }
 Promise.all(['api','fallback','manual'].map(checkCopy)).then(()=>console.log('Clipboard checks passed'));
-for(const id of [3,5,9,10]){
-  const page=fs.readFileSync('experiments/exp'+id+'.html','utf8');
+for(const id of ids){
+  const page=fs.readFileSync(studyPath(id),'utf8');
   assert.match(page, /aria-controls="study-toc"[\s\S]*?id="study-toc"[\s\S]*?<main>/);
 }
 {
@@ -219,7 +224,7 @@ console.log('Mobile particle coverage passed');
 
 const pictographs=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3]/u;
 for(const file of ['index.html','changelog.html','site.js','style.css','evidence.js','extra.js','locales.js',
-  'particles.js','objects.js','waves.js','interactions.js','experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
+  'particles.js','objects.js','waves.js','interactions.js','experiments/studies.js','experiments/index.html',...ids.map(studyPath)]){
   assert(!pictographs.test(fs.readFileSync(file,'utf8')),file);
 }
 const logTest=vm.createContext({logSnapshot:'',addEventListener(){}});
