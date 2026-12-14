@@ -631,31 +631,42 @@ footer .to-top::after{width:16px;height:16px}
 #demo #folio{width:max-content;margin-left:auto}
 #demo{--marker:#ffe476;--halo:rgba(242,181,0,.42)}
 [data-theme=dark] #demo{--marker:#ffdc59;--halo:rgba(255,209,46,.32)}
-/* The overlay contains the same text, so both sides of the pen stay legible. */
-#demo .marked{position:relative;isolation:isolate}
+/* Each wrapped line gets its own text-width marker. */
 #demo .ink{
-  position:absolute;inset:-3px;padding:3px;pointer-events:none;
-  background:var(--marker);color:#271e05;border-radius:inherit;
-  text-align:inherit;line-height:inherit;box-sizing:border-box;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  color:#271e05;background:var(--marker);
+  border-radius:2px;
 }
-#demo button .ink{display:flex;align-items:center;justify-content:center}
 #demo .ink del{color:inherit;opacity:.72}
 @keyframes marker-sweep{
-  from{clip-path:polygon(-8% -10%,-1% -10%,-5% 110%,-8% 110%)}
-  to{clip-path:polygon(-8% -10%,106% -10%,102% 110%,-8% 110%)}
+  from{background-position:100% 0}
+  to{background-position:0 0}
 }
 @keyframes marker-breathe{
-  0%,100%{box-shadow:0 0 4px 1px transparent}
-  50%{box-shadow:0 0 17px 5px var(--halo)}
+  0%,100%{box-shadow:0 0 0 transparent}
+  50%{box-shadow:0 0 9px var(--halo)}
 }
 @media(prefers-reduced-motion:no-preference){
   #demo{--pulse:paused}
   #demo[data-playing="true"]{--pulse:running}
   #demo .reply{--pen-delay:.82s}
-  #demo[data-visible="true"] .ink{
-    animation:marker-sweep .68s cubic-bezier(.42,0,.2,1) var(--pen-delay,.22s) backwards,
-              marker-breathe 2.8s ease-in-out calc(var(--pen-delay,.22s) + .68s) infinite;
-    animation-play-state:running,var(--pulse);
+  #demo #cite,#demo #folio{--unmarked:var(--dim)}
+  #demo .clause{--unmarked:var(--accent)}
+  #demo #dates button{--unmarked:var(--surface)}
+  @supports (background-clip:text) or (-webkit-background-clip:text){
+    #demo[data-visible="true"] .ink{
+      color:transparent;
+      background-image:linear-gradient(90deg,#271e05 50%,var(--unmarked,var(--ink)) 50%),
+                       linear-gradient(90deg,var(--marker) 50%,transparent 50%);
+      background-color:transparent;
+      background-size:200% 100%;
+      background-repeat:no-repeat;
+      -webkit-background-clip:text,border-box;
+      background-clip:text,border-box;
+      animation:marker-sweep .68s cubic-bezier(.42,0,.2,1) var(--pen-delay,.22s) backwards,
+                marker-breathe 2.8s ease-in-out calc(var(--pen-delay,.22s) + .68s) infinite;
+      animation-play-state:running,var(--pulse);
+    }
   }
   #demo .steps i{transition:background-color .35s}
 }

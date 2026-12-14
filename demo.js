@@ -32,19 +32,12 @@ function scheduleDemo(){
 }
 function markDemo(demo){
   if(!demo.querySelectorAll)return;
-  demo.querySelectorAll('.marked').forEach(el=>el.classList.remove('marked'));
-  demo.querySelectorAll('.ink').forEach(el=>el.remove());
+  demo.querySelectorAll('.ink').forEach(el=>el.replaceWith(...el.childNodes));
   const targets=['#answer','#folio, #cite','.clause, #answer','#dates [aria-pressed=true], #answer'];
   demo.querySelectorAll(targets[scene]).forEach(el=>{
     const ink=document.createElement('span');
     ink.className='ink';
-    ink.setAttribute('aria-hidden','true');
-    for(const child of el.childNodes){
-      const copy=child.cloneNode(true);
-      copy.removeAttribute?.('id');
-      ink.append(copy);
-    }
-    el.classList.add('marked');
+    ink.append(...el.childNodes);
     el.append(ink);
   });
 }
@@ -52,7 +45,7 @@ function renderDemo(lang,t){
   const copy=demoText[lang], revision=[0,1,2,1][scene];
   const date=new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
   document.querySelectorAll('#dates button').forEach((btn,i)=>{
-    if(!btn.querySelector?.('.ink') || get('demo').dataset.rendered!==lang+scene) btn.textContent=date.format(new Date(2026,i*3,1));
+    if(btn.textContent!==date.format(new Date(2026,i*3,1))) btn.textContent=date.format(new Date(2026,i*3,1));
     btn.setAttribute('aria-pressed',i===revision);
     btn.onclick=()=>{
       autoDemo=false;
