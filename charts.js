@@ -31,14 +31,14 @@ addEventListener('DOMContentLoaded',()=>{
       return;
     }
     const bars=target.querySelectorAll('i');
-    if(target.id==='scores'||target.id==='metrics'){
+    if(target.id==='scores'||target.id==='metrics'||target.classList?.contains('evidence-bars')){
       bars.forEach((bar,i)=>{
         animate(bar,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],870,i*115);
         const label=bar.parentElement.querySelector('b');
         if(label)animate(label,[{opacity:0},{opacity:1}],540,130+i*115);
       });
     }else{
-      target.querySelectorAll('tbody tr').forEach((row,i)=>{
+      target.querySelectorAll('tbody tr, .counts > div').forEach((row,i)=>{
         animate(row,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],440,Math.min(i,9)*55);
       });
     }
@@ -51,9 +51,13 @@ addEventListener('DOMContentLoaded',()=>{
     }
   },{rootMargin:'0px 0px -6% 0px'});
   function watch(){
-    document.querySelectorAll('.stat,#scores,#metrics,.scroll table').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.stat,#scores,#metrics,.scroll table,.evidence-bars,.counts').forEach(el=>observer.observe(el));
   }
   watch();
+  document.querySelectorAll('#scores').forEach(chart=>chart.addEventListener?.('redraw',()=>{
+    active.get(chart)?.();
+    if(visible.has(chart))reveal(chart);
+  }));
   function refresh(){
     for(const stop of [...active.values()])stop();
     if(!document.hidden)visible.forEach(reveal);

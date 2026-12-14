@@ -10,11 +10,12 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=20261214f">
+<link rel="stylesheet" href="style.css?v=20261214g">
 <script src="locales.js?v=20261213s"></script>
 <script src="extra.js?v=20261213s"></script>
 <script src="demo.js?v=20261214f"></script>
-<script src="site.js?v=20261214b"></script>
+<script src="evidence.js?v=1"></script>
+<script src="site.js?v=20261214g"></script>
 <body id="top">
 <div class="landing">
 <header><a class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
@@ -77,10 +78,34 @@
 <h2 data-t="move"></h2>
 <canvas class="object" data-form="9" aria-hidden="true"></canvas><div class="stat"></div>
 <p data-t="drift"></p>
-<p data-t="limit"></p>
+<div class="evidence">
+<small data-t="moved"></small>
+<div id="families" class="evidence-bars"></div>
+<p data-t="mix"></p>
+<a href="experiments/exp9.html#results">Exp 09 · <span data-t="exp9"></span></a>
+</div>
+<p class="tradeoff" data-t="limit"></p>
+<h3 data-t="regionTitle"></h3>
+<p data-t="regionTest"></p>
+<div class="evidence">
+<small>Docling 2.156.0 · Hit@4</small>
+<div id="regions" class="evidence-bars"></div>
+<p data-t="regionResult"></p>
+<a href="experiments/exp3.html#results">Exp 03 · <span data-t="exp3"></span></a>
+</div>
+<h3 data-t="historyTitle"></h3>
+<p data-t="historyTest"></p>
+<div class="evidence">
+<div class="counts"><div><b>143 / 143</b><span data-t="found"></span></div>
+<div><b>19 / 19</b><span data-t="missing"></span></div></div>
+<p data-t="review"></p>
+<a href="experiments/exp10.html#results">Exp 10 · <span data-t="exp10"></span></a>
+</div>
 <h3 data-t="rank"></h3>
-<p data-t="compare"></p>
-<div id="scores"></div>
+<p id="measure-guide" data-t="compare"></p>
+<div class="measure"><button id="quality" data-t="quality" aria-pressed="true"></button><button id="latency" data-t="latency" aria-pressed="false"></button></div>
+<div id="scores" aria-live="polite"></div>
+<p class="tradeoff" data-t="tradeoff"></p>
 <div class="actions"><a class="pill" href="#experiments" data-t="experiments"></a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/benchmarks/BENCHMARK_REPORT.md" data-t="report"></a>
 </div>
@@ -114,5 +139,5 @@
 <script src="objects.js?v=20261213s"></script>
 <script src="snapshot.js?v=20261213s"></script>
 <script src="changelog.js?v=20261213s"></script>
-<script src="charts.js?v=20261214b"></script>
+<script src="charts.js?v=20261214g"></script>
 </body></html>

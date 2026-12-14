@@ -22,7 +22,7 @@ function boot(languages, id) {
       querySelector:s=>elements[s]??=make()},
     addEventListener:(k,f)=>events[k]=f
   });
-  for(const file of ['locales.js','extra.js','demo.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  for(const file of ['locales.js','extra.js','demo.js','evidence.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
   if(id) vm.runInContext(fs.readFileSync('experiments/studies.js','utf8'),context);
   events.DOMContentLoaded();
   return {root,media,buttons,labels,elements,events};
@@ -31,6 +31,12 @@ for(const [tag,lang] of Object.entries({'zh-HK':'zh-TW','zh-Hans':'zh-CN','ja-JP
   const {root,labels,elements,buttons}=boot([tag]);
   assert.equal(root.lang,lang);
   assert(labels.every(e=>e.textContent));
+  assert.equal(elements.families.innerHTML.match(/<i /g).length,4);
+  assert(elements.regions.innerHTML.includes('69.44%'));
+  elements.latency.onclick();
+  assert(elements.scores.innerHTML.includes('P50'));
+  elements.quality.onclick();
+  assert(elements.scores.innerHTML.includes('nDCG@5'));
   assert.equal(elements.film.src,lang==='zh-CN'?'promo/DeltaRAG-75s.mp4':'promo/DeltaRAG-75s-en.mp4');
   buttons[2].onclick();
   assert.match(elements.answer.textContent,/45/);
@@ -212,7 +218,7 @@ for(const [width,baseHeight,toolbar,safe] of [[320,148,0,0],[390,304,96,34],[430
 console.log('Mobile particle coverage passed');
 
 const pictographs=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3]/u;
-for(const file of ['index.html','changelog.html','site.js','style.css','extra.js','locales.js',
+for(const file of ['index.html','changelog.html','site.js','style.css','evidence.js','extra.js','locales.js',
   'particles.js','objects.js','waves.js','interactions.js','experiments/studies.js',...[3,5,9,10].map(id=>'experiments/exp'+id+'.html')]){
   assert(!pictographs.test(fs.readFileSync(file,'utf8')),file);
 }
