@@ -562,3 +562,56 @@ footer .to-top::after{width:16px;height:16px}
   .to-top::after{transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s}
   .to-top:hover::after{transform:translateY(-3px)}
 }
+
+/* A contract moves through three revisions, then back to the invoice date. */
+#demo{padding:clamp(18px,4vw,36px);overflow:hidden}
+.transport,.caption,.reply small{display:flex;align-items:center;gap:12px}
+.transport{margin:12px 0 26px}
+#demo #dates{flex:1;margin:0}
+#playback{width:44px;min-height:44px;padding:0;background:transparent;border:1px solid var(--dim);color:var(--ink)}
+#playback path{display:none}
+#playback[data-action="pause"] .pause,#playback[data-action="play"] .play,#playback[data-action="again"] .again{display:block}
+.scene{display:grid;grid-template-columns:32% 16% 46%;align-items:center;justify-content:center;min-height:240px;padding:12px 0 28px}
+.sheets{position:relative;perspective:650px;transform:rotate(-5deg);width:84%;max-width:170px;justify-self:center}
+.sheet,.sheets i{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px #172f6515}
+.sheets i{position:absolute;inset:0;transform:translate(0);opacity:0}
+.sheets i:nth-child(1){--n:4}
+.sheets i:nth-child(2){--n:3}
+.sheets i:nth-child(3){--n:2}
+.sheets i:nth-child(4){--n:1}
+#demo:not([data-step="0"]) .sheets i{opacity:1;transform:translate(calc(-4px * var(--n)),calc(3px * var(--n)))}
+.sheet{position:relative;transform-origin:left center;padding:10%;font-size:14px}
+.lines{height:27px;background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 9px);margin:10px 0}
+.clause{border-radius:5px;text-align:center;background:var(--panel);color:var(--accent);font-size:25px;font-weight:600}
+.clause del{display:none;font-size:16px;color:var(--dim);margin-right:8px}
+[data-step="2"] .clause del{display:inline}
+#folio{display:block;text-align:right;font-variant-numeric:tabular-nums}
+.trace{color:var(--accent);width:88%}
+.reply{padding-left:12px}
+.reply small{font-weight:600;gap:6px;color:var(--ink)}
+[data-theme=dark] .reply img{filter:invert(1)}
+#answer{display:block;margin:10px 0;font-size:clamp(19px,2.4vw,26px);line-height:1.28;letter-spacing:-.025em}
+.caption{align-items:baseline;border-top:1px solid var(--line);padding-top:18px;gap:18px}
+#counter{font:13px monospace;white-space:nowrap;color:var(--accent)}
+#demo #note{margin:0;line-height:1.5;min-height:4.5em}
+@media(prefers-reduced-motion:no-preference){
+ .sheets i{transition:transform .65s ease-out,opacity .45s}
+ .trace circle{animation:deliver 2.4s ease-in-out infinite}
+ #playback:not([data-action="pause"]) svg{opacity:1}
+ #demo:has(#playback:not([data-action="pause"])) .trace circle{animation-play-state:paused}
+ @keyframes deliver{0%,15%{transform:translateX(0)}70%,100%{transform:translateX(86px)}}
+}
+@media(max-width:560px){
+ .scene{grid-template-columns:38% 9% 53%;padding:0 0 22px;min-height:200px}
+ .sheet{padding:9%}
+ .lines{height:18px}
+ .clause{font-size:20px}
+ .clause del{font-size:13px;margin-right:3px}
+ .caption{display:block}
+ #counter{display:block;margin-bottom:8px}
+ .reply{padding-left:6px}
+ #answer{font-size:17px}
+ #demo #dates button{font-size:13px}
+ #demo #note{min-height:6em}
+ .transport{gap:6px}
+}

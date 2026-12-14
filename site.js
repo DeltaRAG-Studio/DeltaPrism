@@ -31,7 +31,7 @@ appearance();
 root.lang = locale();
 
 systemDark.addEventListener('change',appearance);
-let selected = 0;
+
 function render() {
   const lang = root.lang = locale();
   const t = messages[lang];
@@ -62,15 +62,7 @@ function render() {
     if (resume) film.play().catch(()=>{});
   }
   get('docs').href = 'https://github.com/DeltaRAG-Studio/DeltaRAG/blob/main/README' + (lang==='en'?'':'.'+lang) + '.md';
-  const date = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'});
-  document.querySelectorAll('#dates button').forEach((btn,i)=>{
-    btn.textContent = date.format(new Date(2026,i*3,1));
-    btn.setAttribute('aria-pressed',i===selected);
-    btn.onclick = () => { selected=i; render(); };
-  });
-  document.querySelector('strong').textContent = t.answer.replace('#', selected===2?45:30);
-  get('cite').textContent = t.cite.replace('#',selected+1).replace('@',selected?12:8)+' · § 4.2';
-  get('note').textContent = t['note'+selected];
+  renderDemo(lang,t);
   const pct = n => (n/100).toLocaleString(lang,{style:'percent',minimumFractionDigits:2});
   document.querySelector('.stat').textContent = pct(96.44);
   get('scores').innerHTML = [['SciFact',10,76.27,78.41],['NFCorpus',10,38.38,39.94],['ViDoRe TAT-DQA',5,55.51,72.55]].map(([name,k,a,b])=>

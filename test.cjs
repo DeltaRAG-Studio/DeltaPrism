@@ -8,21 +8,21 @@ function boot(languages, id) {
   const html = fs.readFileSync(id ? 'experiments/exp'+id+'.html' : 'index.html','utf8');
   const events = {};
   const elements = {};
-  const make = () => ({paused:true,getAttribute(k){return this[k]},options:[{}],setAttribute(k,v){this[k]=v}});
+  const make = () => ({dataset:{},paused:true,getAttribute(k){return this[k]},options:[{}],setAttribute(k,v){this[k]=v}});
   for(const [,id] of html.matchAll(/id="([^"]+)"/g)) elements[id]=make();
   const labels = Array.from(html.matchAll(/data-t="([^"]+)"/g),m=>({dataset:{t:m[1]}}));
   const buttons = [make(),make(),make()];
   const root = {style:{setProperty(){}},dataset:{experiment:id}};
   const media = {matches:true,addEventListener(k,f){this.update=f}};
   const context = vm.createContext({
-    location:{hash:""},window:{},navigator:{languages},matchMedia:()=>media,
+    location:{hash:""},window:{},clearTimeout,navigator:{languages},matchMedia:()=>media,
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
     document:{documentElement:root,getElementById:id=>elements[id],
       querySelectorAll:s=>s==='[data-t]'?labels:s==='#dates button'?buttons:[],
       querySelector:s=>elements[s]??=make()},
     addEventListener:(k,f)=>events[k]=f
   });
-  for(const file of ['locales.js','extra.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  for(const file of ['locales.js','extra.js','demo.js','site.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
   if(id) vm.runInContext(fs.readFileSync('experiments/studies.js','utf8'),context);
   events.DOMContentLoaded();
   return {root,media,buttons,labels,elements,events};
@@ -33,7 +33,7 @@ for(const [tag,lang] of Object.entries({'zh-HK':'zh-TW','zh-Hans':'zh-CN','ja-JP
   assert(labels.every(e=>e.textContent));
   assert.equal(elements.film.src,lang==='zh-CN'?'promo/DeltaRAG-75s.mp4':'promo/DeltaRAG-75s-en.mp4');
   buttons[2].onclick();
-  assert.match(elements.strong.textContent,/45/);
+  assert.match(elements.answer.textContent,/45/);
 }
 const {root,media,elements,buttons}=boot(['ko','fr']);
 assert.equal(root.lang,'fr');
@@ -44,7 +44,7 @@ assert.equal(root.dataset.theme,'light');
 buttons[2].onclick();
 const change=(key,value)=>elements[key].onchange({target:{value}});
 change('language','zh-CN');
-assert.match(elements.strong.textContent,/45 天/);
+assert.match(elements.answer.textContent,/45 天/);
 change('theme','dark');
 const reload=boot(['de']);
 assert.equal(reload.root.lang,'zh-CN');
@@ -268,3 +268,30 @@ console.log('Icon and remote text checks passed');
   assert(!pending);
   console.log('Particle clock checks passed');
 }
+{
+  const elements={}, buttons=[0,1,2].map(()=>({setAttribute(){}}));
+  let tick;
+  const get=id=>elements[id]??={dataset:{},setAttribute(){}};
+  const context=vm.createContext({
+    get,root:{lang:'zh-CN'},matchMedia:()=>({matches:false}),addEventListener(){},
+    document:{querySelectorAll:()=>buttons},
+    clearTimeout(){tick=null},setTimeout(fn){tick=fn}
+  });
+  for(const file of ['locales.js','demo.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  vm.runInContext("inView=true; renderDemo(root.lang,messages[root.lang]); scheduleDemo()",context);
+  for(const [page,days] of [[8,30],[12,30],[12,45],[12,30]]){
+    assert.equal(get('folio').textContent,page);
+    assert.equal(get('term').textContent,days);
+    if(tick)tick();
+  }
+  assert.equal(get('playback').dataset.action,'again');
+  get('playback').onclick();
+  assert.equal(get('folio').textContent,8);
+  get('playback').onclick();
+  assert.equal(tick,null);
+  get('playback').onclick();
+  buttons[2].onclick();
+  assert.equal(tick,null);
+  assert.equal(get('term').textContent,45);
+}
+console.log('Contract walkthrough checks passed');

@@ -10,10 +10,11 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=20261213s">
+<link rel="stylesheet" href="style.css?v=20261214a">
 <script src="locales.js?v=20261213s"></script>
 <script src="extra.js?v=20261213s"></script>
-<script src="site.js?v=20261213s"></script>
+<script src="demo.js?v=1"></script>
+<script src="site.js?v=20261214a"></script>
 <body id="top">
 <div class="landing">
 <header><a class="brand" href="./"><img src="logo.svg" width="32" alt="">DeltaRAG</a>
@@ -40,18 +41,33 @@
 </figure>
 <section id="example">
 <small>01 &nbsp; / &nbsp; <span data-t="how"></span></small>
-<h2 data-t="question"></h2>
-<article>
+<h2 data-t="due"></h2>
+<article id="demo" data-step="0">
 <small data-t="sample"></small>
-<h3 data-t="due"></h3>
+<div class="transport">
 <div id="dates"><button></button><button></button><button></button></div>
-<div aria-live="polite">
-<strong></strong>
-<div id="cite"></div>
-<p id="note"></p>
+<button id="playback" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+<path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+<path class="again" fill="none" stroke="currentColor" stroke-width="2" d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+</svg></button>
 </div>
+<div class="scene">
+<div class="sheets" aria-hidden="true">
+<i></i><i></i><i></i><i></i>
+<div class="sheet"><b>§ 4.2</b><div class="lines"></div>
+<div class="clause"><del>30</del><span id="term">30</span></div>
+<div class="lines"></div><small id="folio">8</small></div>
+</div>
+<svg class="trace" viewBox="0 0 100 24" aria-hidden="true"><path d="M0 12H98" fill="none" stroke="currentColor" stroke-dasharray="3 5"/><circle cx="7" cy="12" r="5" fill="currentColor"/></svg>
+<div class="reply" aria-live="polite">
+<small><img src="logo.svg" width="19" alt="">DeltaRAG</small>
+<strong id="answer"></strong>
+<div id="cite"></div>
+</div>
+</div>
+<div class="caption"><b id="counter"></b><p id="note"></p></div>
 </article>
-<canvas class="object" data-form="5" aria-hidden="true"></canvas><p data-t="mechanism"></p>
+<p data-t="mechanism"></p>
 <details><summary data-t="ingest"></summary><p data-t="index"></p></details>
 <details><summary data-t="query"></summary><p data-t="retrieve"></p></details>
 </section>
