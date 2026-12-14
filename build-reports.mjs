@@ -38,7 +38,7 @@ const label=id=>id==0?'Stage 0':'Exp '+String(id).padStart(2,'0');
 const groups={maintenance:[0,1,2,6],retrieval:[3,4,8],historyGroup:[5,7],evidenceGroup:[9,10]};
 const hub=template.split('<button type="button" class="toc-toggle"')[0]
   .replace('data-experiment="3"','data-hub="true"').replace('exp3.html','index.html')
-  .replace('href="index.html" data-t="experiments"','href="index.html" aria-current="page" data-t="experiments"');
+  .replace('href="index.html" data-t="hub"','href="index.html" aria-current="page" data-t="hub"');
 const cards=Object.entries(groups).map(([key,ids])=>
   '<section><h2 data-t="'+key+'"></h2>'+ids.map(id=>
     '<a href="'+fileName(id)+'"><small>'+label(id)+'</small><span data-t="exp'+id+'"></span></a>').join('')+'</section>').join('\n');

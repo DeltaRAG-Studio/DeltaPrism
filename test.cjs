@@ -99,7 +99,10 @@ for(const file of ['index.html','changelog.html','experiments/index.html',...ids
       if(anchor) assert(fs.readFileSync(dest,'utf8').includes('id="'+anchor+'"'),tag);
     }
   }
-  assert.equal(html.match(/<nav>(.*?)<\/nav>/)[1].match(/<a /g).length,5);
+  const nav=html.match(/<nav>(.*?)<\/nav>/)[1];
+  assert.equal(nav.match(/<a /g).length,5);
+  assert.match(nav,/href="[^"]*#study" data-t="highlights"/);
+  assert.match(nav,/href="(?:experiments\/)?index\.html"[^>]*data-t="hub"/);
 }
 const particleClock=fs.readFileSync('particles.js','utf8');
 for (const form of [3,5,9,10]){
