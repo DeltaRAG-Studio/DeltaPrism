@@ -8,9 +8,18 @@ const demoText={
  fr:['Lire','Pause','Rejouer','Le contrat accorde 30 jours en page 8. DeltaRAG indique le délai et sa source.','Quatre pages sont ajoutées. Le délai reste de 30 jours et la référence passe à la page 12.','En juillet, le délai passe à 45 jours. La clause reste en page 12.','Et pour une facture reçue en avril ? DeltaRAG consulte la version alors en vigueur. Le délai était encore de 30 jours.'],
  es:['Reproducir','Pausa','Repetir','La página 8 fija un plazo de 30 días. DeltaRAG muestra la respuesta y la fuente.','Se insertan cuatro páginas. El plazo sigue siendo de 30 días y la referencia pasa a la página 12.','En julio el plazo pasa a 45 días. La cláusula sigue en la página 12.','¿Y si la factura llegó en abril? DeltaRAG consulta la versión vigente entonces. El plazo seguía siendo de 30 días.']
 };
+const sceneTitles={
+  en:['30 days to pay','Same terms, new page','30 days becomes 45','Back to April: 30 days'],
+  'zh-CN':['原合同约定 30 天内付款','条款没变，引用从第 8 页移到第 12 页','付款期限从 30 天延长到 45 天','回查 4 月，仍按 30 天付款'],
+  'zh-TW':['原合約約定 30 天內付款','條款不變，引用從第 8 頁移至第 12 頁','付款期限從 30 天延長至 45 天','回查 4 月，仍按 30 天付款'],
+  ja:['支払期限は 30 日','条文は同じで 8 ページから 12 ページへ','期限を 30 日から 45 日に延長','4 月の期限は 30 日'],
+  de:['30 Tage Zahlungsfrist','Gleiche Frist, jetzt auf Seite 12','45 statt 30 Tage','Im April galten noch 30 Tage'],
+  fr:['30 jours pour payer','Même délai, nouvelle page','Le délai passe de 30 à 45 jours','En avril, le délai était de 30 jours'],
+  es:['30 días para pagar','Mismo plazo, nueva página','El plazo pasa de 30 a 45 días','En abril seguían siendo 30 días']
+};
 let scene=0, timerDemo, inView=false;
 const reduceDemo=matchMedia('(prefers-reduced-motion: reduce)');
-let autoDemo=!reduceDemo.matches;
+let autoDemo=true;
 function scheduleDemo(){
   clearTimeout(timerDemo);
   if(autoDemo && inView && !document.hidden){
@@ -61,18 +70,20 @@ function renderDemo(lang,t){
   get('answer').textContent=t.answer.replace('#',days);
   get('cite').textContent=t.cite.replace('#',revision+1).replace('@',page)+' · § 4.2';
   get('counter').textContent='0'+(scene+1)+' / 04';
+  get('focus-title').textContent=sceneTitles[lang][scene];
   get('note').textContent=copy[scene+3];
 }
 addEventListener('DOMContentLoaded',()=>{
-  if(!('IntersectionObserver' in window)){inView=true;scheduleDemo()}
-  else new IntersectionObserver(([entry])=>{
-    inView=entry.isIntersecting && entry.intersectionRatio>=.35;
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      const visible=entry.isIntersecting && entry.intersectionRatio>=.35;
+      if(visible===inView)return;
+      inView=visible;
+      scheduleDemo();
+    },{threshold:[0,.35]}).observe(get('demo').querySelector('.scene'));
+  }else{
+    inView=true;
     scheduleDemo();
-  },{threshold:.35}).observe(get('demo').querySelector('.scene'));
+  }
   document.addEventListener('visibilitychange',scheduleDemo);
-  reduceDemo.addEventListener('change',()=>{
-    autoDemo=!reduceDemo.matches;
-    renderDemo(root.lang,messages[root.lang]);
-    scheduleDemo();
-  });
 });

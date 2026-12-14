@@ -615,3 +615,29 @@ footer .to-top::after{width:16px;height:16px}
  #demo #note{min-height:6em}
  .transport{gap:6px}
 }
+
+/* The four narrative beats are separate from the three contract dates. */
+#demo .steps{display:flex;gap:6px;margin:6px 0 20px}
+.steps i{flex:1;height:3px;background:var(--line);border-radius:4px}
+[data-step="0"] .steps i:first-child,
+[data-step="1"] .steps i:nth-child(-n+2),
+[data-step="2"] .steps i:nth-child(-n+3),
+[data-step="3"] .steps i{background:var(--accent)}
+#demo .caption{padding:0;border:0}
+#demo #focus-title{font-size:clamp(18px,2.2vw,22px);font-weight:600;line-height:1.35;letter-spacing:-.02em;margin:0 0 7px}
+#demo #counter{color:var(--accent);white-space:nowrap}
+#demo #note{color:var(--dim)}
+#demo :is(#answer,#cite,#folio){border-radius:5px}
+#demo #folio{width:max-content;margin-left:auto}
+#demo[data-step="0"] #answer,
+#demo[data-step="1"] :is(#folio,#cite),
+#demo[data-step="2"] :is(.clause,#answer),
+#demo[data-step="3"] :is(#answer,#dates button[aria-pressed=true]){
+ background:var(--accent);color:var(--surface);
+ box-shadow:0 0 0 4px var(--accent)
+}
+#demo[data-step="2"] .clause del{color:inherit;opacity:.72}
+#demo[data-step="3"] #dates button[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ #demo :is(.clause,#answer,#cite,#folio,.steps i){transition:background-color .35s,color .35s,box-shadow .35s}
+}

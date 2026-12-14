@@ -324,3 +324,26 @@ console.log('Contract walkthrough checks passed');
   assert.equal(calls.length,10);
   console.log('Chart visibility, replay and reduced-motion checks passed');
 }
+for(const reduced of [false,true]){
+  let start,observe,tick;
+  const elements={},get=id=>elements[id]??={dataset:{},setAttribute(){},querySelector:()=>({})};
+  const context=vm.createContext({
+    get,root:{lang:'zh-CN'},window:{IntersectionObserver:true},
+    IntersectionObserver:class{constructor(cb){observe=cb}observe(){}},
+    matchMedia:()=>({matches:reduced}),addEventListener:(_,fn)=>start=fn,
+    document:{querySelectorAll:()=>[],addEventListener(){}},
+    clearTimeout(){tick=null},setTimeout(fn){tick=fn}
+  });
+  for(const file of ['locales.js','demo.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  start();
+  vm.runInContext('renderDemo(root.lang,messages[root.lang])',context);
+  observe([{isIntersecting:true,intersectionRatio:.8}]);
+  for(const step of ['0','1','2','3','0']){
+    assert.equal(get('demo').dataset.step,step);
+    assert.ok(get('focus-title').textContent);
+    tick();
+  }
+  observe([{isIntersecting:false,intersectionRatio:0}]);
+  assert.equal(tick,null);
+}
+console.log('No-click playback passed');
