@@ -183,8 +183,8 @@ async function verifyLog(){
   for(const name of ['snapshot.js','changelog.js'])vm.runInContext(fs.readFileSync(name,'utf8'),context);
   context.renderLog(t);
   const html=versions.innerHTML;
-  assert.equal(html.match(/<details /g).length,17);
-  assert.deepEqual(html.match(/<details [^>]+ open>/g),['<details id="v0.3.3" open>']);
+  assert.equal(html.match(/<details /g).length,18);
+  assert.deepEqual(html.match(/<details [^>]+ open>/g),['<details id="v0.3.5" open>']);
   assert(html.includes('blob/main/docs/EXP10_RUNTIME.md'));
   source='## [Unreleased]\n- test\n## [0.4.0] - 2027-01-01\n- <img src=x> [bad](javascript:alert)\n## [0.3.3]\n- old';
   await refresh();
