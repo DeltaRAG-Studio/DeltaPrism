@@ -40,16 +40,63 @@ for (const canvas of document.querySelectorAll('canvas.object')) {
   }));
   for (const p of points) p.group = hues.indexOf(p.hue);
 
+  const stage = typeof canvas.closest === 'function' ? canvas.closest('.scroll-stage') : null;
+  let targetProgress = 0, curProgress = 0, lastMs = null, lastCssP = -1;
+  const smooth = (a, b, v) => {
+    const k = Math.max(0, Math.min(1, (v - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  };
+  if (stage && typeof window !== 'undefined') {
+    const updateScroll = () => {
+      const rect = stage.getBoundingClientRect();
+      const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 54;
+      const travel = Math.max(1, stage.offsetHeight - (window.innerHeight - headerH));
+      targetProgress = Math.max(0, Math.min(1, (headerH - rect.top) / travel));
+    };
+    updateScroll();
+    curProgress = targetProgress;
+    window.addEventListener('scroll', updateScroll, {passive: true});
+    window.addEventListener('resize', updateScroll, {passive: true});
+  }
+
   animateParticles(canvas, canvas, (ctx,{w,h},ms,x,y,strength,dark) => {
     const t=ms*.00055, st=sin(t), ct=cos(t);
-    const yaw=.38+.52*st+x*strength*.65, pitch=-.23+.14*ct+y*strength*.5;
+    let yaw=.38+.52*st+x*strength*.65, pitch=-.23+.14*ct+y*strength*.5;
+    let scale=Math.min(w/4.6,h/2.95), centerY=h/2, stw=st, ctw=ct, spread=1, rScale=1;
+    if (stage) {
+      if (ms === 0) {
+        curProgress = 1;
+        lastMs = null;
+      } else {
+        const dt = lastMs == null ? 16 : Math.min(64, Math.max(0, ms - lastMs));
+        lastMs = ms;
+        curProgress += (targetProgress - curProgress) * (1 - Math.exp(-dt / 95));
+      }
+      const p = curProgress;
+      if (Math.abs(p - lastCssP) > .0005) {
+        lastCssP = p;
+        stage.style.setProperty('--p', p.toFixed(4));
+        stage.style.setProperty('--stat-in', smooth(.12, .45, p).toFixed(4));
+        stage.style.setProperty('--copy-in', smooth(.46, .78, p).toFixed(4));
+      }
+      const arc = sin(p * PI);
+      yaw = -.55 + p * 1.45 * PI + .08 * st + x * strength * .45;
+      pitch = -.34 + .56 * arc + .16 * p + y * strength * .35;
+      const zoom = .78 + .28 * p + .46 * arc;
+      scale = Math.min(w / 4.2, h / 2.65) * zoom;
+      rScale = .82 + .28 * zoom;
+      centerY = h * (.46 - .11 * smooth(.15, .75, p));
+      const twist = p * 2.2 * PI + t * .25;
+      stw = sin(twist);
+      ctw = cos(twist);
+      spread = 1 + .22 * arc;
+    }
     const sy=sin(yaw), cy=cos(yaw), sp=sin(pitch), cp=cos(pitch);
-    const scale=Math.min(w/4.6,h/2.95);
     for (const p of points) {
       let u=p.x, v=p.y, z=p.z, r=p.r, group=p.group;
       if (mode === 9) {
-        v=p.y*ct+p.z*st;
-        z=p.z*ct-p.y*st;
+        v=(p.y*ctw+p.z*stw)*spread;
+        z=(p.z*ctw-p.y*stw)*spread;
       } else if (planes) {
         const active=Math.max(0,1-Math.abs(p.layer-2*st));
         u+=.3*active;
@@ -60,8 +107,8 @@ for (const canvas of document.querySelectorAll('canvas.object')) {
       const a=u*cy+z*sy, b=z*cy-u*sy;
       const depth=v*sp+b*cp, k=5/(5-depth);
       p.px=w/2+a*k*scale;
-      p.py=h/2+(v*cp-b*sp)*scale*k;
-      p.radius=k*r;
+      p.py=centerY+(v*cp-b*sp)*scale*k;
+      p.radius=k*r*rScale;
       const bucket=bands[Math.max(0,Math.min(31,Math.floor(16+depth*8)))].groups[group];
       p.next=bucket.head;
       bucket.head=p;

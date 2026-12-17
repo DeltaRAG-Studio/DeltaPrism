@@ -10,7 +10,7 @@
   --surface:#fff; --ink:#101114; --dim:#535d70; --line:#dce1ea;
   --accent:#234bd8; --panel:#edf3ff; --end:#dee8ff;
 
-  --header-h:78px;
+  --header-h:54px;
 
   /* Line icons baked into masks so they inherit currentColor and never turn
      into a platform emoji glyph. */
@@ -29,10 +29,10 @@
 /* 2 — base ------------------------------------------------------------------ */
 *{box-sizing:border-box}
 html{
-  scroll-padding-top:16px;
+  scroll-padding-top:calc(var(--header-h) + 16px);
 }
 body{
-  margin:0;background:var(--surface);color:var(--ink);
+  margin:0;padding-top:var(--header-h);background:var(--surface);color:var(--ink);
   font:15px/1.5 Arial,sans-serif;overflow-wrap:anywhere;
   -webkit-text-size-adjust:100%;
 }
@@ -77,13 +77,21 @@ header{
   grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);
   gap:16px;height:var(--header-h);
   padding-inline:max(3%,env(safe-area-inset-left));
-  position:relative;z-index:4;
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  background:color-mix(in srgb,var(--surface) 84%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid transparent;
+  transition:background-color .22s,border-color .22s;
+}
+:root[data-scrolled="true"] header{
+  border-bottom-color:color-mix(in srgb,var(--line) 80%,transparent);
 }
 .brand{display:flex;align-items:center;gap:9px;justify-self:start;
   font-size:21px;letter-spacing:-1px;font-weight:600}
 .brand img{flex:none}
 header nav{display:flex;justify-content:center;text-align:center;gap:clamp(16px,2vw,32px);flex-wrap:wrap}
-header nav a{padding-block:11px;line-height:1.35}
+header nav a{padding-block:6px;line-height:1.35}
 .tools{display:flex;align-items:center;justify-self:end;gap:6px}
 .tools label,.github{
   display:grid;place-items:center;position:relative;
@@ -101,10 +109,10 @@ header nav a{padding-block:11px;line-height:1.35}
    same flex column without a second header-height measurement. */
 .landing{
   display:flex;flex-direction:column;
-  min-height:var(--landing-height,100vh);
+  min-height:calc(var(--landing-height,100vh) - var(--header-h));
   overflow:hidden;
 }
-@supports (height:100dvh){.landing{min-height:100dvh}}
+@supports (height:100dvh){.landing{min-height:calc(100dvh - var(--header-h))}}
 .landing>header{flex:none}
 .hero{
   --pad:24px;
@@ -229,7 +237,7 @@ pre{
 .actions{display:flex;align-items:center;gap:16px 26px;flex-wrap:wrap;margin-top:36px}
 .actions .pill{margin:0}
 
-figure{margin:clamp(48px,7vw,90px) auto 0;width:min(92%,1100px);scroll-margin-top:24px}
+figure{margin:clamp(48px,7vw,90px) auto 0;width:min(92%,1100px);scroll-margin-top:calc(var(--header-h) + 20px)}
 video{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;background:#090a0d}
 figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
 
@@ -260,7 +268,7 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
 .paper ul,.paper ol{padding-left:1.4em}
 .paper li{margin-block:8px}
 .paper a{color:var(--accent);text-underline-offset:4px}
-.paper>div[id],#contents{scroll-margin-top:24px}
+.paper>div[id],#contents{scroll-margin-top:calc(var(--header-h) + 20px)}
 .paper>div[id]{border-bottom:1px solid var(--line);padding-bottom:32px}
 .paper>div[id]>a:last-child{display:inline-flex;align-items:center;gap:.4em;font-size:14px}
 .paper blockquote{margin:24px 0;padding-left:20px;border-left:3px solid var(--accent)}
@@ -298,7 +306,7 @@ figcaption{margin:15px 0;color:var(--dim);text-align:center;font-size:14px}
 }
 .toc a[aria-current],.toc a:hover{color:var(--accent);border-color:currentColor;text-decoration:none}
 .toc-toggle{display:none}
-.study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:28px}
+.study :is(h3[id],#analysis,#contents,.paper>div[id]){scroll-margin-top:calc(var(--header-h) + 24px)}
 @media(min-width:1000px){.study{width:min(920px,calc(94vw - 396px))}}
 @media(max-width:999px),(max-height:520px){
   /* Anchored bottom-right: body copy is left aligned, so the button sits over
@@ -418,13 +426,13 @@ canvas.object{
    composition stays untouched.
    --------------------------------------------------------------------------- */
 @media(max-width:700px){
-  :root{--header-h:calc(100px + env(safe-area-inset-top, 0px))}
+  :root{--header-h:calc(80px + env(safe-area-inset-top, 0px))}
 
   header{
     grid-template-columns:auto minmax(0,1fr);
-    height:auto;gap:2px 8px;
-    padding:max(9px,env(safe-area-inset-top)) max(16px,3%,env(safe-area-inset-right))
-            9px max(16px,3%,env(safe-area-inset-left));
+    height:auto;gap:0 8px;
+    padding:max(5px,env(safe-area-inset-top)) max(16px,3%,env(safe-area-inset-right))
+            5px max(16px,3%,env(safe-area-inset-left));
   }
   .brand{grid-area:1/1;font-size:18px;gap:7px;letter-spacing:-.6px}
   .brand img{width:26px;height:26px}
@@ -434,7 +442,7 @@ canvas.object{
     grid-area:2/1/3/3;justify-content:center;
     gap:clamp(10px,3vw,18px);font-size:clamp(13.5px,3.85vw,15px);
   }
-  header nav a{padding-block:9px;white-space:nowrap}
+  header nav a{padding-block:5px;white-space:nowrap}
 
   .hero{--pad:20px}
   .hero h1{font-size:clamp(46px,16.9vw,84px)}
@@ -705,4 +713,105 @@ footer .to-top::after{width:16px;height:16px}
  .hub section{display:block;padding:18px 0}
  .hub section a{grid-template-columns:58px 1fr 16px;font-size:16px;gap:8px}
  .hub h1{margin-bottom:32px}
+}
+
+/* Sticky scroll-driven 3D showcase */
+.scroll-stage{
+  --p:1;--stat-in:1;--copy-in:1;
+  position:relative;
+  height:260vh;
+  width:min(94vw,1020px);
+  margin:28px 0 36px;
+  margin-inline:calc(50% - min(47vw,510px));
+}
+.scroll-stage-sticky{
+  position:sticky;
+  top:var(--header-h);
+  height:calc(100vh - var(--header-h));
+  height:calc(100dvh - var(--header-h));
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  overflow:hidden;
+  border-radius:28px;
+  padding:24px 24px 52px;
+  background:radial-gradient(ellipse 72% 60% at 50% 42%,color-mix(in srgb,var(--panel) 86%,transparent),transparent 76%);
+}
+.scroll-stage canvas.object{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  z-index:0;
+}
+.scroll-stage-overlay{
+  position:relative;
+  z-index:1;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  max-width:min(92%,640px);
+  padding:20px 28px;
+  border-radius:24px;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--surface) 78%,transparent) 55%,transparent 100%);
+}
+.scroll-stage .stat{
+  margin-top:0;
+  opacity:calc(.12 + var(--stat-in) * .88);
+  transform:translate3d(0,calc((1 - var(--stat-in)) * 36px),0) scale(calc(.88 + var(--stat-in) * .12));
+  will-change:transform,opacity;
+}
+.scroll-stage-copy{
+  margin:18px 0 0;
+  max-width:560px;
+  font-size:clamp(17px,2vw,21px);
+  line-height:1.55;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  opacity:var(--copy-in);
+  transform:translate3d(0,calc((1 - var(--copy-in)) * 28px),0);
+  will-change:transform,opacity;
+}
+.scroll-stage-rail{
+  position:absolute;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  width:min(180px,42%);
+  height:3px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--line) 85%,transparent);
+  overflow:hidden;
+  pointer-events:none;
+  z-index:2;
+}
+.scroll-stage-rail i{
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  background:var(--accent);
+  transform-origin:left center;
+  transform:scaleX(var(--p));
+  will-change:transform;
+}
+@media(max-width:700px){
+  .scroll-stage{
+    height:220vh;
+    width:calc(100vw - 24px);
+    margin-inline:calc(50% - 50vw + 12px);
+  }
+  .scroll-stage-sticky{border-radius:20px;padding:16px 16px 44px}
+  .scroll-stage-overlay{padding:14px 16px}
+  .scroll-stage-copy{font-size:16px;margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-stage{height:auto;width:100%;margin:24px 0;margin-inline:0}
+  .scroll-stage-sticky{position:relative;top:auto;height:auto;min-height:360px;padding:28px 16px}
+  .scroll-stage .stat,.scroll-stage-copy{opacity:1;transform:none}
+  .scroll-stage-rail{display:none}
 }

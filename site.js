@@ -71,6 +71,22 @@ function render() {
   renderEvidence(lang,t,pct);
 }
 addEventListener('DOMContentLoaded',()=>{
+  const header = document.querySelector('header');
+  const syncHeaderHeight = () => {
+    if (header && header.offsetHeight > 0)
+      root.style.setProperty('--header-h', header.offsetHeight + 'px');
+  };
+  syncHeaderHeight();
+  if (typeof ResizeObserver === 'function' && header)
+    new ResizeObserver(syncHeaderHeight).observe(header);
+  const syncScrolled = () => {
+    const scrolled = (window.scrollY || 0) > 8;
+    if (scrolled) root.dataset.scrolled = 'true';
+    else delete root.dataset.scrolled;
+  };
+  syncScrolled();
+  addEventListener('scroll', syncScrolled, {passive: true});
+
   // Legacy mobile browsers lack dynamic viewport units.
   if (document.querySelector('.landing') && window.innerHeight &&
       !window.CSS?.supports('height','100dvh')) {

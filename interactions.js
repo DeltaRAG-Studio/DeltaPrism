@@ -43,8 +43,14 @@ if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries=>{
     for(const entry of entries) if(entry.isIntersecting){
       observer.unobserve(entry.target);
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        entry.target.animate([{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'});
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        // Avoid animating transform on ancestors of sticky scroll stages.
+        const hasSticky = entry.target.querySelector?.('.scroll-stage');
+        const frames = hasSticky
+          ? [{opacity:0},{opacity:1}]
+          : [{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'none'}];
+        entry.target.animate(frames,{duration:650,easing:'ease-out'});
+      }
     }
   });
   document.querySelectorAll('section,figure,article').forEach(el=>observer.observe(el));

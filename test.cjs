@@ -361,3 +361,48 @@ for(const reduced of [false,true]){
   assert.equal(tick,null);
 }
 console.log('No-click playback passed');
+{
+  const css = fs.readFileSync('style.css','utf8');
+  assert.match(css,/header\{[\s\S]*?position:fixed;top:0;left:0;right:0;/);
+  assert.match(css,/\.scroll-stage-sticky\{[\s\S]*?position:sticky;\s*top:var\(--header-h\);/);
+  let top = 78, frame, onScroll;
+  const vars = {};
+  const stage = {
+    offsetHeight: 2078,
+    getBoundingClientRect: () => ({top}),
+    style: {setProperty(k,v){vars[k]=Number(v)}}
+  };
+  let avgR = 0, count = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const surface = {
+    dataset:{form:9}, clientWidth:900, clientHeight:720,
+    closest: s => s === '.scroll-stage' ? stage : null,
+    addEventListener(){},
+    getContext:()=>({setTransform(){},clearRect(){avgR=0;count=0;minX=Infinity;maxX=-Infinity;minY=Infinity;maxY=-Infinity},
+      beginPath(){},fill(){},moveTo(){},
+      arc(x,y,r){assert(Number.isFinite(x+y+r));avgR+=r;count++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}})
+  };
+  const win = {innerHeight: 800, addEventListener(k,f){if(k==='scroll') onScroll=f}};
+  vm.runInNewContext(particleClock + fs.readFileSync('objects.js','utf8'),{
+    window: win,
+    getComputedStyle: () => ({getPropertyValue: () => '78px'}),
+    document:{querySelectorAll:()=>[surface],documentElement:{dataset:{}},addEventListener(){}},
+    matchMedia:()=>({matches:false,addEventListener(){}}),devicePixelRatio:2,
+    cancelAnimationFrame(){},requestAnimationFrame(cb){frame=cb;return 1},
+    IntersectionObserver:class{constructor(cb){cb([{isIntersecting:true}])}observe(){}},
+    ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}}
+  });
+  const stepTo = (nextTop, startMs) => {
+    top = nextTop;
+    onScroll();
+    for (let i = 0; i < 30; i++) frame(startMs + i * 32);
+    return {p: vars['--p'], stat: vars['--stat-in'], copy: vars['--copy-in'], meanR: avgR / count, spanY: maxY - minY};
+  };
+  const s0 = stepTo(78, 0);
+  const sMid = stepTo(78 - 678, 1000);
+  const sEnd = stepTo(78 - 1356, 2000);
+  assert(s0.p < 0.02 && s0.stat === 0 && s0.copy === 0);
+  assert(sMid.p > 0.45 && sMid.p < 0.55 && sMid.stat === 1);
+  assert(sMid.meanR > s0.meanR * 1.1 && sMid.spanY > s0.spanY * 1.25);
+  assert(sEnd.p > 0.98 && sEnd.stat === 1 && sEnd.copy === 1);
+  console.log('Fixed header and scroll-driven 3D stage checks passed');
+}

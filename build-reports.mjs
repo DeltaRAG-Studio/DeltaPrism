@@ -43,7 +43,7 @@ const cards=Object.entries(groups).map(([key,ids])=>
   '<section><h2 data-t="'+key+'"></h2>'+ids.map(id=>
     '<a href="'+fileName(id)+'"><small>'+label(id)+'</small><span data-t="exp'+id+'"></span></a>').join('')+'</section>').join('\n');
 const footer=template.slice(template.indexOf('<footer>'),template.indexOf('<script src="studies.js'));
-fs.writeFileSync('experiments/index.html',hub+'<main class="hub"><small>DeltaRAG · 2026</small><h1 data-t="hub"></h1>'+cards+'</main>'+footer+'<script src="../interactions.js?v=20261214b"></script></body></html>');
+fs.writeFileSync('experiments/index.html',hub+'<main class="hub"><small>DeltaRAG · 2026</small><h1 data-t="hub"></h1>'+cards+'</main>'+footer+'<script src="../interactions.js?v=20261217a"></script></body></html>');
 for(const [id,paths] of Object.entries(files)){
   let index=0;
   const reports=paths.map((file,part)=>{
