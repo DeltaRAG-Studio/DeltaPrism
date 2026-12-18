@@ -1,0 +1,21 @@
+.dp-markdown { overflow-wrap:anywhere; }
+.dp-markdown :is(h1,h2,h3,h4) { margin:1.55em 0 .65em; font-weight:550; line-height:1.25; }
+.dp-markdown h1 { font-size:2em; }
+.dp-markdown h3 { font-size:1.3em; }
+.dp-markdown ul { list-style:disc; }
+.dp-markdown ol { list-style:decimal; }
+.dp-markdown :is(ul,ol) { padding-left:1.4em; line-height:1.9; }
+.dp-markdown blockquote { border-left:3px solid var(--accent); padding-inline:1.2em; color:var(--dim); }
+.dp-markdown :is(pre,.dp-table,.katex-display) { max-width:100%; overflow:auto; margin:1.6em 0; padding-block:.5em; }
+.dp-markdown pre { background:var(--panel); padding:1.3em; border-radius:14px; white-space:pre; }
+.dp-markdown pre:has(.dp-diagram) { background:none; padding:0; }
+.dp-diagram { display:block; width:100%; max-height:72vh; margin:auto; }
+.dp-markdown table { width:100%; text-align:left; }
+.dp-markdown :is(th,td) { border-bottom:1px solid var(--line); padding:.75em; }
+.dp-markdown th { background:var(--panel); }
+.dp-markdown a { color:var(--accent); text-decoration:underline; }
+.dp-markdown [id] { scroll-margin-top: 6rem; }
+.dp-markdown :is(audio,video,img) { max-width:100%; margin:1em auto; }
+.dp-markdown .vault-card { display:block; padding:1.2em; border:1px solid var(--line); border-radius:12px; text-decoration:none; }
+.vault-card span { display:block; color:var(--dim); margin-top:.4em; }
+.vault-card iframe { width:100%; height:58vh; margin-bottom:.75em; }

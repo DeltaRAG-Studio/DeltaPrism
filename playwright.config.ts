@@ -1,0 +1,14 @@
+import { defineConfig } from '@playwright/test'
+
+const baseURL = 'http://127.0.0.1:3271'
+export default defineConfig({
+  testDir: './tests/e2e',
+  use: {
+    baseURL, channel: process.env.PW_CHANNEL, locale: 'en-US',
+    viewport: { width: 1440, height: 844 }, colorScheme: 'light', screenshot: 'only-on-failure',
+  },
+  webServer: {
+    command: 'pnpm dev --hostname 127.0.0.1 --port 3271',
+    url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120000,
+  },
+})

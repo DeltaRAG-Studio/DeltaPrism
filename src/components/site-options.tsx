@@ -1,0 +1,40 @@
+'use client'
+import { createContext, useContext, useMemo } from 'react'
+import type { SiteSetting } from '@/payload-types'
+import { ENABLED_NAV_GROUPS, type NavGroupConfig } from '@/config/site'
+import { useSite } from './theme-provider'
+
+export const SiteOptions = createContext<Partial<SiteSetting>>({})
+export function useOptions() {
+  const s = useContext(SiteOptions)
+  const { locale } = useSite()
+  const copy = (key: keyof SiteSetting) => {
+    const value = (locale.startsWith('zh') && s[(String(key) + 'Zh') as keyof SiteSetting]) || s[key]
+    return typeof value === 'string' ? value : ''
+  }
+  const groups = useMemo(() => {
+    const result: NavGroupConfig[] = []
+    for (const group of ENABLED_NAV_GROUPS) {
+      if (s[('nav_' + group.id) as keyof SiteSetting] === false) continue
+      const items = s.links?.length ? s.links.flatMap(i => {
+        if (i.menu !== group.id || i.hidden || !i.href) return []
+        return [{ label: { en: i.en, zh: i.zh || i.en }, href: i.href, external: i.href.startsWith('https:'),
+          description: { en: '', zh: '' } }]
+      }) : group.items
+      const filtered = items.filter(i => !s.newsroom || !['/news','/news?category=organization'].includes(i.href))
+      if (filtered.length) result.push({ ...group, items: filtered })
+    }
+    if (s.newsroom) result.push({
+      id: 'newsroom', enabled: true,
+      label: { en: 'Newsroom', 'zh-CN': '新闻', 'zh-TW': '新聞', ja: 'ニュース', fr: 'Actualités', de: 'News', es: 'Noticias' },
+      items: [['/news','Latest news','全部资讯'],['/news?category=product','Product news','产品动态'],
+        ['/news?category=organization','Announcements','组织公告'],['/news?category=research','Research','研究动态']]
+        .map(([href,en,zh]) => ({ href, label: { en, zh }, description: { en: '', zh: '' } })),
+    })
+    return result
+  }, [s])
+  return { s, copy, groups }
+}
+export function PublicOptions({ value, children }: { value: Partial<SiteSetting>; children: React.ReactNode }) {
+  return <SiteOptions.Provider value={value}>{children}</SiteOptions.Provider>
+}

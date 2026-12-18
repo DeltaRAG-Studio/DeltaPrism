@@ -1,0 +1,92 @@
+{
+  "id": 0,
+  "slug": "stage0",
+  "code": "Stage 0",
+  "group": "maintenance",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/STAGE0_BASELINE_2026-12-05.md",
+  "titles": {
+    "en": "Initial benchmark",
+    "zh-CN": "初始性能基准",
+    "zh-TW": "初始效能基準",
+    "ja": "初期ベンチマーク",
+    "de": "Ausgangsmessung",
+    "fr": "Mesures initiales",
+    "es": "Medición inicial"
+  },
+  "summaries": {
+    "en": {
+      "method": "Three runs per write path on SQLite. The table shows median write times for a numeric and diagram edit.",
+      "finding": "Incremental parsing touched 2 of 50 pages. It embedded 3 items, versus 109 for a rebuild.",
+      "limit": "Visual embeddings were simulated. A scheduled revision still parsed all 52 pages."
+    },
+    "zh-CN": {
+      "method": "SQLite 每条写入路径测试三次。下表比较修改数字和矢量图后的写入耗时中位数。",
+      "finding": "增量路径只解析了 50 页中的 2 页，嵌入 3 项。全量重建需要嵌入 109 项。",
+      "limit": "视觉嵌入使用模拟模型。预约版本仍需解析全部 52 页。"
+    },
+    "zh-TW": {
+      "method": "SQLite 各測三次，表列修改數字與向量圖後的寫入時間中位數。",
+      "finding": "增量僅解析 50 頁中的 2 頁，嵌入 3 項，重建需 109 項。",
+      "limit": "視覺嵌入採模擬模型，預約版本仍需解析 52 頁。"
+    },
+    "ja": {
+      "method": "SQLite で各 3 回、数値と図の編集後の中央値を比較。",
+      "finding": "差分処理は 50 ページ中 2 ページを解析。埋め込みは 109 件から 3 件に減少。",
+      "limit": "視覚埋め込みは模擬。予約版は全 52 ページを解析。"
+    },
+    "de": {
+      "method": "Je drei SQLite-Läufe nach einer Zahlen- und Grafikänderung. Angegeben ist der Median.",
+      "finding": "Nur 2 von 50 Seiten wurden analysiert, 3 statt 109 Einträge eingebettet.",
+      "limit": "Simulierte Bildvektoren. Die geplante Version benötigte alle 52 Seiten."
+    },
+    "fr": {
+      "method": "Trois essais SQLite par méthode après modification de chiffres et de dessins. Durées médianes.",
+      "finding": "Deux pages sur 50 analysées et 3 entrées encodées contre 109.",
+      "limit": "Vecteurs visuels simulés. La version programmée exigeait les 52 pages."
+    },
+    "es": {
+      "method": "Medianas de tres pruebas SQLite tras editar cifras y gráficos.",
+      "finding": "Se analizaron 2 de 50 páginas y se codificaron 3 elementos frente a 109.",
+      "limit": "Vectores visuales simulados. La versión programada exigió las 52 páginas."
+    }
+  },
+  "metricsUnit": "P50 · ms",
+  "metrics": [
+    {
+      "label": "Rebuild",
+      "value": 169,
+      "suffix": " ms",
+      "max": 169
+    },
+    {
+      "label": "Cache",
+      "value": 132.3,
+      "suffix": " ms",
+      "max": 169
+    },
+    {
+      "label": "Incremental",
+      "value": 78.2,
+      "suffix": " ms",
+      "max": 169
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "P50 · ms",
+      "Rebuild",
+      "Cache",
+      "Incremental"
+    ],
+    "rows": [
+      [
+        "SQLite",
+        "169",
+        "132.3",
+        "78.2"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

@@ -1,0 +1,100 @@
+{
+  "id": 1,
+  "slug": "exp1",
+  "code": "Exp 01",
+  "group": "maintenance",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/STAGE1_UPDATE_SCALE_2026-12-05.md",
+  "titles": {
+    "en": "Incremental updates at scale",
+    "zh-CN": "增量更新与规模扩展",
+    "zh-TW": "增量更新與規模擴充",
+    "ja": "差分更新と規模",
+    "de": "Inkrementelle Updates",
+    "fr": "Mises à jour incrémentales",
+    "es": "Actualización incremental"
+  },
+  "summaries": {
+    "en": {
+      "method": "Repeat the same 50-page revision with 0, 100 and 1,000 unrelated documents in SQLite.",
+      "finding": "Both paths embedded three items. Page analysis fell from 50 pages to two. All 270 source checks passed.",
+      "limit": "This small run cannot establish constant update time. The later PostgreSQL test is documented in Exp 6."
+    },
+    "zh-CN": {
+      "method": "固定一份 50 页 PDF 的修订，在 SQLite 中分别加入 0、100 和 1,000 份无关文档。",
+      "finding": "两种方法都嵌入 3 项，解析量从 50 页降至 2 页。30 次运行的 270 项内容核对全部通过。",
+      "limit": "这些样本不足以证明耗时恒定。后续 PostgreSQL 万级测试见 Exp 6 的子实验 C。"
+    },
+    "zh-TW": {
+      "method": "固定 50 頁文件修訂，加入 0、100、1,000 份無關文件。",
+      "finding": "兩種方法均嵌入 3 項，解析量從 50 頁降至 2 頁。270 項檢查全數通過。",
+      "limit": "不能推論耗時恆定。後續 PostgreSQL 測試見 Exp 6。"
+    },
+    "ja": {
+      "method": "50 ページの同じ更新に無関係な文書を 0、100、1,000 件追加。",
+      "finding": "埋め込みは双方 3 件。解析は 50 ページから 2 ページに減り、270 件の検査に合格。",
+      "limit": "一定時間とは断定できない。PostgreSQL は Exp 6 を参照。"
+    },
+    "de": {
+      "method": "Identische Änderung an 50 Seiten mit 0, 100 und 1.000 weiteren Dokumenten.",
+      "finding": "Je drei Einbettungen, 2 statt 50 Seiten analysiert. Alle 270 Prüfungen bestanden.",
+      "limit": "Konstante Laufzeit ist nicht belegt. PostgreSQL siehe Exp 6."
+    },
+    "fr": {
+      "method": "Même révision de 50 pages avec 0, 100 et 1 000 documents supplémentaires.",
+      "finding": "Trois encodages par méthode, 2 pages analysées contre 50. Les 270 contrôles sont réussis.",
+      "limit": "Durée constante non démontrée. PostgreSQL dans Exp 6."
+    },
+    "es": {
+      "method": "Misma revisión de 50 páginas con 0, 100 y 1000 documentos adicionales.",
+      "finding": "Tres elementos codificados por método, 2 páginas analizadas frente a 50. Se superaron 270 controles.",
+      "limit": "No demuestra tiempo constante. PostgreSQL en Exp 6."
+    }
+  },
+  "metricsUnit": "P50 · ms",
+  "metrics": [
+    {
+      "label": "N = 0",
+      "value": 87.91,
+      "suffix": " ms",
+      "max": 87.91
+    },
+    {
+      "label": "N = 100",
+      "value": 82.73,
+      "suffix": " ms",
+      "max": 87.91
+    },
+    {
+      "label": "N = 1,000",
+      "value": 82.09,
+      "suffix": " ms",
+      "max": 87.91
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "SQLite · P50 · ms",
+      "Cache",
+      "Incremental"
+    ],
+    "rows": [
+      [
+        "N = 0",
+        "158.51",
+        "87.91"
+      ],
+      [
+        "N = 100",
+        "141.11",
+        "82.73"
+      ],
+      [
+        "N = 1,000",
+        "144.71",
+        "82.09"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

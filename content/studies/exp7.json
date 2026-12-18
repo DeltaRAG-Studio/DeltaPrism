@@ -1,0 +1,111 @@
+{
+  "id": 7,
+  "slug": "exp7",
+  "code": "Exp 07",
+  "group": "historyGroup",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/EXP7_SCALE_AND_EVOLUTION_TREE_DIFF_2026-12-08.md",
+  "titles": {
+    "en": "Long documents and structural changes",
+    "zh-CN": "长文档修订与目录差分",
+    "zh-TW": "長文件修訂與目錄差異",
+    "ja": "長文書と目次の差分",
+    "de": "Lange Dokumente und Strukturvergleich",
+    "fr": "Documents longs et structure",
+    "es": "Documentos largos y estructura"
+  },
+  "summaries": {
+    "en": {
+      "method": "Compare four pairs of published revisions spanning 2,551 pages. Count embedding inputs for full rebuilds and incremental updates.",
+      "finding": "The ICH correction needed 13 inputs instead of 343. NIST SP 800-53 still needed 10,136 of 10,514.",
+      "limit": "Input counts do not measure elapsed time or charges. No paid model calls were made."
+    },
+    "zh-CN": {
+      "method": "比较四对公开文档修订，共 2,551 页。统计全量重建与增量更新各自需要嵌入的条目。",
+      "finding": "ICH 勘误从 343 项降至 13 项。NIST SP 800-53 从 10,514 项仅降至 10,136 项。",
+      "limit": "条目降幅不能直接换算成耗时或费用降幅。该实验没有调用付费模型。"
+    },
+    "zh-TW": {
+      "method": "四對公開修訂共 2,551 頁，比較完整重建與增量更新的嵌入項目數。",
+      "finding": "ICH 從 343 降至 13，NIST SP 800-53 從 10,514 降至 10,136。",
+      "limit": "項目數不等於時間或費用，未呼叫付費模型。"
+    },
+    "ja": {
+      "method": "4 組 2,551 ページで埋め込み入力数を比較。",
+      "finding": "ICH は 343 から 13、NIST SP 800-53 は 10,514 から 10,136 に減少。",
+      "limit": "入力数は時間や料金を示さない。有料モデルは未使用。"
+    },
+    "de": {
+      "method": "Vier Versionspaare mit 2.551 Seiten. Vergleich der Eingaben für Einbettungen.",
+      "finding": "ICH sank von 343 auf 13, NIST SP 800-53 von 10.514 auf 10.136.",
+      "limit": "Keine bezahlten Modellaufrufe. Die Anzahl misst weder Kosten noch Zeit."
+    },
+    "fr": {
+      "method": "Quatre paires de versions et 2 551 pages. Comparaison des entrées à encoder.",
+      "finding": "ICH passe de 343 à 13 et NIST SP 800-53 de 10 514 à 10 136.",
+      "limit": "Aucun appel payant. Ces nombres ne mesurent ni coût ni durée."
+    },
+    "es": {
+      "method": "Cuatro pares de versiones y 2551 páginas. Se comparan entradas para codificar.",
+      "finding": "ICH pasa de 343 a 13 y NIST SP 800-53 de 10 514 a 10 136.",
+      "limit": "Sin llamadas de pago. Los recuentos no miden tiempo ni coste."
+    }
+  },
+  "metricsUnit": "1 − Incremental / Rebuild",
+  "metrics": [
+    {
+      "label": "ICH Q9(R1)",
+      "value": 96.20991253644316,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "NIST 800-63",
+      "value": 7.049965776865164,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "NIST 800-53",
+      "value": 3.595206391478034,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "RISC-V",
+      "value": 27.668191704792623,
+      "suffix": "%",
+      "max": 100
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "Embedding",
+      "Rebuild",
+      "Incremental"
+    ],
+    "rows": [
+      [
+        "ICH Q9(R1)",
+        "343",
+        "13"
+      ],
+      [
+        "NIST 800-63",
+        "1461",
+        "1358"
+      ],
+      [
+        "NIST 800-53",
+        "10514",
+        "10136"
+      ],
+      [
+        "RISC-V",
+        "13333",
+        "9644"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

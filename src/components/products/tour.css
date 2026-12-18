@@ -1,0 +1,73 @@
+.dp-tour {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 76px);
+  align-items: center;
+  margin-top: 40px;
+  padding-bottom: 36px;
+}
+.dp-stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  height: clamp(355px, 34vw, 480px);
+}
+[data-product=cli] .dp-stage {
+  background: radial-gradient(ellipse at 18% 0%, #245985, transparent 72%),
+    radial-gradient(ellipse at 90% 110%, #005752, transparent 64%), #080e21;
+}
+.dp-terminal {
+  width: 87%;
+  background: #070e1ce6;
+  color: #ecf7ff;
+  font: clamp(12px, 1vw, 15px)/1.8 ui-monospace, monospace;
+  border: 1px solid #ffffff35;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px #0005;
+  overflow-wrap: anywhere;
+}
+.dp-terminal-bar { display: flex; align-items: center; gap: 12px; color: #acbfda; padding: 12px 20px; border-bottom: 1px solid #ffffff24; }
+.dp-terminal-bar span { margin-left: auto; font-size: 10px; }
+.dp-session { padding: 26px 5%; min-height: 204px; }
+[data-product=seed] .dp-stage {
+  background: #12332e;
+}
+[data-product=prism] .dp-stage {
+  background: color-mix(in srgb, var(--surface), #8094af 19%);
+}
+.dp-pages { width: min(45%, 250px); aspect-ratio: .77; position: relative; }
+.dp-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fffefa;
+  padding: 9%;
+  font-size: clamp(12px, 1vw, 16px);
+  color: #291c4f;
+  border-radius: 6%;
+  box-shadow: 0 28px 55px #562c9640;
+}
+.dp-page-art, .dp-sheet .dp-thumb {
+  border-radius: 8px;
+  background: linear-gradient(135deg,#3b288f,#c277ed 48%,#ffb298 49%,#ffedd4);
+}
+.dp-page-art { height: 45%; }
+.dp-sheet i { display: block; height: 5px; background: #e4dff4; margin-block: 4%; border-radius: 4px; transform-origin: left; }
+.dp-sheet i:last-child { width: 61%; }
+.dp-sheet .dp-thumb { width: 21%; height: auto; aspect-ratio: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-cursor { animation: dp-blink 1.2s steps(2) infinite; }
+  .dp-pages { animation: dp-float 5s ease-in-out infinite alternate; }
+  @keyframes dp-blink { 50% { opacity: 0; } }
+  @keyframes dp-float { to { translate: 0 -3%; } }
+}
+@media (max-width: 800px) {
+  .dp-tour { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  .dp-stage { height: clamp(300px, 75vw, 420px); }
+  .dp-terminal { width: 92%; }
+}

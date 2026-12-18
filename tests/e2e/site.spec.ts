@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test'
+import { brand } from '../../src/config/brand'
+
+for (const width of [390, 1440]) {
+  test(`brand and first screen at ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    const mark = page.locator('header img').first()
+    await expect(mark).toHaveAttribute('src', brand.logo)
+    await expect.poll(() => mark.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByRole('heading', { name: brand.name, exact: true })).toBeVisible()
+    expect(await page.locator('#briefing').evaluate(e => e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(844)
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width)
+    await expect(page.locator('main h1')).toHaveCSS('opacity', '1')
+    await page.screenshot({ path: info.outputPath('home.png') })
+    await page.getByRole('combobox',{name:'Appearance'}).click()
+    await page.getByRole('option',{name:'Dark'}).click()
+    await expect(mark).toHaveAttribute('src', brand.darkLogo)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.getByRole('combobox',{name:'Language'}).click()
+    await page.getByRole('option',{name:'简体中文'}).click()
+    await expect(page.getByRole('heading', { name: '最新资讯' })).toBeVisible()
+    await page.getByRole('link', { name: '向下浏览资讯' }).click()
+    await expect(page.locator('#briefing h2')).toBeInViewport()
+    await expect(page.locator('header')).toHaveCSS('position', 'fixed')
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  })
+}
+
+test('study animation responds to scrolling', async ({ page }) => {
+  await page.goto('/product/deltarag')
+  const stage = page.locator('main [data-drift-stage]')
+  const progress = () => stage.evaluate(el => Number.parseFloat((el as HTMLElement).style.getPropertyValue('--p')))
+  await expect.poll(progress).toBeGreaterThanOrEqual(0)
+  await stage.scrollIntoViewIfNeeded()
+  await stage.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await expect.poll(progress).toBeLessThan(.2)
+  await stage.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await expect.poll(progress).toBeGreaterThan(.8)
+})
+
+test('Payload console and bilingual demo data', async ({ page, request }) => {
+  await page.goto('/admin')
+  await expect(page.locator('input[type=email], input[name=email]').first()).toBeVisible({ timeout: 20000 })
+  const response = await request.get('/api/posts?locale=all&limit=100')
+  expect(response.ok()).toBe(true)
+  const { docs } = await response.json()
+  for (const slug of ['introducing-deltropy-and-deltaprism', 'citation-drift-across-revisions']) {
+    const post = docs.find((doc: { slug: string }) => doc.slug === slug)
+    for (const lang of ['en', 'zh-CN']) expect(post.body[lang].root.children.length).toBeGreaterThan(1)
+  }
+})

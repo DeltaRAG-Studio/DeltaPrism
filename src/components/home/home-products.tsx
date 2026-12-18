@@ -1,0 +1,93 @@
+import { useOptions } from '@/components/site-options'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { ArtCanvas } from '@/components/art-canvas'
+
+export function HomeProducts({ isZh }: { isZh: boolean }) {
+  const { copy } = useOptions()
+  return (
+      <section className="mx-auto max-w-[1360px] border-t border-[var(--line)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-12">
+          <Link
+            href="/product/deltarag"
+            className="group relative flex flex-col overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] lg:col-span-7"
+          >
+            <ArtCanvas
+              variant="studio-horizon"
+              className="aspect-[16/10] w-full lg:aspect-auto lg:min-h-[390px] lg:flex-1"
+            />
+            <div className="p-6 sm:p-8">
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
+                <span className="text-[var(--accent)]">DeltaRAG Studio</span>
+              </div>
+              <h2 className="mt-2.5 text-2xl font-medium leading-tight dp-title transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
+                {copy('studioCard') || (isZh
+                  ? '文档修订后，引用的原文在哪里？'
+                  : 'Find the source of a citation after a revision')}
+              </h2>
+              <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--dim)]">
+                {copy('studioSummary') || (isZh
+                  ? '对照不同版本，回到当时生效的条款，在原始页面上核对每一处引用。'
+                  : 'Compare editions, check which terms applied on a given date and open the cited passage on the original page.')}
+              </p>
+            </div>
+          </Link>
+
+          {/* Right 5-col: DeltaSeed + DeltaPrism + DeltaRAG-CLI */}
+          <div className="grid gap-5 lg:col-span-5">
+            <Link
+              href="/product/deltaseed"
+              className="group flex flex-col overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)] sm:flex-row lg:flex-col"
+            >
+              <ArtCanvas
+                variant="seed-emerald"
+                className="aspect-[16/9] w-full sm:w-56 sm:shrink-0 lg:aspect-[16/8.5] lg:w-full"
+              />
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="text-xs font-medium text-[var(--accent)]">DeltaSeed</div>
+                  <h3 className="mt-1.5 text-xl font-medium leading-snug dp-title group-hover:text-[var(--accent)]">
+                    {copy('seedCard') || (isZh
+                      ? '面向 Agent 的全栈低代码 SaaS 底座框架'
+                      : 'Agent-oriented full-stack low-code framework for SaaS')}
+                  </h3>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
+                  {isZh ? '探索 DeltaSeed' : 'Explore DeltaSeed'}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Link
+                href="/product/deltaprism"
+                className="group flex flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]"
+              >
+                <ArtCanvas variant="prism-aurora" compact className="aspect-[16/10] w-full" />
+                <div className="p-4">
+                  <div className="text-xs font-medium text-[var(--dim)]">DeltaPrism</div>
+                  <h3 className="mt-1 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
+                    {copy('prismCard') || (isZh ? '开源全栈官网与 CMS 平台' : 'Open-source website & CMS')}
+                  </h3>
+                </div>
+              </Link>
+
+              <Link
+                href="/products/cli"
+                className="group flex flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]"
+              >
+                <ArtCanvas variant="cli-obsidian" compact className="aspect-[16/10] w-full" />
+                <div className="p-4">
+                  <div className="text-xs font-medium text-[var(--dim)]">DeltaRAG-CLI</div>
+                  <h3 className="mt-1 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
+                    {copy('cliCard') || (isZh ? '在终端同步、检索与对比文档' : 'Sync, search and compare from the terminal')}
+                  </h3>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+  )
+}

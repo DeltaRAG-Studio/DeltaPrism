@@ -1,0 +1,37 @@
+.org-wrap { width:min(86%,1180px); margin:auto; padding-block:clamp(54px,7vw,112px); }
+.org-hero { position:relative; isolation:isolate; overflow:hidden; display:grid; min-height:82svh;
+  background:radial-gradient(ellipse at 76% 57%,#69c8fd50,transparent 54%),linear-gradient(125deg,#828eff0d,#6779ff29); }
+.org-field { position:absolute; z-index:-1; color:#2454ce; width:min(57vw,94svh); top:50%; left:77%; translate:-50% -50%; animation:org-turn 65s linear infinite; }
+[data-theme=dark] .org-field { color:#82e0ff }
+.org-hero h1 { font-size:clamp(36px,5.9vw,95px); font-weight:500; line-height:1.15; }
+.org-hero p { margin:22px 0 42px; font-size:clamp(18px,2vw,32px); }
+.org-hero a,.org-contact a { display:inline-block; border-bottom:1px solid; padding-bottom:5px; }
+.org-page h2 { font-size:clamp(30px,3.8vw,60px); line-height:1.25; max-width:22em; margin-bottom:36px; text-wrap:balance; }
+.org-page h3 { font-size:clamp(22px,2vw,32px); font-weight:500; }
+.org-wrap :is(article,.org-project) p,.org-intro { color:var(--dim); line-height:1.85; }
+.org-intro { font-size:clamp(18px,1.5vw,24px); max-width:36em; }
+.org-columns { display:grid; gap:4vw; grid-template-columns:repeat(3,1fr); margin-top:60px; }
+.org-columns article,.org-project,.org-contact { border-top:1px solid var(--line); padding-block:32px; }
+.org-columns p { margin-top:16px; }
+.org-project { display:grid; grid-template-columns:36% 1fr auto; align-items:center; gap:20px; }
+.org-project:hover,.org-contact a:hover,.org-hero a:hover { color:var(--accent); }
+.org-contact { padding-block:70px; }
+.org-contact a { margin:0 28px 14px 0; }
+@keyframes org-turn { to { rotate:360deg } }
+@keyframes org-rise { from { opacity:0; transform:translateY(25px) } }
+@media (prefers-reduced-motion:no-preference) {
+  .org-hero .org-wrap { animation:org-rise .9s ease-out both; }
+  .org-project svg { transition:transform .35s; }
+  .org-project:hover svg { transform:translate(5px,-5px); }
+  @supports (animation-timeline:view()) {
+    .org-columns article,.org-project { animation:org-rise linear both; animation-timeline:view(); animation-range:entry 0% entry 90%; }
+  }
+}
+@media (prefers-reduced-motion:reduce) { .org-field { animation:none } }
+@media (max-width:800px) {
+  .org-hero { display:block; padding-bottom:min(88vw,54svh); }
+  .org-field { width:min(105vw,60svh); top:auto; bottom:-10%; left:54%; translate:-50% 0; }
+  .org-columns { grid-template-columns:1fr; gap:0; }
+  .org-project { grid-template-columns:1fr auto; gap:10px; }
+  .org-project p { grid-row:2; grid-column:span 2; }
+}

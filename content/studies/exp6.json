@@ -1,0 +1,100 @@
+{
+  "id": 6,
+  "slug": "exp6",
+  "code": "Exp 06",
+  "group": "maintenance",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/EXP6_ABLATION_AND_CHURN_2026-12-06.md",
+  "titles": {
+    "en": "Chunking and index churn",
+    "zh-CN": "分块消融与索引压力测试",
+    "zh-TW": "分塊消融與索引壓力測試",
+    "ja": "分割と索引の負荷",
+    "de": "Segmentierung und Indexlast",
+    "fr": "Découpage et charge de l’index",
+    "es": "Segmentación y carga del índice"
+  },
+  "summaries": {
+    "en": {
+      "method": "Edit FIPS 203 near the start, middle and end. Measure how many chunks remain identical. Separate tests add 25,000 texts and run 100 update rounds.",
+      "finding": "Near the start, FastCDC reused 99.48% of chunks versus 4.38% with fixed boundaries.",
+      "limit": "Before tuning, a Chinese sample reached only 34.92% with FastCDC. The English result does not transfer directly."
+    },
+    "zh-CN": {
+      "method": "在英文 FIPS 203 的开头、中段和尾部编辑，比较可完全复用的分块。另测 25,000 条背景文本和 100 轮索引更新。",
+      "finding": "文首编辑后，FastCDC（内容定界分块）复用率为 99.48%，固定分块为 4.38%。",
+      "limit": "调参前，中文样本的文首复用率只有 34.92%。英文结果不能直接外推到其他语言。"
+    },
+    "zh-TW": {
+      "method": "在英文 FIPS 203 的開頭、中段與結尾編輯，另測 25,000 條背景文字與 100 輪更新。",
+      "finding": "文首編輯後 FastCDC 沿用 99.48%，固定分塊為 4.38%。",
+      "limit": "調校前中文樣本僅 34.92%，不宜直接推廣。"
+    },
+    "ja": {
+      "method": "FIPS 203 の冒頭、中央、末尾を編集。別に 25,000 件の背景文と 100 回の更新を検証。",
+      "finding": "冒頭の再利用率は FastCDC 99.48%、固定幅 4.38%。",
+      "limit": "調整前の中国語例では 34.92% に留まった。"
+    },
+    "de": {
+      "method": "FIPS 203 an drei Stellen ändern. Weitere Tests mit 25.000 Texten und 100 Aktualisierungen.",
+      "finding": "Am Anfang behielt FastCDC 99,48 % der Segmente, feste Grenzen 4,38 %.",
+      "limit": "Die chinesische Probe erreichte vor Anpassung nur 34,92 %."
+    },
+    "fr": {
+      "method": "Modifier le début, le milieu et la fin de FIPS 203. Autres essais avec 25 000 textes et 100 mises à jour.",
+      "finding": "En tête, FastCDC réutilise 99,48 % contre 4,38 % à taille fixe.",
+      "limit": "Le texte chinois atteint seulement 34,92 % avant réglage."
+    },
+    "es": {
+      "method": "Editar inicio, centro y final de FIPS 203. Pruebas adicionales con 25 000 textos y 100 actualizaciones.",
+      "finding": "Al inicio FastCDC reutiliza el 99,48 % frente al 4,38 % fijo.",
+      "limit": "La muestra china solo alcanzó el 34,92 % antes del ajuste."
+    }
+  },
+  "metricsUnit": "FastCDC · %",
+  "metrics": [
+    {
+      "label": "5%",
+      "value": 99.48,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "50%",
+      "value": 98.78,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "90%",
+      "value": 98.25,
+      "suffix": "%",
+      "max": 100
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "FIPS 203",
+      "Fixed-900",
+      "FastCDC"
+    ],
+    "rows": [
+      [
+        "5%",
+        "4.38%",
+        "99.48%"
+      ],
+      [
+        "50%",
+        "49.68%",
+        "98.78%"
+      ],
+      [
+        "90%",
+        "89.56%",
+        "98.25%"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

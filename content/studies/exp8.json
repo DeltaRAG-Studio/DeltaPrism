@@ -1,0 +1,100 @@
+{
+  "id": 8,
+  "slug": "exp8",
+  "code": "Exp 08",
+  "group": "retrieval",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/EXP8_HYBRID_TWO_TIER_2026-12-08.md",
+  "titles": {
+    "en": "Two-stage retrieval",
+    "zh-CN": "两阶段检索与目录重排",
+    "zh-TW": "兩階段檢索與目錄重新排序",
+    "ja": "二段階検索",
+    "de": "Zweistufige Suche",
+    "fr": "Recherche en deux étapes",
+    "es": "Búsqueda en dos etapas"
+  },
+  "summaries": {
+    "en": {
+      "method": "On 65 section questions, compare a local shortlist with a complete outline. Seven change questions were scored separately.",
+      "finding": "The full outline found 58 sections in the top five versus 37 for the shortlist and 61 for PageIndex. It averaged 2,196 query tokens.",
+      "limit": "The paired difference versus PageIndex spans zero. On the 50-item overlapping subset the outline hit only 4 of 10."
+    },
+    "zh-CN": {
+      "method": "用 65 道章节题对比局部候选和完整目录骨架，另有 7 道差分题单独计分。",
+      "finding": "前五项命中从局部候选的 37 题提高到完整目录的 58 题，PageIndex 为 61 题。完整目录平均每题使用 2,196 个词元。",
+      "limit": "与 PageIndex 的配对差异区间跨零，不能断言两者等效。50 份重叠节选测试中完整目录仅命中 4/10。"
+    },
+    "zh-TW": {
+      "method": "以 65 題比較局部候選與完整目錄，另計 7 道差異題。",
+      "finding": "前五項命中由 37 題增至 58 題，PageIndex 為 61 題。完整目錄平均使用 2,196 個詞元。",
+      "limit": "差異區間跨零，不代表等效。50 份重疊節錄僅命中 4/10。"
+    },
+    "ja": {
+      "method": "章検索 65 問で局所候補と全目次を比較。差分 7 問は別集計。",
+      "finding": "上位 5 件で 37 問から 58 問へ改善。PageIndex は 61 問。全目次は平均 2,196 トークン。",
+      "limit": "差の区間はゼロを含む。重複する 50 資料では 4/10。"
+    },
+    "de": {
+      "method": "65 Abschnittsfragen mit lokaler Auswahl und Gesamtgliederung. Sieben Differenzfragen separat.",
+      "finding": "37 gegenüber 58 Treffern unter den ersten fünf. PageIndex erreichte 61. Die Gliederung nutzte 2.196 Tokens.",
+      "limit": "Das Differenzintervall enthält null. Bei 50 überlappenden Auszügen nur 4/10."
+    },
+    "fr": {
+      "method": "65 questions de section avec sélection locale ou plan complet. Sept questions de changement à part.",
+      "finding": "37 puis 58 succès parmi les cinq premiers contre 61 pour PageIndex. Le plan utilise 2 196 jetons en moyenne.",
+      "limit": "L’intervalle de différence inclut zéro. Seulement 4/10 sur 50 extraits qui se recoupent."
+    },
+    "es": {
+      "method": "65 preguntas de sección con selección local o índice completo. Siete de cambios por separado.",
+      "finding": "37 y 58 aciertos entre los cinco primeros frente a 61 de PageIndex. El índice usa 2196 tokens de media.",
+      "limit": "El intervalo incluye cero. Solo 4/10 con 50 extractos solapados."
+    }
+  },
+  "metricsUnit": "MRR@5 × 100",
+  "metrics": [
+    {
+      "label": "Hybrid · 37/65",
+      "value": 51.9,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "Outline v2 · 58/65",
+      "value": 77.9,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "PageIndex · 61/65",
+      "value": 84.7,
+      "suffix": "%",
+      "max": 100
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "Section Hit@5",
+      "MRR@5",
+      "Tokens"
+    ],
+    "rows": [
+      [
+        "Hybrid · 37/65",
+        "0.519",
+        "798"
+      ],
+      [
+        "Outline v2 · 58/65",
+        "0.779",
+        "2196"
+      ],
+      [
+        "PageIndex · 61/65",
+        "0.847",
+        "8359"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

@@ -1,0 +1,82 @@
+/* The image and door share a single 1672 × 941 coordinate system at every crop. */
+.ocean-camera { container-type: size; }
+.ocean-photo {
+  position: absolute;
+  width: max(100cqw, 177.6833cqh);
+  aspect-ratio: 1672/941;
+  left: 50%;
+  top: 80%;
+  transform: translate(-50%, -80%);
+}
+.ocean-photo img { width: 100%; height: 100%; }
+:root[data-theme=dark] .ocean-photo img { filter: brightness(.72) saturate(.87); }
+.door-opening, .door-bloom { display: none; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  .door-track {
+    height: 216dvh;
+    margin-bottom: -100dvh;
+    position: relative;
+    z-index: 2;
+  }
+  .door-track[data-finished] { visibility: hidden; pointer-events: none; }
+  .door-track .ocean-hero {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    opacity: var(--reveal,1);
+    background-color: var(--surface);
+  }
+  .door-track .ocean-hero > .relative {
+    opacity: var(--intro,1);
+    transform: translateY(calc((var(--intro,1) - 1) * 56px));
+  }
+  .door-track .ocean-camera {
+    transform-origin: 50% 71%;
+    transform: translateY(calc(var(--approach,0) * -20%)) scale(calc(1 + 1.28 * var(--approach,0) + 2.4 * var(--pass,0)));
+  }
+  .door-track .door-opening {
+    display: block;
+    position: absolute;
+    left: 46.83%;
+    top: 59.72%;
+    width: 5.35%;
+    height: 23.8%;
+    opacity: min(1, calc(60 * var(--swing,0)));
+    background: radial-gradient(ellipse at 55% 61%, #fffef7 20%, #fff2d6 58%, #ffd195);
+    perspective: 53cqh;
+    perspective-origin: 54% 48%;
+    box-shadow: 0 0 calc(var(--swing,0) * 5cqh) #ffdeb4;
+  }
+  .door-leaf {
+    position: absolute;
+    inset: 0 12% 0 0;
+    transform-origin: left center;
+    transform: rotateY(calc(var(--swing,0) * -102deg));
+    background: url('/ocean-clear.webp') 49.14% 78.4% / 2124% 420% no-repeat;
+    border-right: 1px solid #fff4d2;
+    box-shadow: 2px 0 2px #ffeecc;
+  }
+  .door-leaf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #00273f88, #9dcee477);
+    opacity: var(--swing,0);
+  }
+  .door-track .door-bloom {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(165deg, #fff4d8, var(--surface));
+    opacity: var(--illuminate,0);
+
+  }
+  .door-track .ocean-hero[inert] a { pointer-events: none; }
+  .door-light {
+    position:absolute; top:83.45%; left:24%; width:52%; height:18%;
+    mask-image:conic-gradient(from 100deg at 50% -11%,transparent,black 58deg,black 99deg,transparent 160deg);
+    background:linear-gradient(180deg,#fff3ca 0%,#ffda9d99 29%,transparent);
+    opacity:calc(.75 * var(--swing,0)); mix-blend-mode:screen;
+    transform-origin:50% 0; transform:scaleX(calc(.14 + var(--swing,0) * .86));
+  }
+}

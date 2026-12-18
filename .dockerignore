@@ -1,0 +1,15 @@
+.git
+.gitignore
+.next
+node_modules
+legacy
+media
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+test-results
+playwright-report
+.codex
+.playwright-cli

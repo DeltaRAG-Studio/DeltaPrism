@@ -1,0 +1,143 @@
+'use client'
+import { PostCover } from './post-cover'
+import { RichText } from '@payloadcms/richtext-lexical/react'
+import dynamic from 'next/dynamic'
+import React from 'react'
+import Link from 'next/link'
+import { ArrowLeft, ArrowUpRight, Clock } from 'lucide-react'
+import type { Locale } from '@/lib/i18n'
+import { useSite } from '@/components/theme-provider'
+import {
+  getCategoryLabel,
+  pickPostLocale,
+  type EditorialPost,
+} from '@/lib/content/posts'
+import { SubscribeBand } from '@/components/subscribe-band'
+
+const MarkdownArticle = dynamic(() => import('./markdown').then(mod => mod.MarkdownArticle))
+
+export function ArticleReader({
+  post,
+  related,
+}: {
+  post: EditorialPost
+  related: EditorialPost[]
+}) {
+  const { locale } = useSite()
+  const lang = pickPostLocale(locale)
+  const preferences: Locale[] = [locale, lang === 'zh' ? 'zh-CN' : 'en', 'en', 'zh-CN']
+  const key = preferences.find(
+    k => !!post.markdown?.[k]?.trim() || !!post.body?.[k],
+  ) ?? locale
+  const body = post.body?.[key]
+  const markdown = post.markdown?.[key]?.trim()
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
+      <Link
+        href="/news"
+        className="inline-flex items-center gap-1.5 text-sm text-[var(--dim)] transition-colors hover:text-[var(--accent)]"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>{lang === 'zh' ? '返回动态专栏' : 'Back to News'}</span>
+      </Link>
+
+      <header className="mt-8 border-b border-[var(--line)] pb-8">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span className="text-[var(--accent)]">{getCategoryLabel(locale, post.category)}</span>
+          <span className="text-[var(--dim)]">·</span>
+          <time className="text-[var(--dim)]">{post.publishedAt}</time>
+          <span className="text-[var(--dim)]">·</span>
+          <span className="inline-flex items-center gap-1 text-[var(--dim)]">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {post.readingMinutes} min
+          </span>
+        </div>
+
+        <h1 className="mt-4 text-[clamp(30px,5vw,52px)] font-medium dp-display">
+          {post.title[lang]}
+        </h1>
+
+        <p className="mt-5 text-lg leading-relaxed text-[var(--dim)] sm:text-xl">
+          {post.excerpt[lang]}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-medium">{post.author}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {post.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-[var(--panel)] px-2.5 py-1 text-xs text-[var(--dim)]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <PostCover post={post} className="mt-10 aspect-[2/1] w-full rounded-2xl" />
+      <div className="dp-paper mt-10">
+        {markdown ? <MarkdownArticle source={markdown} embeds={post.embeds} /> : body && <RichText data={body} />}
+        {post.sections.map((section, idx) => (
+          <section key={idx} className="mb-10">
+            <h2>{section.heading[lang]}</h2>
+            {section.paragraphs[lang].map((para, pIdx) => (
+              <p key={pIdx}>{para}</p>
+            ))}
+          </section>
+        ))}
+
+        {post.relatedStudy && (
+          <div className="my-10 rounded-2xl border border-[var(--line)] bg-[var(--panel)]/60 p-6">
+            <p className="!mt-0 text-sm text-[var(--dim)]">
+              {lang === 'zh' ? '完整实验数据与可复现证据：' : 'Full benchmark tables and reproducible methodology:'}
+            </p>
+            <Link
+              href={post.relatedStudy}
+              className="mt-2 inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline"
+            >
+              <span>{lang === 'zh' ? '查看对应研究报告' : 'Read full research study'}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {!!post.backlinks?.length && <section className="mt-12 border-t border-[var(--line)] pt-8">
+        <h2 className="text-xl font-medium">{lang === 'zh' ? '反向链接' : 'Backlinks'}</h2>
+        {post.backlinks.map(link => <Link key={link.slug} href={'/news/'+encodeURIComponent(link.slug)}
+          className="mt-3 block text-[var(--accent)] hover:underline">{link.title[lang]}</Link>)}
+      </section>}
+
+      {related.length > 0 && (
+        <div className="mt-14 border-t border-[var(--line)] pt-10">
+          <h2 className="text-lg font-semibold dp-title">
+            {lang === 'zh' ? '延伸阅读' : 'More from DeltaPrism'}
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {related.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/news/${item.slug}`}
+                className="group rounded-2xl border border-[var(--line)] p-5 transition-colors hover:border-[var(--accent)]"
+              >
+                <span className="dp-kicker text-[var(--accent)]">
+                  {getCategoryLabel(locale, item.category)}
+                </span>
+                <h3 className="mt-2 text-base font-medium leading-snug group-hover:text-[var(--accent)]">
+                  {item.title[lang]}
+                </h3>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-14">
+        <SubscribeBand />
+      </div>
+    </article>
+  )
+}

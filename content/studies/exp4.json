@@ -1,0 +1,100 @@
+{
+  "id": 4,
+  "slug": "exp4",
+  "code": "Exp 04",
+  "group": "retrieval",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/benchmarks/BENCHMARK_REPORT.md",
+  "titles": {
+    "en": "Full-corpus retrieval",
+    "zh-CN": "全语料检索基准",
+    "zh-TW": "全語料檢索基準",
+    "ja": "全コーパス検索",
+    "de": "Suche im Gesamtkorpus",
+    "fr": "Recherche sur le corpus complet",
+    "es": "Búsqueda en todo el corpus"
+  },
+  "summaries": {
+    "en": {
+      "method": "Compare PoTAS with and without reranking on the same candidates for 300, 323 and 1,663 queries respectively.",
+      "finding": "ViDoRe showed the largest gain, 17.04 percentage points in nDCG@5.",
+      "limit": "Compare within datasets. NFCorpus Recall@10 fell from 18.96% to 18.79% despite better ranking."
+    },
+    "zh-CN": {
+      "method": "在相同候选上开关重排，三个数据集的查询数分别为 300、323 和 1,663。",
+      "finding": "ViDoRe 的排名质量提升最大，前五项归一化折损累计增益提高 17.04 个百分点。",
+      "limit": "各数据集截断位置不同。NFCorpus 排名改善，但前十项召回率从 18.96% 降至 18.79%。"
+    },
+    "zh-TW": {
+      "method": "對相同候選開關重新排序，各有 300、323、1,663 題。",
+      "finding": "ViDoRe 的 nDCG@5 提升 17.04 個百分點。",
+      "limit": "限同一資料集比較。NFCorpus 前十項召回率從 18.96% 降至 18.79%。"
+    },
+    "ja": {
+      "method": "同じ候補を 300、323、1,663 問で再順位付け。",
+      "finding": "ViDoRe の nDCG@5 は 17.04 ポイント向上。",
+      "limit": "同じ集合内で比較。NFCorpus の Recall@10 は 18.96% から 18.79% に低下。"
+    },
+    "de": {
+      "method": "Gleiche Kandidaten für 300, 323 und 1.663 Fragen neu sortiert.",
+      "finding": "ViDoRe gewann 17,04 Punkte bei nDCG@5.",
+      "limit": "Nur innerhalb eines Datensatzes vergleichen. NFCorpus Recall@10 sank von 18,96 auf 18,79 %."
+    },
+    "fr": {
+      "method": "Reclassement des mêmes candidats pour 300, 323 et 1 663 questions.",
+      "finding": "ViDoRe gagne 17,04 points de nDCG@5.",
+      "limit": "Comparer par corpus. Le rappel NFCorpus à 10 passe de 18,96 à 18,79 %."
+    },
+    "es": {
+      "method": "Mismos candidatos con 300, 323 y 1663 preguntas.",
+      "finding": "ViDoRe gana 17,04 puntos en nDCG@5.",
+      "limit": "Comparar por conjunto. Recall@10 en NFCorpus baja de 18,96 a 18,79 %."
+    }
+  },
+  "metricsUnit": "PoTAS + rerank · nDCG",
+  "metrics": [
+    {
+      "label": "SciFact @10",
+      "value": 78.41,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "NFCorpus @10",
+      "value": 39.94,
+      "suffix": "%",
+      "max": 100
+    },
+    {
+      "label": "ViDoRe @5",
+      "value": 72.55,
+      "suffix": "%",
+      "max": 100
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "nDCG",
+      "PoTAS",
+      "PoTAS + rerank"
+    ],
+    "rows": [
+      [
+        "SciFact @10",
+        "76.27%",
+        "78.41%"
+      ],
+      [
+        "NFCorpus @10",
+        "38.38%",
+        "39.94%"
+      ],
+      [
+        "ViDoRe @5",
+        "55.51%",
+        "72.55%"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

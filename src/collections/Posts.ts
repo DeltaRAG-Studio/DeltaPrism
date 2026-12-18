@@ -1,0 +1,92 @@
+import type { CollectionConfig } from 'payload'
+
+export const Posts: CollectionConfig = {
+  slug: 'posts',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'category', 'publishedAt', '_status'],
+  },
+  versions: {
+    drafts: true,
+  },
+  access: {
+    read: ({ req }) => req.user ? true : { _status: { equals: 'published' } },
+  },
+  fields: [
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      localized: true,
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+    },
+    { name: 'author', label: '作者', type: 'text' },
+    { name: 'readingMinutes', label: '阅读时间（分钟）', type: 'number', min: 1 },
+    { name: 'tags', label: '标签', type: 'text', hasMany: true },
+    {
+      name: 'category',
+      type: 'select',
+      defaultValue: 'product',
+      options: [
+        { label: 'Product', value: 'product' },
+        { label: 'Organization', value: 'organization' },
+        { label: 'Science', value: 'science' },
+        { label: 'Research', value: 'research' },
+        { label: 'Publication', value: 'publication' },
+      ],
+    },
+    {
+      name: 'excerpt',
+      type: 'textarea',
+      localized: true,
+    },
+    {
+      name: 'coverStyle', type: 'select', label: '自动封面风格',
+      admin: { description: '未上传自定义封面时，依文章主题与标识自动生成。' },
+      options: [
+        { label: '自动匹配', value: 'auto' }, { label: '柔雾', value: 'mist' },
+        { label: '晨光', value: 'sunrise' }, { label: '深海', value: 'ocean' },
+        { label: '暮色', value: 'dusk' },
+      ],
+    },
+    { name: 'vaultMeta', type: 'textarea', admin: { hidden: true }, access: { read: ({req}) => !!req.user } },
+    { name: 'vaultHash', type: 'text', admin: { hidden: true } },
+    { name: 'vaultPath', type: 'text', label: 'Vault 内笔记路径', index: true },
+    { name: 'aliases', type: 'text', hasMany: true, label: '笔记别名' },
+    {
+      name: 'cover', label: '自定义封面（优先）', filterOptions: { mimeType: { like: 'image/' } },
+      type: 'upload',
+      relationTo: 'media',
+    },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'markdown', label: 'Markdown', type: 'textarea', localized: true,
+      admin: { rows: 18, description: '当前语言优先渲染 Markdown，留空使用下方富文本。支持 [[笔记#标题|别名]]、![[附件]]、表格、mermaid 代码块、$行内公式$ 和 $$块公式$$。' },
+    },
+    {
+      name: 'body',
+      type: 'richText',
+      localized: true,
+    },
+  ],
+}

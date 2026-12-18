@@ -1,0 +1,89 @@
+{
+  "id": 2,
+  "slug": "exp2",
+  "code": "Exp 02",
+  "group": "maintenance",
+  "reportUrl": "https://github.com/Deltropy/DeltaRAG-Studio/blob/main/docs/EXP2_PG_FAULT_RECOVERY_2026-12-09.md",
+  "titles": {
+    "en": "Recovery after interruption",
+    "zh-CN": "写入中断与故障恢复",
+    "zh-TW": "寫入中斷與故障復原",
+    "ja": "障害復旧",
+    "de": "Wiederherstellung",
+    "fr": "Reprise après interruption",
+    "es": "Recuperación tras fallos"
+  },
+  "summaries": {
+    "en": {
+      "method": "Interrupt the writer at three checkpoints, three times per checkpoint on each database.",
+      "finding": "All 18 runs recovered. Median time to ready was 2.076 seconds on SQLite and 2.103 on PostgreSQL.",
+      "limit": "SQLite paused competing writes after interruption. PostgreSQL kept serving traffic. The timings are not directly comparable."
+    },
+    "zh-CN": {
+      "method": "在三个作业检查点强制中断写入，每个数据库在每个检查点重复三次。",
+      "finding": "18 轮都成功恢复。SQLite 恢复耗时中位数为 2.076 秒，PostgreSQL 为 2.103 秒。",
+      "limit": "SQLite 遇到锁竞争后暂停负载，PostgreSQL 保持读写。两个时间不能直接用来比较数据库优劣。"
+    },
+    "zh-TW": {
+      "method": "兩種資料庫在三個檢查點各中斷三次。",
+      "finding": "18 輪全部復原，中位數分別為 2.076 和 2.103 秒。",
+      "limit": "SQLite 暫停負載，PostgreSQL 持續讀寫，時間不宜直接比較。"
+    },
+    "ja": {
+      "method": "各データベースで 3 地点、各 3 回書き込みを中断。",
+      "finding": "18 回すべて復旧。中央値は 2.076 秒と 2.103 秒。",
+      "limit": "SQLite は負荷を停止し PostgreSQL は継続。時間の直接比較は不可。"
+    },
+    "de": {
+      "method": "Je drei Abbrüche an drei Punkten pro Datenbank.",
+      "finding": "Alle 18 Läufe erholten sich. Median 2,076 und 2,103 Sekunden.",
+      "limit": "SQLite pausierte die Last, PostgreSQL nicht. Zeiten sind nur bedingt vergleichbar."
+    },
+    "fr": {
+      "method": "Trois interruptions à chacun des trois points par base.",
+      "finding": "18 reprises réussies. Médianes de 2,076 et 2,103 secondes.",
+      "limit": "Charge suspendue pour SQLite et maintenue pour PostgreSQL. Comparaison directe limitée."
+    },
+    "es": {
+      "method": "Tres interrupciones en cada uno de tres puntos por base.",
+      "finding": "18 recuperaciones correctas. Medianas de 2,076 y 2,103 segundos.",
+      "limit": "SQLite pausó la carga y PostgreSQL la mantuvo. Los tiempos no son comparables directamente."
+    }
+  },
+  "metricsUnit": "P50 · s",
+  "metrics": [
+    {
+      "label": "SQLite",
+      "value": 2.076,
+      "suffix": " s",
+      "max": 2.103
+    },
+    {
+      "label": "PostgreSQL",
+      "value": 2.103,
+      "suffix": " s",
+      "max": 2.103
+    }
+  ],
+  "analysis": {
+    "headers": [
+      "READY · s",
+      "P50",
+      "P95"
+    ],
+    "rows": [
+      [
+        "SQLite",
+        "2.076",
+        "2.282"
+      ],
+      [
+        "PostgreSQL",
+        "2.103",
+        "2.3"
+      ]
+    ]
+  },
+  "paperZh": "",
+  "paperEn": ""
+}

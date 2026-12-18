@@ -1,9 +1,26 @@
-.DS_Store
+# Dependencies
+node_modules/
+.pnpm-store/
 
-# Baota panel generates these into the site root on deploy
-.htaccess
-.user.ini
-404.html
-502.html
-# Let's Encrypt HTTP-01 challenge dir created by Baota
-.well-known/
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Uploads & Runtime Media
+media/
+
+# OS & Logs
+.DS_Store
+*.log
+*.tsbuildinfo
+
+test-results/
+playwright-report/
+.codex/
+.playwright-cli/
