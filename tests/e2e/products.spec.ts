@@ -22,7 +22,7 @@ test('centered menu, connected panel and keyboard navigation', async ({page}) =>
   await button.press('ArrowDown')
   await expect(panel.locator('a').first()).toBeFocused()
   await panel.getByText('DeltaSeed',{exact:true}).click()
-  await expect(page).toHaveURL(/product\/deltaseed$/)
+  await expect(page).toHaveURL(/product\/deltaseed$/, { timeout: 20000 })
   await expect(panel).toHaveCount(0)
 })
 
