@@ -1,6 +1,6 @@
 # Deltropy 官网路线图
 
-DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.3**。
+DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.4**（生产环境仍运行 `v0.1.3`，待升级）。
 
 产品边界保持不变：做好可自托管的官网、资讯、研究档案和订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
@@ -8,14 +8,14 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 
 | 项目 | 状态 |
 | --- | --- |
-| 生产版本 | `v0.1.3`，镜像 `ghcr.io/deltropy/deltaprism:v0.1.3`，amd64 与 arm64 |
-| 远程 CI | `main` 与 `v0.1.3` 标签的 verify / image / release 均已通过 |
+| 生产版本 | `v0.1.3`，镜像 `ghcr.io/deltropy/deltaprism:v0.1.3`，amd64 与 arm64；待升级到 `v0.1.4` |
+| 远程 CI | `main` 与 `v0.1.4` 标签的 verify / image / release 均已通过 |
 | 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由 |
 | 首页与资讯 | 海洋首屏、资讯、产品、研究、订阅可用 |
 | 研究档案 | Stage 0 至 Exp 10 可阅读 |
 | 更新日志页 | 浏览器会拉取 DeltaRAG Studio 的 GitHub `CHANGELOG.md`，当前可见 `v0.3.8` |
 | 成员目录 | 页面可用；成员资料 1:1 绑定后台账号，注册入口由站点设置「允许新成员注册」控制，生产库尚无公开成员 |
-| 仓库版本 | `v0.1.3` 已发布；成员账号绑定、注册开关、SMTP 发件人名称、HTML 邮件与产品页更新日志已上线 |
+| 仓库版本 | `v0.1.4` 已发布；可编辑预设页面、后台仪表盘、媒体拖放上传、通知浮条刷新与页脚版本链接 |
 
 ## 已完成
 
@@ -32,11 +32,24 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 - [x] `v0.1.0` 与 `v0.1.1` 发布，生产库按增量 SQL 升级并保留原数据卷。
 - [x] `v0.1.2` 代码、文档与发布材料收口。
 - [x] `v0.1.3` 发布：成员账号绑定、注册开关、SMTP 发件人名称、品牌化 HTML 邮件与 DeltaPrism 产品页更新日志。
+- [x] `v0.1.4` 发布：可编辑 Deltropy 预设页面、后台任务仪表盘、媒体库拖放上传、首页通知浮条刷新与页脚版本链接。
 
 ### 发布验收
 
 - [x] 远程 CI 通过，并核对已发布镜像同时包含 `linux/amd64` 与 `linux/arm64`。
 - [x] 生产环境旧 HTML 路由完成一跳重定向。`legacy/` 仍留在仓库中，供对照，不进入运行镜像路径。
+
+## v0.1.4 — 后台与预设优化
+
+这一版让 Deltropy 预设的固定内容可以在后台维护，并补齐后台日常运营体验。
+
+- [x] 开发者指南与组织页初始化写入 Pages（`deltropy-*`），保留原网址，`/p/deltropy-*` 308 跳转，slug 与删除受保护；站点设置补齐 Deltropy 默认值。
+- [x] 后台首页任务仪表盘，提供站点设置、页面、文章、媒体库、通知与 Obsidian Vault 快捷入口。
+- [x] 媒体库支持拖放与多选上传、失败重试，替代文本留空时自动使用文件名。
+- [x] 首页通知改为紧凑浮条，30 秒轮询并在切回页面时刷新，支持长标题与多条通知展开。
+- [x] 页脚 `Powered by DeltaPrism v0.1.4` 显示当前版本号，`DeltaPrism v0.1.4` 为指向 GitHub 仓库的蓝色链接。
+- [x] 预设页的搜索、站点地图与页面标题适配；修复首个公开注册账号在空库被提升为管理员的问题。
+- [x] 新增预设页与媒体上传单测、预设页路由与页脚链接浏览器测试，更新 README、CHANGELOG 与部署文档。
 
 ## v0.1.3 — 成员账号与邮件体验
 
@@ -76,7 +89,7 @@ DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https:
 
 按这个顺序推进，前一项没有收口之前不打开后面的产品面：
 
-1. **上线 v0.1.3**：备份生产库与媒体卷，在恢复副本验证后应用 `deploy/member-accounts.sql` 与 `deploy/sender-name.sql`，切换镜像，并检查 `deltarag.org`、`deltropy.com`、产品页更新日志、成员注册开关与邮件设置。
+1. **上线 v0.1.4**：备份生产库与媒体卷，将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.4` 并重建 Web 容器（无需 SQL 迁移），检查页脚版本链接、`/product/deltaprism` 更新日志、后台仪表盘与媒体上传；如需在后台编辑开发者指南与组织页，再按部署指南运行一次 `pnpm seed`。
 2. **内容运营**：补成员资料、通知的中英文标题，以及需要对外发布的组织公告。
 3. **快照同步**：每次 DeltaRAG Studio 发版更新 `content/changelog/snapshot.md`；每次 DeltaPrism 发版前运行 `pnpm changelog:sync` 更新 `content/changelog/deltaprism.md`。页面可以即时拉取 GitHub，RSS 和搜索仍读快照。
 4. **归档清理**：确认一段时间没有旧链接流量后，再删除 `legacy/`。

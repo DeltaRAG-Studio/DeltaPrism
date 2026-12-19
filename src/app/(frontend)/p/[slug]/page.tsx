@@ -4,7 +4,8 @@ import { pages, settings } from '@/lib/public-content'
 import { isAdminLink } from '@/lib/admin-links'
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { notFound } from 'next/navigation'
+import { presetPath } from '@/config/preset-pages'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Sticky3DStage } from '@/components/landing/sticky-3d-stage'
 import { homeTitle } from '@/lib/site-metadata'
@@ -57,6 +58,8 @@ export default async function DynamicLandingPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+  const path = demo && presetPath(slug)
+  if (path) redirect(path)
   const { hideAdminEntry } = await settings()
   let titles: Partial<Record<Locale,string>> = {}
   let pageDoc: { title?: string; description?: string; layout?: PageBlock[] } | null = null

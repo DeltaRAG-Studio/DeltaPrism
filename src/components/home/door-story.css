@@ -26,7 +26,7 @@
     opacity: var(--reveal,1);
     background-color: var(--surface);
   }
-  .door-track .ocean-hero > .relative {
+  .door-track .ocean-hero > :is(.relative, .home-notice) {
     opacity: var(--intro,1);
     transform: translateY(calc((var(--intro,1) - 1) * 56px));
   }

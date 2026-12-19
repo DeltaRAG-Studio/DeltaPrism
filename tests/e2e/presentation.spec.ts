@@ -1,4 +1,14 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }
+
+test('footer credit shows the release version and links to the repository', async ({page}) => {
+  await page.goto('/')
+  const credit = page.locator('footer').getByRole('link', {name: `DeltaPrism v${version}`})
+  await expect(credit).toHaveAttribute('href', 'https://github.com/Deltropy/DeltaPrism')
+  await expect(page.locator('footer')).toContainText(`Powered by DeltaPrism v${version}`)
+})
 
 test('header links to the organization and product sources', async ({page}) => {
   for (const [path, repo] of [

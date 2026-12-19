@@ -22,6 +22,7 @@ export const Posts: CollectionConfig = {
   hooks: { afterChange: [announce, notifyPost] },
   admin: {
     useAsTitle: 'title',
+    preview: doc => typeof doc.slug !== 'string' || doc._status !== 'published' ? null : '/news/' + encodeURIComponent(doc.slug),
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
   },
   versions: {

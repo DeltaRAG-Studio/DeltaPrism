@@ -5,11 +5,16 @@ import type { SiteSetting } from '@/payload-types'
 import { ENABLED_NAV_GROUPS, type NavGroupConfig } from '@/config/site'
 import { useSite } from './theme-provider'
 
+const IsPreset = createContext(false)
 export const SiteOptions = createContext<Partial<SiteSetting>>({})
 export function useOptions() {
   const s = useContext(SiteOptions)
+  const preset = useContext(IsPreset)
   const { locale } = useSite()
   const copy = (key: keyof SiteSetting) => {
+    if (locale !== 'en' && locale !== 'zh-CN' &&
+      ['tagline','mission','scrollLabel','briefing','studioIntro','studioAction'].includes(String(key)) &&
+      preset) return ''
     const value = (locale.startsWith('zh') && s[(String(key) + 'Zh') as keyof SiteSetting]) || s[key]
     return typeof value === 'string' ? value : ''
   }
@@ -42,6 +47,6 @@ export function useOptions() {
   }, [s])
   return { s, copy, groups }
 }
-export function PublicOptions({ value, children }: { value: Partial<SiteSetting>; children: React.ReactNode }) {
-  return <SiteOptions.Provider value={value}>{children}</SiteOptions.Provider>
+export function PublicOptions({ value, children, preset = false }: { preset?: boolean; value: Partial<SiteSetting>; children: React.ReactNode }) {
+  return <IsPreset.Provider value={preset}><SiteOptions.Provider value={value}>{children}</SiteOptions.Provider></IsPreset.Provider>
 }

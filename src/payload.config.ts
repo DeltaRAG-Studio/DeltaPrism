@@ -27,7 +27,7 @@ export default buildConfig({
     user: Users.slug,
     components: {
       beforeNavLinks: ['/components/admin/vault-manager#VaultManager'],
-      beforeDashboard: ['/components/admin/vault-manager#VaultDashboard'],
+      beforeDashboard: ['/components/admin/dashboard#Dashboard'],
     },
     importMap: {
       baseDir: path.resolve(dirname),

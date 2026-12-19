@@ -1,3 +1,4 @@
+import { presetPath } from '../config/preset-pages'
 import { visibleAnnouncements, type PublicAnnouncement } from './announcements'
 import { demo } from './preset'
 import { vaultBody } from './content/vault-body'
@@ -15,7 +16,7 @@ function localized<T>(value: T): Partial<Record<Locale, T>> {
   return value && typeof value === 'object' ? value as Partial<Record<Locale, T>> : {}
 }
 
-const cms = cache(async () => process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('build:build@') ? getPayload({ config }) : null)
+export const cms = cache(async () => process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('build:build@') ? getPayload({ config }) : null)
 export const settings = cache(async (): Promise<Partial<SiteSetting>> => {
   const client = await cms()
   return client ? client.findGlobal({ slug: 'site-settings', depth: 0 }) : {}
@@ -47,7 +48,7 @@ export const pages = cache(async () => {
     const description = localized(doc.description)
     const en = title.en || title['zh-CN'] || doc.slug
     return {
-      slug: doc.slug, updatedAt: doc.updatedAt,
+      slug: doc.slug, path: demo && presetPath(doc.slug) || null, updatedAt: doc.updatedAt,
       title: { en, zh: title['zh-CN'] || en },
       description: { en: description.en || description['zh-CN'] || '', zh: description['zh-CN'] || description.en || '' },
     }

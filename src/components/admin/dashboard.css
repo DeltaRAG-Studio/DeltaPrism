@@ -1,0 +1,9 @@
+.dp-desk { margin-block: 0 2.5rem; }
+.dp-desk-head { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem; }
+.dp-desk-head h2 { font-size:1.5rem; margin:0 auto 0 0; font-weight:550; }
+.dp-desk-head a, .dp-desk-head .vault-open { display:inline-flex; gap:.4rem; align-items:center; margin:0; text-decoration:none; }
+.dp-desk-grid { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
+.dp-desk-grid a { display:grid; align-content:start; gap:.45rem; padding:1.1rem; border-radius:10px; border:1px solid var(--theme-elevation-150); text-decoration:none; transition:background .16s; }
+.dp-desk-grid a:is(:hover,:focus-visible) { background:var(--theme-elevation-50); }
+.dp-desk-grid strong { margin-top:.6rem; font-size:1.05rem; font-weight:550; }
+.dp-desk-grid small { color:var(--theme-elevation-650); line-height:1.55; }

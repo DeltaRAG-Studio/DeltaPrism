@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.4 — 2026-12-19
+
+### Added
+
+- Deltropy preset pages: `pnpm seed` fills missing default site settings and creates the developer guides and organization page as editable pages (`deltropy-*`) in Payload. Preset pages keep their original routes (`/developers/*`, `/organization`); legacy `/p/deltropy-*` addresses redirect with HTTP 308. Unpublishing a preset page takes it offline, while its slug and deletion stay protected. Existing deployments without seeded pages keep serving the built-in guide content.
+- Footer credit now shows the running release version (`Powered by DeltaPrism v0.1.4`), with `DeltaPrism v0.1.4` rendered as a blue link to the GitHub repository. Custom `powered` text in Site settings still renders as entered.
+- Admin console task dashboard with quick links to site settings, pages, posts, media and announcements, plus the Obsidian Vault entry.
+- Media library drag-and-drop and multi-file uploader with per-file retry; empty alt text defaults to the filename without its extension.
+- Compact homepage announcement pill that refreshes every 30 seconds and on focus or visibility change, expanding to show long titles or multiple notices; `/api/home-notices` serves the current list.
+
+### Changed
+
+- Search, sitemap and page titles use the original route for seeded preset pages and skip duplicate navigation hits.
+- Site settings in the Deltropy preset display missing defaults in the admin form without writing them until saved.
+- Deltropy preset copy in languages other than English and Simplified Chinese falls back to the localized built-in hero text.
+- First-account registration through the public member endpoint keeps the `member` role instead of being promoted to admin on a fresh database.
+- Admin forms handle proxy and validation failures more clearly: SMTP test validates addresses, prevents duplicate sends and reports failures; Vault uploads and exports report size, login and network errors.
+
+### Deployment
+
+- No schema migration is required for this release. Set `DELTAPRISM_IMAGE=ghcr.io/deltropy/deltaprism:v0.1.4` and recreate the web container.
+- Existing Deltropy installations can run `pnpm seed` once from a development checkout with `SITE_PRESET=deltropy` to create the editable preset pages and fill empty site settings; existing content is preserved.
+
 ## v0.1.3 — 2026-12-19
 
 ### Added

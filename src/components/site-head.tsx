@@ -16,7 +16,7 @@ export function SiteHead({ demo, lightIcon, darkIcon }: {
   const path = usePathname()
   useEffect(() => {
     const site = siteTitle(s, locale, demo)
-    const page = pageTitle(path, s, locale)
+    const page = demo && (path === '/organization' || path.startsWith('/developers/')) ? '' : pageTitle(path, s, locale)
     const update = () => {
       const marker = Array.from(document.querySelectorAll<HTMLElement>('[data-page-title]'))
         .find(node => node.parentElement?.getClientRects().length)

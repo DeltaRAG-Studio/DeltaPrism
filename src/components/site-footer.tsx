@@ -6,12 +6,15 @@ import React from 'react'
 import Link from 'next/link'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { SITE_CONFIG } from '@/config/site'
+import { APP_VERSION } from '@/config/version'
 import { useSite } from './theme-provider'
 
 export function SiteFooter() {
   const { locale, t } = useSite()
   const { s, groups, copy } = useOptions()
   const isZh = locale.startsWith('zh')
+  const powered = s.powered?.trim()
+  const defaultPowered = `Powered by ${SITE_CONFIG.platform}`
 
   return (
     <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
@@ -70,7 +73,21 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-xs text-[var(--dim)]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>{s.copyright || `© 2026 ${s.organization || SITE_CONFIG.organization}`}</span>
-            <span>{s.powered || `Powered by ${SITE_CONFIG.platform}`}</span>
+            {!powered || powered === defaultPowered ? (
+              <span>
+                Powered by{' '}
+                <a
+                  href={SITE_CONFIG.githubRepo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--accent)] underline underline-offset-2 transition-opacity hover:opacity-80"
+                >
+                  {SITE_CONFIG.platform} v{APP_VERSION}
+                </a>
+              </span>
+            ) : (
+              <span>{powered}</span>
+            )}
             <a href={`mailto:${s.email || SITE_CONFIG.email}`} className="hover:text-[var(--accent)]">
               {s.email || SITE_CONFIG.email}
             </a>

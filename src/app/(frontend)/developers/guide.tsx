@@ -1,18 +1,17 @@
 'use client'
 import { CustomSections } from '@/components/custom-sections'
-import { CodeSnippet } from '@/components/ui/code-snippet'
+import type { Translations } from '@/lib/preset-pages'
+import { PresetSections } from '@/components/preset-sections'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSite } from '@/components/theme-provider'
 import { useOptions } from '@/components/site-options'
 
-type Pair = [string, string]
-type Step = [Pair, Pair, string?]
-export function Guide({ title, intro, steps }: { title: Pair; intro: Pair; steps: Step[] }) {
+export function Guide({page}: {page: Translations}) {
   const { locale } = useSite()
   const { groups } = useOptions()
   const zh = locale.startsWith('zh')
-  const lang = zh ? 1 : 0
+  const content = page[locale] || (zh && page['zh-CN']) || page.en
   const path = usePathname()
   const links = groups.find(g => g.id === 'developers')?.items ?? []
   return <main className="mx-auto grid max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[250px_minmax(0,1fr)] lg:py-24">
@@ -27,14 +26,10 @@ export function Guide({ title, intro, steps }: { title: Pair; intro: Pair; steps
       </nav>
     </aside>
     <article className="min-w-0">
-      <h1 className="dp-display text-balance text-4xl font-medium sm:text-6xl">{title[lang]}</h1>
-      <p className="mt-6 mb-12 text-xl leading-relaxed text-[var(--dim)]">{intro[lang]}</p>
-      {steps.map(([heading, body, code], i) => <section key={heading[0]} className="border-t border-[var(--line)] py-8">
-        <h2 className="text-2xl font-medium"><span className="mr-4 font-mono text-lg text-[var(--accent)]">0{i+1}</span>{heading[lang]}</h2>
-        <p className="mt-4 leading-8">{body[lang]}</p>
-        {code && <CodeSnippet command={code} />}
-      </section>)}
-    <CustomSections target={path.slice(1)} />
-      </article>
+      <h1 className="dp-display text-balance text-4xl font-medium sm:text-6xl">{content.title}</h1>
+      <p className="mt-6 mb-12 text-xl leading-relaxed text-[var(--dim)]">{content.description}</p>
+      <PresetSections page={content} guide/>
+      <CustomSections target={path.slice(1)} />
+    </article>
   </main>
 }

@@ -58,8 +58,12 @@ export function VaultManager() {
     try {
       const response=await fetch('/api/vault?action='+action,{method:'POST',
         headers:{'X-Vault-Request':'1'},body:action==='export'?'zip':data})
-      if (!response.ok) throw Error((await response.json()).error || '请求失败')
+      if (!response.ok) {
+        const body = await response.json().catch(() => null)
+        throw Error(body?.error || (response.status === 413 ? '上传内容超过服务器限制，请拆分后重试' : '请求失败，请检查连接和登录状态'))
+      }
       if (action==='export') {
+        if (!response.headers.get('content-type')?.includes('application/zip')) throw Error('导出失败，请重新登录后重试')
         const link=document.createElement('a')
         link.href=URL.createObjectURL(await response.blob())
         link.download='DeltaPrism-Vault.zip'
@@ -77,7 +81,8 @@ export function VaultManager() {
         setMessage('已写入 '+saved.notes+' 篇草稿和 '+saved.assets+' 个附件。未处理的冲突和相同内容已跳过。')
       }
     } catch (e) {
-      if (action!=='export') reset()
+      if (action==='preview') reset()
+      if (action==='apply') setAccepted(false)
       setMessage(e instanceof Error?e.message:'操作失败，请重试')
     } finally {setBusy('')}
   }
@@ -130,11 +135,4 @@ export function VaultManager() {
       </div>
     </dialog>,document.body)}
   </>
-}
-
-export function VaultDashboard() {
-  return <div className="vault-dashboard">
-    <VaultManager/>
-    <span>预览、导入或导出笔记与附件</span>
-  </div>
 }

@@ -1,7 +1,7 @@
 import { announcementHref, announcementTitle, announcementVisible, visibleAnnouncements } from './announcements'
 import { notifyWebhooks } from './webhooks'
 import { siteUrl } from './preset'
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import type { Locale } from './i18n'
 
 type Notice = {
@@ -32,12 +32,12 @@ export async function notifyAnnouncement(payload: Payload, doc: Notice) {
   })
 }
 
-export async function syncAnnouncementNotice(payload: Payload, doc: Notice) {
+export async function syncAnnouncementNotice(payload: Payload, doc: Notice, req?: PayloadRequest) {
   if (!announcementVisible(doc)) {
     if (!doc.notifiedAt) return
     await payload.update({
       collection: 'announcements', id: doc.id, data: { notifiedAt: null },
-      overrideAccess: true, context: { announce: true },
+      req, overrideAccess: true, context: { announce: true },
     })
     return
   }
@@ -45,7 +45,7 @@ export async function syncAnnouncementNotice(payload: Payload, doc: Notice) {
   await notifyAnnouncement(payload, doc)
   await payload.update({
     collection: 'announcements', id: doc.id, data: { notifiedAt: new Date().toISOString() },
-    overrideAccess: true, context: { announce: true },
+    req, overrideAccess: true, context: { announce: true },
   })
 }
 

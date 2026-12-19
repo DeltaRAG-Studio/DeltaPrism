@@ -26,7 +26,8 @@ export const Users: CollectionConfig = {
     beforeChange: [async ({ data, req, operation }) => {
       if (operation !== 'create' || isAdminUser(req.user)) return data
       const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true })
-      if (totalDocs === 0) return data
+      // A fresh installation can start at a sequence value other than 1.
+      if (totalDocs === 0 && data.role !== 'member') return { ...data, role: 'admin' }
       return { ...data, role: 'member' }
     }],
     afterChange: [async ({ doc, req }) => {

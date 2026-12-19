@@ -7,6 +7,7 @@ export const Announcements: CollectionConfig = {
   slug: 'announcements',
   admin: {
     useAsTitle: 'title',
+    preview: () => '/',
     description: '启用后在首页显示。发布日期留空立即展示，未来日期到期后展示；取消启用即可下线。通知首次对访客可见时会触发已订阅的 Webhook。',
     defaultColumns: ['title', 'active', 'publishedAt'],
   },
@@ -19,7 +20,7 @@ export const Announcements: CollectionConfig = {
   hooks: {
     afterChange: [async ({ doc, req, context }) => {
       if (context.seed || context.announce) return
-      await syncAnnouncementNotice(req.payload, doc)
+      await syncAnnouncementNotice(req.payload, doc, req)
     }],
   },
   fields: [

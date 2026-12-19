@@ -46,9 +46,6 @@
   .vault-list { height:115px; border-bottom:1px solid var(--theme-elevation-150); }
   .vault-note { padding:12px; }
 }
-.vault-dashboard { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:24px; }
-.vault-dashboard span { color:var(--theme-elevation-600); font-size:13px; }
-.vault-dashboard .vault-open { padding:11px 16px; background:var(--theme-text); color:var(--theme-bg); margin:0; border-radius:7px; }
 .vault-asset button { margin-left:auto; flex:none; }
 .vault-media { max-height:50vh; overflow:auto; padding:12px; }
 .vault-media :is(img,video,audio) { display:block; margin:auto; max-width:100%; max-height:44vh; }

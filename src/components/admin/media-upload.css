@@ -1,0 +1,16 @@
+.dp-media { margin-block: 0 1.5rem; }
+.dp-media button { color: inherit; background: none; border: 0; cursor: pointer; font: inherit; }
+.dp-media .dp-drop {
+  width: 100%; padding: 1.6rem 1rem; border: 1px dashed var(--theme-elevation-300);
+  border-radius: 10px; display: grid; justify-items: center; gap: .45rem;
+  background: var(--theme-elevation-50); transition: background .16s;
+}
+.dp-drop > * { pointer-events: none; }
+.dp-media .dp-drop:is(:hover, :focus-visible, [data-drag=true]) {
+  background: var(--theme-elevation-100); border-color: currentColor;
+}
+.dp-drop small { color: var(--theme-elevation-650); }
+.dp-media ul { margin: 0; padding: 0; max-height: 18rem; overflow: auto; }
+.dp-media li, .dp-queue { display: flex; align-items: center; gap: .8rem; padding: .7rem; border-bottom: 1px solid var(--theme-elevation-100); }
+.dp-media span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dp-media li button, .dp-queue button { text-decoration: underline; flex: none; }

@@ -35,6 +35,19 @@ test('developer guides link to dedicated, readable pages', async ({ page }) => {
   }
 })
 
+test('preset pages keep their original routes and redirect legacy /p paths', async ({ page, request }) => {
+  await page.goto('/organization')
+  await expect(page.locator('.org-columns article')).toHaveCount(3)
+  await expect(page.locator('.org-columns h3').first()).toHaveText('Observe the world')
+  const legacy = await request.get('/p/deltropy-cli?lang=zh-CN', { maxRedirects: 0 })
+  expect(legacy.status()).toBe(308)
+  const target = new URL(legacy.headers().location, legacy.url())
+  expect(target.pathname + target.search).toBe('/developers/cli?lang=zh-CN')
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain('/developers/cli')
+  expect(sitemap).not.toContain('/p/deltropy-')
+})
+
 test('published article body is readable and anonymous settings writes are denied', async ({page,request}) => {
   await page.goto('/news/introducing-deltropy-and-deltaprism')
   await expect(page.locator('.dp-paper p').first()).toBeVisible()

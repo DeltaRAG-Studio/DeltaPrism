@@ -54,7 +54,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
     } as React.CSSProperties}>
       <body data-hide-admin={s.hideAdminEntry ? 'true' : undefined} style={demo ? undefined : { paddingTop: 0 }}>
         <SiteProvider>
-          <PublicOptions value={s}>
+          <PublicOptions value={s} preset={demo}>
             <SiteHead demo={demo} lightIcon={s.icon || s.darkIcon || (demo ? brand.icon : undefined)}
               darkIcon={s.darkIcon || s.icon || (demo ? brand.darkIcon : undefined)} />
             <SmoothScroll />

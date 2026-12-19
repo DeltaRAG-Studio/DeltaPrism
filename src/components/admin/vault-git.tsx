@@ -15,8 +15,9 @@ export function GitSettings({reset}:{reset:()=>void}) {
     try {
       const data=action==='save' && form ? new FormData(form) : new FormData()
       const response=await fetch('/api/vault?action='+action,{method:'POST',headers:{'X-Vault-Request':'1'},body:data})
+      if (!response.headers.get('content-type')?.includes('application/json')) throw Error('无法读取任务，请检查网络和登录状态')
       const result=await response.json()
-      if (!response.ok) throw Error(result.error)
+      if (!response.ok) throw Error(result?.error || '任务请求失败')
       setJob(result)
       reload(k=>k+1)
       setNotice(action==='save'?'定时任务已保存':action==='remove'?'任务已停止':'')

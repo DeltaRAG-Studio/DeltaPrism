@@ -1,12 +1,12 @@
 # DeltaPrism
 
-当前版本 `v0.1.3`。
+当前版本 `v0.1.4`。
 
 DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次运行初始化容器只建立表结构。进入 `/admin` 创建首个账户，在站点设置中填写组织名称、首页文案和导航，在 Posts 发布文章。自定义页面地址为 `/p/页面标识`。
 
 ### 站点预设
 
-`SITE_PRESET=blank` 仅展示自己的内容。Deltropy 官网部署请在升级前设置 `SITE_PRESET=deltropy`，重建容器后启用下表中的专用页面。只有在该模式下执行 `pnpm seed` 或运行 init 容器才会写入示例文章。Deltropy 使用 PostgreSQL 的 public 模式和 media 目录，空白站使用 prism 模式和 media/prism 目录。切换预设后重启并为新预设运行一次初始化。旧版空白站若已在 public 存有数据，请先备份并单独迁移站点数据和媒体。两套站点应使用各自的 PAYLOAD_SECRET。
+`SITE_PRESET=blank` 仅展示自己的内容。Deltropy 官网部署请在升级前设置 `SITE_PRESET=deltropy`，重建容器后启用下表中的专用页面。只有在该模式下执行 `pnpm seed` 或运行 init 容器才会写入示例文章、补齐 Deltropy 默认站点设置，并把开发者指南与组织页创建为可在后台编辑的页面（`deltropy-*`）。重复执行只补齐缺失项，不会覆盖已保存的设置、页面或文章。Deltropy 使用 PostgreSQL 的 public 模式和 media 目录，空白站使用 prism 模式和 media/prism 目录。切换预设后重启并为新预设运行一次初始化。旧版空白站若已在 public 存有数据，请先备份并单独迁移站点数据和媒体。两套站点应使用各自的 PAYLOAD_SECRET。
 
 ### 成员与作者
 
@@ -58,13 +58,15 @@ Cover art does not carry a text label in the corner. The header uses the [Deltro
 
 ## 后台配置
 
-在 Announcements 中新增通知并启用，即可在两套预设的首页顶部展示。发布时间留空立即显示，设置未来时间则到期显示，取消启用后下线。可以为通知填写各语言标题和可选跳转链接。到期后站点会在约 30 秒内展示通知，并向已订阅 `announcement.published` 的 Webhook 发送一次通知。已有库升级时应用 [通知升级脚本](deploy/announcements-notified.sql)。
+在 Announcements 中新增通知并启用，即可在两套预设的首页顶部展示。发布时间留空立即显示，设置未来时间则到期显示，取消启用后下线。可以为通知填写各语言标题和可选跳转链接。已打开的首页每 30 秒检查一次通知，切回页面时立即检查。到期后服务器会在约 30 秒内处理通知，并向已订阅 `announcement.published` 的 Webhook 发送一次通知。已有库升级时应用 [通知升级脚本](deploy/announcements-notified.sql)。
 
 登录 `/admin/globals/site-settings` 后可以编辑品牌、首页、导航、产品、内容与订阅、页脚与联系。保存后刷新公开页面查看。站点设置对外可读，勿填写密钥。
 
 - 在“品牌与搜索”中分别设置亮色、深色标签页图标及七种语言的网站标题。页面标题自动使用当前语言的页面名称或文章标题，并跟随主题切换 favicon。Deltropy 预设附带品牌图标和默认 SEO 搜索摘要，空白站点的图标和摘要由管理员自行配置。
 - 在“导航”中拖动菜单条目调整顺序。新闻默认独立为一级菜单。开启“隐藏内容管理后台入口”后，公开页面不显示后台链接，仍可通过 `/admin` 登录。
-- 在“内容与订阅”中添加自定义段落，按页面分别填写中英文标题、正文和链接。开发者指南的基础内容分别存放于 `src/app/(frontend)/developers/` 下。
+- 在“内容与订阅”中添加自定义段落，按页面分别填写中英文标题、正文和链接。Deltropy 预设的开发者指南（`deltropy-studio`、`deltropy-cli`、`deltropy-seed`、`deltropy-prism`、`deltropy-feeds`）与组织页（`deltropy-organization`）初始化后写入 Pages，可在后台编辑各语言标题、简介和富文本区块（独立成段的等宽文本渲染为代码片段）。预设页继续使用 `/developers/*` 与 `/organization` 原网址，`/p/deltropy-*` 会 308 跳转到原网址；取消发布后页面下线，但预设页的 slug 不可修改且不能删除。尚未写入预设页的旧库继续显示内置指南内容，运行一次 `pnpm seed` 即可在后台编辑。普通页面发布后通过 `/p/slug` 访问。
+- 媒体库顶部支持拖放或一次选择多个文件上传，失败项可单独重试；替代文本留空时自动使用去掉扩展名的文件名，建议为图片填写具体描述。后台首页提供站点设置、页面、文章、媒体库与通知的快捷入口，以及 Obsidian Vault 入口。
+- 页脚默认显示 `Powered by DeltaPrism v0.1.4`，其中 `DeltaPrism v0.1.4` 是蓝色链接，点击打开 GitHub 仓库，版本号取自当前构建的 `package.json`。在站点设置中将「技术支持署名」改为其他内容则按原样显示。
 - 配置数据库后，公开文章来自 Posts 中已发布的记录。取消发布后，文章会从资讯、搜索和订阅源移除。未配置数据库时，只有 Deltropy 预设会展示随项目附带的文章。
 - 现有生产数据库升级前请先备份并在测试库审阅和应用 Payload 迁移。新增站点设置和文章元数据需要对应的数据表和字段。开发模式自动同步表结构。
 
@@ -102,7 +104,7 @@ The web process listens on loopback port 3000 by default. The initialization con
 
 Deployment notes for the existing deltarag.org host live in [`deploy/README.md`](deploy/README.md). The longer design plan is [`ROADMAP.md`](ROADMAP.md). Release history for this repository is [`CHANGELOG.md`](CHANGELOG.md). DeltaRAG Studio's own changelog is rendered on `/changelog` from `content/changelog/snapshot.md`.
 
-See [self-hosting](docs/self-hosting.md) and [contributing](CONTRIBUTING.md) for initialization, checks and deployment details. In the Deltropy preset, seeding adds bundled bilingual articles to Payload for editing. Blank installations begin with an empty database schema.
+See [self-hosting](docs/self-hosting.md) and [contributing](CONTRIBUTING.md) for initialization, checks and deployment details. In the Deltropy preset, seeding adds bundled bilingual articles, fills missing default site settings and creates editable preset pages in Payload. Blank installations begin with an empty database schema.
 
 ## License
 
@@ -159,14 +161,18 @@ VAULT_DIR="/path/to/vault" VAULT_IMPORT=drafts pnpm vault
 
 生产环境需先创建 vault-jobs 集合的数据库结构，并迁移 Posts 的 coverStyle、vaultPath、aliases、vaultHash、vaultMeta 及 Media 的 vaultPath、vaultHash 字段和对应版本表。
 
+### 从 v0.1.3 升级
+
+保留现有环境密钥、数据库与媒体卷，无需应用 SQL 迁移。将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.4` 后重建并启动 Web 容器，即可获得后台仪表盘、媒体库拖放上传、可编辑预设页面、页脚版本链接与新版更新日志。已有 Deltropy 站点如希望在后台编辑开发者指南与组织页，可在备份后用开发环境连接同一数据库运行一次 `SITE_PRESET=deltropy pnpm seed`；它只创建缺失的 `deltropy-*` 页面并补齐为空的站点设置，不覆盖已有文章、页面和设置。详细步骤见 [部署指南](deploy/README.md)。
+
 ### 从 v0.1.2 升级
 
-保留现有环境密钥、数据库与媒体卷。备份数据库与媒体卷，在恢复副本验证后依次应用 [成员账号升级脚本](deploy/member-accounts.sql) 和 [发件人名称升级脚本](deploy/sender-name.sql)，将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3` 后启动。检查 `/product/deltaprism` 的更新日志、成员页和邮件设置。详细步骤见 [部署指南](deploy/README.md)。
+保留现有环境密钥、数据库与媒体卷。备份数据库与媒体卷，在恢复副本验证后依次应用 [成员账号升级脚本](deploy/member-accounts.sql) 和 [发件人名称升级脚本](deploy/sender-name.sql)，将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.4` 后启动。检查 `/product/deltaprism` 的更新日志、成员页和邮件设置。详细步骤见 [部署指南](deploy/README.md)。
 
 ### 从 v0.1.1 升级
 
-保留现有环境密钥、数据库与媒体卷。备份后在恢复副本验证，再依次应用 `deploy/public-url.sql`、`deploy/announcements-notified.sql`、`deploy/member-accounts.sql` 和 `deploy/sender-name.sql`，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3`。详细步骤见 [部署指南](deploy/README.md)。
+保留现有环境密钥、数据库与媒体卷。备份后在恢复副本验证，再依次应用 `deploy/public-url.sql`、`deploy/announcements-notified.sql`、`deploy/member-accounts.sql` 和 `deploy/sender-name.sql`，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.4`。详细步骤见 [部署指南](deploy/README.md)。
 
 ### 从 v0.1.0 升级
 
-已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用全部 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3`。
+已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用全部 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.4`。

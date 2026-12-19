@@ -20,8 +20,8 @@ export function siteTitle(settings: Partial<SiteSetting>, locale: Locale, demo: 
 
 export function homeTitle(settings: Partial<SiteSetting>, locale: Locale, demo: boolean) {
   const title = siteTitle(settings, locale, demo)
-  const tagline = (locale.startsWith('zh') && settings.taglineZh) || settings.tagline
-  return demo && !settings[titleKeys[locale]] && !settings.title
+  const tagline = locale === 'zh-CN' ? settings.taglineZh || settings.tagline : locale === 'en' ? settings.tagline : null
+  return demo && ((!settings[titleKeys[locale]] && !settings.title) || title === settings.organization)
     ? title + ' — ' + (tagline || heroText[locale][0])
     : title
 }
@@ -50,7 +50,7 @@ export function pageTitle(path: string, settings: Partial<SiteSetting>, locale: 
   if (path === '/') return ''
   if (path === '/news') {
     const custom = (locale.startsWith('zh') && settings.newsTitleZh) || settings.newsTitle
-    if (custom) return custom
+    if (custom && custom !== 'Blog & Newsroom' && custom !== '博客与动态') return custom
   }
   if (productNames[path]) return productNames[path]
   if (paths[path]) return paths[path][localeOrder.indexOf(locale)]

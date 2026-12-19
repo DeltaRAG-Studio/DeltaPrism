@@ -203,6 +203,9 @@ export interface Media {
   id: number;
   vaultHash?: string | null;
   vaultPath?: string | null;
+  /**
+   * 留空自动使用文件名，建议为图片填写具体描述。
+   */
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -284,6 +287,8 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * 普通页面地址为 /p/slug。Deltropy 预设页面使用原有网址，预设页需下线时请取消发布，在富文本区块中编辑各语言内容，发布后生效。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */

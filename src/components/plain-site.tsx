@@ -36,7 +36,7 @@ export function PlainHome({ posts, notices }: { posts: EditorialPost[]; notices:
   const { s, copy } = useOptions()
   const zh = useSite().locale.startsWith('zh')
   const lang = zh ? 'zh' : 'en'
-  return <main className="mx-auto min-h-screen max-w-6xl px-6 pb-24">
+  return <main className="relative mx-auto min-h-screen max-w-6xl px-6 pb-24">
     <AnnouncementBanner notices={notices}/>
     <section className="py-24">
       <h1 className="dp-display text-6xl">{copy('headline') || s.title || s.organization || 'My Site'}</h1>

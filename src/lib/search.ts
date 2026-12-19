@@ -34,7 +34,7 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
     const title = isZh ? page.title.zh : page.title.en
     const excerpt = isZh ? page.description.zh : page.description.en
     const hay = `${page.title.en} ${page.title.zh} ${page.description.en} ${page.description.zh} ${page.slug}`
-    if (matches(hay, q)) hits.push({ type: 'page', title, subtitle: excerpt || page.slug, href: `/p/${page.slug}` })
+    if (matches(hay, q)) hits.push({ type: 'page', title, subtitle: excerpt || page.slug, href: page.path || `/p/${page.slug}` })
   }
 
   for (const person of await members()) {
@@ -61,6 +61,7 @@ export async function searchSite(query: string, lang: string): Promise<SearchHit
 
   for (const group of NAV_GROUPS.filter(item => item.id === 'products' || item.id === 'developers')) {
     for (const item of group.items) {
+      if (hits.some(hit => hit.href === item.href)) continue
       const title = isZh ? item.label.zh : item.label.en
       const subtitle = isZh ? item.description.zh : item.description.en
       if (matches(`${item.label.en} ${item.label.zh} ${item.description.en} ${item.description.zh} ${item.href}`, q)) {

@@ -1,3 +1,4 @@
+import { missingSettings } from '../config/deltropy-settings'
 import { demo, siteUrl, validPublicUrl } from '../lib/preset'
 import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
 import { staff } from '../lib/access'
@@ -12,7 +13,7 @@ const pair = (name: string, label: string): Field => ({
 const toggle = (name: string, label: string): Field => ({ name, label, type: 'checkbox', defaultValue: true })
 const link = (name: string, label: string, defaultValue?: string): Field => ({
   name, label, type: 'text', defaultValue,
-  validate: (value: string | null | undefined) => !value || /^(https:\/\/[^/]|\/(?!\/))[^\s\\]*$/.test(value) || '请输入站内路径或 HTTPS 地址',
+  validate: (value: string | null | undefined) => !value || (name === 'cliUrl' && /^#[\w-]+$/.test(value)) || /^(https:\/\/[^/]|\/(?!\/))[^\s\\]*$/.test(value) || '请输入站内路径或 HTTPS 地址',
 })
 const productFields = (name: string, label: string): Field => ({
   type: 'collapsible', label, admin: { initCollapsed: true }, fields: [
@@ -23,7 +24,8 @@ const productFields = (name: string, label: string): Field => ({
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings', label: '站点设置 · Site settings',
   admin: { group: '网站管理', description: '保存后刷新网站查看。可选文案留空沿用内置内容。请勿填写密钥。' },
-  hooks: { afterRead: [({ doc }) => {
+  hooks: { afterRead: [({ doc, context }) => {
+    if (demo && !context.rawSettings) Object.assign(doc, missingSettings(doc))
     for (const link of doc.links ?? []) {
       if (link.href === '/experiments' && /^(实验|研究)中心\s*[（(]00[–—-]10[）)]$/.test(link.zh)) link.zh = '研究中心'
     }
@@ -69,7 +71,7 @@ export const SiteSettings: GlobalConfig = {
           link('href','目标地址'), { type: 'checkbox', name: 'hidden', label: '隐藏' },
         ] },
     ] },
-    { label: '产品', admin: { condition: () => demo }, fields: [productFields('studio','DeltaRAG Studio'), productFields('cli','DeltaRAG-CLI'),
+    { label: '产品', admin: demo ? {} : { condition: () => false }, fields: [productFields('studio','DeltaRAG Studio'), productFields('cli','DeltaRAG-CLI'),
       productFields('seed','DeltaSeed'), productFields('prism','DeltaPrism')] },
     { label: '内容与订阅', fields: [
       pair('newsTitle','资讯页标题'), pair('catalog','产品总览标题'), pair('catalogIntro','产品总览说明'),

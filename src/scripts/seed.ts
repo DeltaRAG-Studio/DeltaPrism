@@ -1,3 +1,4 @@
+import { seedPages } from './seed-pages'
 import { reports } from '../lib/content/reports'
 import { getPayload } from 'payload'
 import config from '../payload.config'
@@ -11,6 +12,7 @@ async function run() {
     await payload.destroy()
     return
   }
+  await seedPages(payload)
   let created = 0
   let filled = 0
   for (const post of [...EDITORIAL_POSTS, ...reports]) {
@@ -48,7 +50,7 @@ async function run() {
         if (local.markdown || local.body || (local.title && local.title !== data.title) ||
           (local.excerpt && local.excerpt !== data.excerpt)) continue
       }
-      await payload.update({ collection: 'posts', id, locale, data })
+      await payload.update({ collection: 'posts', id, locale, data, context: {seed:true} })
       filled++
     }
   }
