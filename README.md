@@ -1,6 +1,6 @@
 # DeltaPrism
 
-当前版本 `v0.1.2`。
+当前版本 `v0.1.3`。
 
 DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次运行初始化容器只建立表结构。进入 `/admin` 创建首个账户，在站点设置中填写组织名称、首页文案和导航，在 Posts 发布文章。自定义页面地址为 `/p/页面标识`。
 
@@ -10,15 +10,17 @@ DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次
 
 ### 成员与作者
 
-Deltropy 旧库升级前备份并应用 [成员升级脚本](deploy/members.sql)。在后台「组织 → 成员」管理公开资料，在 Posts 侧栏按署名顺序选择作者。未选择时使用原有署名。成员列表开关只控制目录展示。新闻默认显示为一级菜单，已保存过导航偏好的站点可以在站点设置中开启。
+Deltropy 旧库升级前备份并应用 [成员升级脚本](deploy/members.sql)。成员资料必须绑定后台账号：在后台「组织 → 成员」新建或编辑成员时，必须从 Users 中选择一个已有账号，一个账号只能绑定一位成员，缺少账号或重复绑定会被拒绝；删除账号会一并删除对应资料。先在 Users 中创建账号，再在「组织 → 成员」绑定并维护公开资料。在 Posts 侧栏按署名顺序选择作者，未选择时使用原有署名。成员列表开关只控制目录展示。新闻默认显示为一级菜单，已保存过导航偏好的站点可以在站点设置中开启。
+
+站点设置「网站管理 → 站点设置 → 成员 → 允许新成员注册」默认关闭。开启后，公开成员页 `/organization/members` 显示注册表单：访客填写姓名、邮箱和至少 8 位密码，系统创建角色为 `member` 的后台账号并自动生成绑定的成员资料。`member` 账号可登录但不能进入 `/admin`，也无法读取员工集合、订阅者、站点设置或 Vault 接口；关闭开关后注册接口返回 403，成员页不再显示表单。从 v0.1.2 升级请先备份、在测试库验证后应用 [成员账号升级脚本](deploy/member-accounts.sql)；若库中已有未绑定账号的成员行，脚本会中止，需先补齐账号关联或清理。
 
 ### 邮件与订阅源
 
-设置稳定且随机的 `PAYLOAD_SECRET`。公网地址可在后台「网站管理 → 站点设置 → 品牌与搜索 → 站点公网 URL」填写（如 `https://example.com`），留空沿用部署环境的 `SITE_URL` / `NEXT_PUBLIC_SERVER_URL`。现有 v0.1.1 实例需先应用 [公网 URL 升级脚本](deploy/public-url.sql) 和 [通知升级脚本](deploy/announcements-notified.sql)。升级前备份数据库，在测试库验证后对已有 v0.1.0 库执行 [邮件升级脚本](deploy/mail-settings.sql)。后台“网站管理 → 邮件推送 · SMTP”填写主机、端口、发件地址、登录名和授权码。465 使用 TLS，587 使用 STARTTLS。更改服务器或账户时重新输入授权码。保存后用自己的邮箱试订阅，在 24 小时内确认。启用文章通知后，从草稿发布文章会给已确认的订阅者发送含退订链接的邮件。已有启用的订阅记录继续接收通知。
+设置稳定且随机的 `PAYLOAD_SECRET`。公网地址可在后台「网站管理 → 站点设置 → 品牌与搜索 → 站点公网 URL」填写（如 `https://example.com`），留空沿用部署环境的 `SITE_URL` / `NEXT_PUBLIC_SERVER_URL`。现有 v0.1.1 实例需先应用 [公网 URL 升级脚本](deploy/public-url.sql) 和 [通知升级脚本](deploy/announcements-notified.sql)。升级前备份数据库，在测试库验证后对已有 v0.1.0 库执行 [邮件升级脚本](deploy/mail-settings.sql)。从 v0.1.2 升级还需应用 [发件人名称升级脚本](deploy/sender-name.sql)。后台“网站管理 → 邮件推送 · SMTP”填写主机、端口、发件地址、发件人名称（可选，显示在收件人邮箱中）、登录名和授权码。465 使用 TLS，587 使用 STARTTLS。更改服务器或账户时重新输入授权码。保存后用自己的邮箱试订阅，在 24 小时内确认。启用文章通知后，从草稿发布文章会给已确认的订阅者发送含退订链接的邮件。已有启用的订阅记录继续接收通知。
 
-阅读器可订阅 `/rss.xml`、`/atom.xml` 或 `/feed.json`，默认英文，中文追加 `?lang=zh`。站点同时提供 `/sitemap.xml` 与 `/robots.txt`。保存 SMTP 后，可在邮件设置里向自己的邮箱发送测试信。
+阅读器可订阅 `/rss.xml`、`/atom.xml` 或 `/feed.json`，默认英文，中文追加 `?lang=zh`。站点同时提供 `/sitemap.xml` 与 `/robots.txt`。保存 SMTP 后，可在邮件设置里向自己的邮箱发送测试信。订阅确认、文章通知和测试邮件使用带站点强调色、适配亮暗模式的 HTML 模板，并附带纯文本版本；发件人名称与站点组织名称会显示在邮件中。
 
-公开 REST 只返回已发布页面和勾选了「在成员页展示」的成员。Webhook 仅管理员可配置。
+公开 REST 只返回已发布页面和勾选了「在成员页展示」的成员，且不会返回绑定的账号信息。Webhook 仅管理员可配置。
 
 ## Stack
 
@@ -41,7 +43,7 @@ Interface copy covers English, Simplified Chinese, Traditional Chinese, Japanese
 | `/products/studio` | Redirect to DeltaRAG Studio |
 | `/products/cli` | `pip install deltarag` landing and real subcommands |
 | `/product/deltaseed` | SaaS base: identity, SSO, usage, billing |
-| `/product/deltaprism` | This project |
+| `/product/deltaprism` | This project, with latest release notes |
 | `/developers/studio`, `/developers/cli` | 本地部署与命令行同步 |
 | `/developers/seed`, `/developers/prism`, `/developers/feeds` | 工作空间、站点部署和订阅源接入 |
 | `/experiments` | Eleven studies |
@@ -49,6 +51,8 @@ Interface copy covers English, Simplified Chinese, Traditional Chinese, Japanese
 | `/organization` | Brand lines and contact (Deltropy preset) |
 | `/organization/members` | Public team and author directory |
 | `/admin` | Payload console |
+
+`/product/deltaprism` displays the latest DeltaPrism release notes. The offline snapshot lives in `content/changelog/deltaprism.md`; run `pnpm changelog:sync` before tagging a release to copy `CHANGELOG.md` into it. The page also refreshes live from the GitHub changelog and falls back to the snapshot when offline.
 
 Cover art does not carry a text label in the corner. The header uses the [Deltropy symbol](public/logo.svg) with blue dots forming a dark navy D. See the [theme guide](docs/themes.md).
 
@@ -155,10 +159,14 @@ VAULT_DIR="/path/to/vault" VAULT_IMPORT=drafts pnpm vault
 
 生产环境需先创建 vault-jobs 集合的数据库结构，并迁移 Posts 的 coverStyle、vaultPath、aliases、vaultHash、vaultMeta 及 Media 的 vaultPath、vaultHash 字段和对应版本表。
 
+### 从 v0.1.2 升级
+
+保留现有环境密钥、数据库与媒体卷。备份数据库与媒体卷，在恢复副本验证后依次应用 [成员账号升级脚本](deploy/member-accounts.sql) 和 [发件人名称升级脚本](deploy/sender-name.sql)，将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3` 后启动。检查 `/product/deltaprism` 的更新日志、成员页和邮件设置。详细步骤见 [部署指南](deploy/README.md)。
+
 ### 从 v0.1.1 升级
 
-保留现有环境密钥、数据库与媒体卷。备份后在恢复副本验证，再应用 `deploy/public-url.sql` 与 `deploy/announcements-notified.sql`，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.2`。详细步骤见 [部署指南](deploy/README.md)。
+保留现有环境密钥、数据库与媒体卷。备份后在恢复副本验证，再依次应用 `deploy/public-url.sql`、`deploy/announcements-notified.sql`、`deploy/member-accounts.sql` 和 `deploy/sender-name.sql`，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3`。详细步骤见 [部署指南](deploy/README.md)。
 
 ### 从 v0.1.0 升级
 
-已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.2`。
+已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用全部 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.3`。

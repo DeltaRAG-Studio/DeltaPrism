@@ -2,8 +2,9 @@
 
 import { useSite } from '@/components/theme-provider'
 import type { members } from '@/lib/public-content'
+import { MemberRegisterForm } from './register-form'
 
-export function Directory({people}:{people:Awaited<ReturnType<typeof members>>}) {
+export function Directory({people,registrationOpen}:{people:Awaited<ReturnType<typeof members>>;registrationOpen?:boolean}) {
   const zh = useSite().locale.startsWith('zh')
   return <main className="mx-auto min-h-[70svh] max-w-6xl px-6 py-20">
     <h1 className="dp-display mb-16 text-6xl">{zh ? '成员' : 'Members'}</h1>
@@ -20,5 +21,6 @@ export function Directory({people}:{people:Awaited<ReturnType<typeof members>>})
         </div>
       </article>)}
     </div>
+    {registrationOpen && <MemberRegisterForm />}
   </main>
 }

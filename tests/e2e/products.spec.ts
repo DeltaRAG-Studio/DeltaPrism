@@ -49,6 +49,19 @@ for (const [path, title, scene] of products) {
   })
 }
 
+test('DeltaPrism product page shows the latest release notes', async ({page}) => {
+  await page.goto('/product/deltaprism')
+  const changelog = page.locator('#changelog')
+  await expect(changelog).toBeVisible()
+  await expect(changelog.getByRole('heading', {level: 2, name: 'Changelog', exact: true})).toBeVisible()
+  await expect(changelog).toContainText('v0.1.3')
+  await expect(changelog).toContainText('Member profiles now require a unique backend')
+  await expect(changelog.getByRole('link', {name: 'View all versions'})).toHaveAttribute(
+    'href',
+    'https://github.com/Deltropy/DeltaPrism/blob/main/CHANGELOG.md',
+  )
+})
+
 test('the previous workspace route opens the unified product', async ({page}) => {
   await page.goto('/products/studio')
   await expect(page).toHaveURL(/\/product\/deltarag$/)

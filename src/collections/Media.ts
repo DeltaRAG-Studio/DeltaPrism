@@ -1,10 +1,14 @@
 import { mediaDirectory } from '../lib/preset'
+import { staff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   access: {
     read: () => true,
+    create: staff,
+    update: staff,
+    delete: staff,
   },
   upload: {
     staticDir: mediaDirectory,

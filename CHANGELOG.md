@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.1.3 — 2026-12-19
+
+### Added
+
+- DeltaPrism product page (`/product/deltaprism`) now shows the latest release notes, refreshed live from the repository `CHANGELOG.md` with a bundled offline snapshot.
+- Optional `发件人名称` field in Mail settings. When set, subscription confirmations, post notifications and test messages show this display name alongside the sender address.
+- Site setting `允许新成员注册` (Site settings → 成员, default off). When enabled, `/organization/members` shows a registration form that creates a `member` account and a linked member profile; when off, the registration endpoint returns 403.
+- `member` role for backend accounts. Member accounts can sign in but cannot access `/admin` or staff collections and APIs.
+
+### Changed
+
+- Outgoing emails (subscription confirmation, published-article notifications and SMTP test messages) use a branded, responsive HTML template with light/dark styling while keeping a plain-text alternative.
+- Member profiles now require a unique backend `users` account through the `account` relationship; one account can own at most one profile. Missing accounts and duplicate bindings are rejected, and deleting an account removes its member profile.
+- Staff access checks now recognize only `admin` and `editor` accounts (plus the bootstrapped user `id=1`). Write access to collections, site settings, subscribers, media and Vault endpoints is explicitly limited to staff.
+
+### Deployment
+
+- Run `pnpm changelog:sync` before tagging a release so the bundled DeltaPrism changelog snapshot matches `CHANGELOG.md`.
+- Existing v0.1.2 databases must apply `deploy/member-accounts.sql` and `deploy/sender-name.sql` after a backup and restore verification. The migration adds the `member` enum value, `members.account_id` (unique, not null, cascading FK), and `site_settings.allow_member_registration` (default false). It aborts when existing `members` rows lack an account link.
+
 ## v0.1.2 — 2026-12-19
 
 ### Added

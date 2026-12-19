@@ -19,6 +19,7 @@ export const MailSettings: GlobalConfig = {
       hooks: { afterRead: [() => ''] } },
     { type: 'text', name: 'credential', hidden: true, access: { read: () => false } },
     { type: 'email', name: 'sender', label: '发件地址' },
+    { type: 'text', name: 'senderName', label: '发件人名称', admin: { description: '可选。显示在收件人邮箱中的发件人名称，留空时仅显示发件地址。' } },
     { type: 'checkbox', name: 'notify', label: '发布文章时向已确认的订阅者发信', defaultValue: true },
     { type: 'ui', name: 'test', admin: { components: { Field: '/components/admin/smtp-test#SmtpTest' } } },
   ],
@@ -26,6 +27,7 @@ export const MailSettings: GlobalConfig = {
     const next = { ...originalDoc, ...data }
     const binding = [next.host,next.port,next.username,next.secure].join('|')
     const old = [originalDoc?.host,originalDoc?.port,originalDoc?.username,originalDoc?.secure].join('|')
+    if (typeof data.senderName === 'string') data.senderName = data.senderName.trim()
     delete data.credential
     if (data.password) data.credential = seal(data.password,0,'smtp:'+binding)
     else if (old !== binding) data.credential = null

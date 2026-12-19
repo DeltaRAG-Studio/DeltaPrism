@@ -12,6 +12,8 @@ import { CodeSnippet } from '../ui/code-snippet'
 import Link from 'next/link'
 import { AllProducts } from './all-products'
 import { ArrowUpRight } from 'lucide-react'
+import { ChangelogView } from '@/components/changelog-view'
+import type { ChangelogEntry } from '@/lib/changelog-parser'
 
 export interface ProductAction {
   href: string
@@ -22,6 +24,16 @@ export interface ProductAction {
 export interface ProductPoint {
   title: string
   body: string
+}
+
+export interface ProductChangelog {
+  heading: string
+  intro?: string
+  entries: ChangelogEntry[]
+  sourceUrl: string
+  linkBase: string
+  repositoryUrl: string
+  viewAllLabel: string
 }
 
 export type ProductBlock =
@@ -63,6 +75,7 @@ export function ProductShell({
   actions,
   example,
   blocks,
+  changelog,
 }: {
   title: string
   lede: string
@@ -70,6 +83,7 @@ export function ProductShell({
   actions: ProductAction[]
   example: { heading: string; steps: ProductPoint[] }
   blocks: ProductBlock[]
+  changelog?: ProductChangelog
 }) {
   const { s, copy } = useOptions()
   return (
@@ -183,6 +197,40 @@ export function ProductShell({
           </section>
         )
       })}
+      {changelog ? (
+        <section
+          id="changelog"
+          className="mx-auto max-w-[1180px] border-t border-[var(--line)] px-4 py-14 sm:px-6 sm:py-20"
+        >
+          <h2 className="max-w-3xl text-[clamp(28px,4vw,44px)] font-medium leading-[1.1] dp-display">
+            {changelog.heading}
+          </h2>
+          {changelog.intro ? (
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--dim)] sm:text-lg">
+              {changelog.intro}
+            </p>
+          ) : null}
+          <div className="mt-5 mb-6 flex flex-wrap items-center gap-4 text-sm">
+            <a
+              href={changelog.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline"
+            >
+              <span>{changelog.viewAllLabel}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="max-w-3xl">
+            <ChangelogView
+              initialEntries={changelog.entries}
+              latestOnly
+              sourceUrl={changelog.sourceUrl}
+              linkBase={changelog.linkBase}
+            />
+          </div>
+        </section>
+      ) : null}
     </main>
   )
 }

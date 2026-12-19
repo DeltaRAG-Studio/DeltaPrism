@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { mailer } from '@/lib/mailer'
 import { siteUrl } from '@/lib/preset'
+import { emailBrand, smtpTestEmail } from '@/lib/email-template'
 
 export const runtime = 'nodejs'
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     const send = await mailer(client, false, false)
     if (!send) return error('请先保存 SMTP 主机、端口和发件地址', 503)
     const settings = await client.findGlobal({ slug: 'site-settings', depth: 0 })
-    await send(email, 'DeltaPrism SMTP test', ['This is a test message from DeltaPrism.', siteUrl(settings)].join('\n\n'))
+    await send(email, smtpTestEmail(emailBrand(settings, siteUrl(settings))))
     return Response.json({ ok: true })
   } catch {
     return error('测试邮件发送失败，请检查 SMTP 配置', 502)

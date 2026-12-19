@@ -1,5 +1,6 @@
 import { announcementHref, visibleAnnouncements } from '../lib/announcements'
 import { syncAnnouncementNotice } from '../lib/announce'
+import { isStaffUser, staff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
 
 export const Announcements: CollectionConfig = {
@@ -10,7 +11,10 @@ export const Announcements: CollectionConfig = {
     defaultColumns: ['title', 'active', 'publishedAt'],
   },
   access: {
-    read: ({req}) => req.user ? true : visibleAnnouncements(),
+    read: ({ req }) => isStaffUser(req.user) ? true : visibleAnnouncements(),
+    create: staff,
+    update: staff,
+    delete: staff,
   },
   hooks: {
     afterChange: [async ({ doc, req, context }) => {

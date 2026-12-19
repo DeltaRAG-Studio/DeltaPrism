@@ -15,7 +15,9 @@ function escapeText(s: string) {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
-function inlineText(s: string, allowLinks = true): string {
+const DEFAULT_LINK_BASE = 'https://github.com/Deltropy/DeltaRAG-Studio/blob/main/'
+
+function inlineText(s: string, allowLinks = true, linkBase = DEFAULT_LINK_BASE): string {
   return escapeText(s).replace(
     /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^\s)]+)\)/g,
     (
@@ -26,15 +28,15 @@ function inlineText(s: string, allowLinks = true): string {
       href: string | undefined,
     ) => {
       if (code) return `<code>${code}</code>`
-      if (bold) return `<strong>${inlineText(bold.replaceAll('&amp;', '&'), allowLinks)}</strong>`
+      if (bold) return `<strong>${inlineText(bold.replaceAll('&amp;', '&'), allowLinks, linkBase)}</strong>`
       if (!label || !href || !allowLinks) return label || ''
       try {
         const url = new URL(
           href.replaceAll('&amp;', '&'),
-          'https://github.com/Deltropy/DeltaRAG-Studio/blob/main/',
+          linkBase,
         )
         if (url.protocol !== 'https:') return label
-        return `<a target="_blank" rel="noopener noreferrer" href="${escapeText(url.href)}">${inlineText(label.replaceAll('&amp;', '&'), false)}</a>`
+        return `<a target="_blank" rel="noopener noreferrer" href="${escapeText(url.href)}">${inlineText(label.replaceAll('&amp;', '&'), false, linkBase)}</a>`
       } catch {
         return label
       }
@@ -42,7 +44,7 @@ function inlineText(s: string, allowLinks = true): string {
   )
 }
 
-function renderLinesToHtml(lines: string[]): string {
+function renderLinesToHtml(lines: string[], linkBase: string): string {
   let html = ''
   let depth = 0
   const end = () => {
@@ -62,22 +64,22 @@ function renderLinesToHtml(lines: string[]): string {
       }
       html += level > depth ? '<ul><li>' : '</li><li>'
       depth = level
-      html += inlineText(item[2])
+      html += inlineText(item[2], true, linkBase)
     } else {
       end()
-      html += line.startsWith('### ') ? `<h2>${inlineText(line.slice(4))}</h2>` : `<p>${inlineText(line)}</p>`
+      html += line.startsWith('### ') ? `<h2>${inlineText(line.slice(4), true, linkBase)}</h2>` : `<p>${inlineText(line, true, linkBase)}</p>`
     }
   }
   end()
   return html
 }
 
-export function parseChangelogMarkdown(source: string): ChangelogEntry[] {
+export function parseChangelogMarkdown(source: string, linkBase = DEFAULT_LINK_BASE): ChangelogEntry[] {
   const clean = source.replace(PICTOGRAPH_RE, '')
   const raw: Array<{ name: string; date: string; lines: string[] }> = []
   for (const line of clean.replace(/\r/g, '').split('\n')) {
     const match = line.match(
-      /^## +\[?(Unreleased|v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?)\]?(?: +[-–] +(\d{4}-\d{2}-\d{2}))?\s*$/i,
+      /^## +\[?(Unreleased|v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?)\]?(?: +[-–—] +(\d{4}-\d{2}-\d{2}))?\s*$/i,
     )
     if (match) {
       raw.push({ name: match[1].replace(/^v/i, ''), date: match[2] || '', lines: [] })
@@ -95,7 +97,7 @@ export function parseChangelogMarkdown(source: string): ChangelogEntry[] {
         date: entry.date,
         released,
         id: released ? `v${entry.name}` : 'pending',
-        bodyHtml: studioName(renderLinesToHtml(entry.lines)),
+        bodyHtml: studioName(renderLinesToHtml(entry.lines, linkBase)),
       }
     })
 }

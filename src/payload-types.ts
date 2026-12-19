@@ -149,7 +149,7 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
-  role?: ('admin' | 'editor') | null;
+  role?: ('admin' | 'editor' | 'member') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -171,11 +171,17 @@ export interface User {
   collection: 'users';
 }
 /**
+ * 每位成员都必须绑定一个后台账号，一个账号只能对应一位成员。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "members".
  */
 export interface Member {
   id: number;
+  /**
+   * 选择后台已有账号；一个账号只能绑定一位成员。
+   */
+  account: number | User;
   name: string;
   position?: string | null;
   avatar?: (number | null) | Media;
@@ -514,6 +520,7 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "members_select".
  */
 export interface MembersSelect<T extends boolean = true> {
+  account?: T;
   name?: T;
   position?: T;
   avatar?: T;
@@ -850,6 +857,10 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * 开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。
+   */
+  allowMemberRegistration?: boolean | null;
   email?: string | null;
   repository?: string | null;
   footer?: string | null;
@@ -876,6 +887,10 @@ export interface MailSetting {
   password?: string | null;
   credential?: string | null;
   sender?: string | null;
+  /**
+   * 可选。显示在收件人邮箱中的发件人名称，留空时仅显示发件地址。
+   */
+  senderName?: string | null;
   notify?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -991,6 +1006,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         actionZh?: T;
         id?: T;
       };
+  allowMemberRegistration?: T;
   email?: T;
   repository?: T;
   footer?: T;
@@ -1015,6 +1031,7 @@ export interface MailSettingsSelect<T extends boolean = true> {
   password?: T;
   credential?: T;
   sender?: T;
+  senderName?: T;
   notify?: T;
   updatedAt?: T;
   createdAt?: T;

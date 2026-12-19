@@ -1,6 +1,7 @@
 import { announce } from '../lib/mailer'
 import { notifyWebhooks } from '../lib/webhooks'
 import { siteUrl } from '../lib/preset'
+import { isStaffUser, staff } from '../lib/access'
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
@@ -27,7 +28,10 @@ export const Posts: CollectionConfig = {
     drafts: true,
   },
   access: {
-    read: ({ req }) => req.user ? true : { _status: { equals: 'published' } },
+    read: ({ req }) => isStaffUser(req.user) ? true : { _status: { equals: 'published' } },
+    create: staff,
+    update: staff,
+    delete: staff,
   },
   fields: [
     {
@@ -74,7 +78,7 @@ export const Posts: CollectionConfig = {
         { label: '暮色', value: 'dusk' },
       ],
     },
-    { name: 'vaultMeta', type: 'textarea', admin: { hidden: true }, access: { read: ({req}) => !!req.user } },
+    { name: 'vaultMeta', type: 'textarea', admin: { hidden: true }, access: { read: ({req}) => isStaffUser(req.user) } },
     { name: 'vaultHash', type: 'text', admin: { hidden: true } },
     { name: 'vaultPath', type: 'text', label: 'Vault 内笔记路径', index: true },
     { name: 'aliases', type: 'text', hasMany: true, label: '笔记别名' },

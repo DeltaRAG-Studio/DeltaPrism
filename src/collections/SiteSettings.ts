@@ -1,5 +1,6 @@
 import { demo, siteUrl, validPublicUrl } from '../lib/preset'
 import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
+import { staff } from '../lib/access'
 import type { Field, GlobalConfig } from 'payload'
 import { ENABLED_NAV_GROUPS, SITE_CONFIG } from '../config/site'
 
@@ -28,7 +29,7 @@ export const SiteSettings: GlobalConfig = {
     }
     return doc
   }] },
-  access: { read: () => true, update: ({ req }) => Boolean(req.user) },
+  access: { read: () => true, update: staff },
   fields: [{ type: 'tabs', tabs: [
     { label: '品牌与搜索', fields: [
       text('organization', '组织名称', demo ? SITE_CONFIG.organization : 'My Site'),
@@ -83,6 +84,10 @@ export const SiteSettings: GlobalConfig = {
           { type: 'textarea', name: 'bodyZh', label: '正文 · 中文' },
           link('href','链接'), pair('action','链接文字'),
         ] },
+    ] },
+    { label: '成员', fields: [
+      { name: 'allowMemberRegistration', type: 'checkbox', label: '允许新成员注册', defaultValue: false,
+        admin: { description: '开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。' } },
     ] },
     { label: '页脚与联系', fields: [
       { type: 'email', name: 'email', label: '联系邮箱', defaultValue: demo ? SITE_CONFIG.email : undefined },

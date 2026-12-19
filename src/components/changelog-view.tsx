@@ -19,9 +19,13 @@ const LOG_LABELS = {
 export function ChangelogView({
   initialEntries,
   latestOnly = false,
+  sourceUrl = LOG_URL,
+  linkBase,
 }: {
   initialEntries: ChangelogEntry[]
   latestOnly?: boolean
+  sourceUrl?: string
+  linkBase?: string
 }) {
   const { locale } = useSite()
   const [entries, setEntries] = useState<ChangelogEntry[]>(initialEntries)
@@ -30,13 +34,13 @@ export function ChangelogView({
   useEffect(() => {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 8000)
-    fetch(LOG_URL, { cache: 'no-cache', signal: controller.signal })
+    fetch(sourceUrl, { cache: 'no-cache', signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status))
         return res.text()
       })
       .then((md) => {
-        const parsed = parseChangelogMarkdown(md)
+        const parsed = parseChangelogMarkdown(md, linkBase)
         if (parsed.some((e) => e.released)) {
           setEntries(parsed)
           setOffline(false)
@@ -49,7 +53,7 @@ export function ChangelogView({
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [])
+  }, [sourceUrl, linkBase])
 
   const labels = LOG_LABELS[locale]
   const latest = entries.find((e) => e.released) ?? entries[0]

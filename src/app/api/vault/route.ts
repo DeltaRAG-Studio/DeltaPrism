@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { isStaffUser } from '@/lib/access'
 import { locked,schedule,useSaved } from '@/lib/vault/jobs'
 import { source } from '@/lib/vault/archive'
 import { hash,uploadFile,limit,VaultError } from '@/lib/vault/files'
@@ -14,7 +15,7 @@ export async function POST(request:Request) {
     return error('请从站内后台访问',403)
   const client=await getPayload({config})
   const {user}=await client.auth({headers:request.headers})
-  if (!user || user.collection!=='users') return error('请先登录后台',401)
+  if (!user || user.collection!=='users' || !isStaffUser(user)) return error('请先登录后台',401)
   const action=new URL(request.url).searchParams.get('action')
   const length=Number(request.headers.get('content-length'))
   if (!length || length>limit+1024*1024) return error('单次上传不超过 64 MB',413)

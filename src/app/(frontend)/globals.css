@@ -238,6 +238,7 @@ body:has(.ocean-hero) {
   background: var(--panel);
   border-radius: 4px;
   padding: 0.12em 0.35em;
+  overflow-wrap: anywhere;
 }
 .dp-paper .scroll {
   overflow-x: auto;

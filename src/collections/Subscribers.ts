@@ -1,3 +1,4 @@
+import { staff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
 
 export const Subscribers: CollectionConfig = {
@@ -7,8 +8,10 @@ export const Subscribers: CollectionConfig = {
     defaultColumns: ['email', 'locale', 'active', 'createdAt'],
   },
   access: {
-    read: ({req}) => !!req.user,
-    create: ({req}) => !!req.user,
+    read: staff,
+    create: staff,
+    update: staff,
+    delete: staff,
   },
   fields: [
     { name: 'token', type: 'text', hidden: true, index: true, access: { read: () => false } },

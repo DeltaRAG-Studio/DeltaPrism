@@ -63,9 +63,15 @@ test('sitemap, robots, search and public collection access', async ({ request })
   }
   const members = await request.get('/api/members?limit=50')
   expect(members.ok()).toBe(true)
-  for (const doc of (await members.json()).docs as { listed?: boolean }[]) {
+  for (const doc of (await members.json()).docs as { listed?: boolean; account?: unknown }[]) {
     expect(doc.listed === undefined || doc.listed === true).toBe(true)
+    expect(doc.account).toBeUndefined()
   }
+  const registration = await request.post('/api/members/register', {
+    data: { name: 'Ada Lovelace', email: 'ada@example.com', password: 'correct-horse' },
+  })
+  expect(registration.status()).toBe(403)
+  expect((await registration.json()).error).toBe('registration_closed')
 })
 
 test('Payload console and bilingual demo data', async ({ page, request }) => {
