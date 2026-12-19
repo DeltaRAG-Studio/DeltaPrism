@@ -7,6 +7,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-17
+
+### Added
+
+- A Git push imports every supported file. A repository with more than 5000 supported files is refused as a whole: nothing is imported and nothing is deleted.
+- The GitHub Release notes record the byte size of each wheel and archive. Optional extras are not separate wheels.
+
+### Changed
+
+- Text file identity uses normalized line endings and whitespace. A directory sync or a Git update that only changes line endings keeps the current document version. A text file whose saved digest is still the raw file hash is imported once more, then stays stable.
+- `deltarag eval` refuses `--keep-home` when that directory is the DeltaRAG home or already contains `deltarag.db`. Omitting the option still uses a new temporary directory.
+- Repeating the same Markdown, including a line-ending-only change, keeps the current document version. A metadata, title, format, validity, or embedding-model change still creates a version.
+- `deltarag doctor` reports the config file it found, suggests a SQLite backup when a database exists, and warns when the credential file is readable by other users. A keychain write failure stores the key in a mode 0600 file.
+
+### Fixed
+
+- A directory sync whose bound file was written but whose version was not confirmed exits 7. That file's manifest entry stays unchanged.
+- A symlink that points outside the synced directory stops the sync before any upload.
+- A Git push whose ingest fails, or whose report contains file errors, returns HTTP 500. The body says ingest did not finish and does not include the internal exception.
+
+## [0.3.7] - 2026-12-17
+
+### Added
+
+- Dialogs that can contain Markdown render headings, lists, emphasis, links, and math. A plain sentence stays plain text. Release notes, the What's New list, skill prompts, the thinking box, and retrieval snippets use the same renderer.
+- `deltarag -v`, `-V`, and `--version` print the client version and do not contact a server. `deltarag man` and `deltarag help TOPIC` print the manual for a command. `deltarag version` still reports the server.
+- `deltarag login --device` starts an RFC 8628 device-code login. The terminal prints a short code and a verification URL. You approve that code in a browser where you are already signed in. The command polls until the server issues one API key. A second poll does not issue another key. Browser login remains the default. Schema migration 10 stores the device grant.
+- `sync --pull` writes the original file bytes back when the server stored them, locally and against a remote library, including binary files. Uploading a file stores those bytes in the content-addressed store and records `source_blob_uri` on the document lineage (schema migration 11). A later text update clears that pointer, so an older file does not overwrite the Markdown. A binary file with no stored original is reported and is not replaced with empty text. The document list includes `has_source_blob`. `GET /api/v1/tools/source` returns the stored bytes to a caller with `docs:read`.
+
+### Changed
+
+- Every CLI HTTP request sends `User-Agent: deltarag-cli/<version>`. When an edge answers HTTP 403 with a browser-signature block, the login error says to update the CLI and try again.
+- Remote `search` returns `index_freshness`, `degradations`, and the hit list. It accepts `--at-time`, `--as-known-at`, and `--lineage`. `--version` on a remote search tells you to copy the clocks from `deltarag doc history`.
+
+## [0.3.6] - 2026-12-16
+
+### Added
+
+- `pip install deltarag` installs the service and the `deltarag` command together. The command reports `deltarag.__version__`, the same version as the running service. With no arguments it still starts Studio on `http://127.0.0.1:8000` and stores SQLite in `~/.deltarag`.
+- Local and remote libraries share one command:
+  - `context list`, `use`, `show`, `create`, and `delete` select a local home directory or a remote host. Login does not switch the current context. `--host` applies to one invocation and is not written into `contexts.json`.
+  - `kb`, `doc`, `search`, and `sync` follow the current context. `sync` leaves files in place and uses the relative path as the document id. A file whose bytes match the stored source digest does not create a new version, so a second sync of an unchanged tree uploads nothing. `sync --pull` writes text files back and refuses to overwrite a local file that has also changed. `--prune` requires `--yes`. Pull and prune cannot be combined.
+  - `doc` adds, updates, reads one version, lists history, diffs two versions, restores an older version as a newer one, and deletes. `--purge` is separate from a soft delete.
+  - `search` accepts `--kb`, `--top-k`, `--version`, `--lineage`, `--at-time`, and `--as-known-at`.
+  - `login` without `--host` opens a browser against the official cloud `https://app.deltarag.org`. `--host` is the self-hosted address and must be HTTPS, except for `127.0.0.1`, `localhost`, and `::1`. DeltaRAG is the authorization server for this command: PKCE S256, a loopback callback, and a one-time code. The consent page does not ask for a password. A non-interactive shell passes `--api-key` or `DELTARAG_API_KEY`. An old server without the authorize endpoint tells the user to pass an API key.
+  - `logout` revokes the key on the server when the server answers, then deletes the local copy. A network failure still removes the local key.
+  - `whoami`, `doctor`, `version`, `serve`, and `mcp`. `mcp --print-config` prints a client configuration and does not print the key. `version --host` also prints the server version and whether a read is compatible.
+  - `eval CORPUS QUESTIONS` writes `./deltarag-eval.json` with the package version, server version, corpus and question fingerprints, parser, chunking, embedding, reranker, retrieval settings, and metrics. On a remote context the host must be passed explicitly. Uploading a remote corpus requires a terminal or `DELTARAG_EVAL_UPLOAD=1`.
+- Human errors go to stderr as `error: <code>: <sentence>`. `--json` writes `{"ok":false,"error":{"code","message"}}` to stdout. Exit codes are 0 success, 1 invalid argument, 2 not found, 3 conflict, 4 unauthorized, 5 forbidden, 6 unavailable, 7 partial, and 8 incompatible.
+- Saved API keys use the system keychain when it is available. Otherwise they are stored in `~/.deltarag/credentials/keys.json` with mode `0600`. `doctor` warns when that file store is in use. `DELTARAG_API_KEY` overrides the saved key for the current process and is not written to disk.
+- Remote library calls use the tools API and do not fall back to the local database. Writes read `GET /api/v1/system/health` and require the same major.minor as this package unless `--allow-version-skew` is set. A dead host exits 6 and leaves the local document version unchanged. When both the local file and the remote document have changed, sync exits 3 before any upload and before saving the manifest.
+- Tool routes can create, rename, and delete a collection, read one document, and read its history. Text ingest accepts `source_digest` and `expect_version`. A version conflict returns HTTP 409. Collection delete refuses the name `default`.
+- Snapshot search can filter attributes stored on the queried document version. Keyword fields accept `eq` and `in`. Date fields accept `gte` and `lt`. A revision that omits metadata keeps the previous version's attributes. Schema migration 6 stores those attributes, migration 7 indexes them, and migration 8 stores `source_digest` on each document lineage.
+- Parser settings can call the official MinerU cloud at `https://mineru.net/api/v4` or a MinerU container. The cloud API key is saved encrypted and is never returned by the settings API. A container address does not ask for a key. A cloud call without a key falls back to Docling and records that fallback. `DELTARAG_MINERU_URL` overrides the base URL. A connected MinerU service, and demo mode when it is enabled, appear in the infrastructure list without embedding credentials in the displayed address.
+- Workspace SSO settings add a display name, scopes, authentication method, prompt, email claim, username claim, allowed email domains, a verified-email requirement, force SSO, and a switch that lets the owner keep password sign-in. The owner can still sign in with a password when that switch is on. The new controls use the existing switch and select components.
+
+### Changed
+
+- Health, MCP client info, and `deltarag version` read the package version. `SystemHealth.version` no longer defaults to `0.2.1`.
+- A directory binding writes Studio and MCP edits back to the source file, skips the Git mirror for that binding, and sends the expected document version. SQLite waits up to 5 seconds on a busy lock so the command and `serve` can share one database file.
+- `deltarag mcp` drops `DELTARAG_API_KEY` before starting, so a saved remote login does not point the local MCP server at the remote workspace.
+
+### Fixed
+
+- The published lockfile records 0.3.6, matching `pyproject.toml`, so the PyPI workflow can install the package it verifies.
+- `deltarag serve --port` (and `-p`) sets the local listen port after the config file is loaded, so a `deltarag.yaml` port does not keep the old value. When the process stops, it clears the loopback-owner flag it set for that process.
+- CLI login stores the one-time authorization code in the database, so another API worker can redeem it. Creating the API key runs inside that workspace, which PostgreSQL row-level security requires. The consent page uses the Studio surface instead of an unstyled form.
+
 ## [0.3.5] - 2026-12-15
 
 ### Added
@@ -84,7 +152,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - MCP `list_collections` and `list_files` let clients discover readable knowledge bases and documents, including stable document identifiers and current versions. REST exposes the same discovery through `GET /api/v1/tools/collections` and `GET /api/v1/tools/files`. Both surfaces require `docs:read` and apply workspace and knowledge-base access controls.
-- `intent_routing: true` enables experimental routing for automatic text retrieval scoped to a single document. Exact section references use the visible outline, content questions use hybrid retrieval, and mixed questions can return both. The Exp 5 runner compares opt-in routing with the default on paired queries and records routes, citation recall, section hits, and latency. See the [benchmark runner](https://github.com/Deltropy/DeltaRAG-Studio/blob/v0.3.2/benchmarks/README.md#查询意图分路实验).
+- `intent_routing: true` enables experimental routing for automatic text retrieval scoped to a single document. Exact section references use the visible outline, content questions use hybrid retrieval, and mixed questions can return both. The Exp 5 runner compares opt-in routing with the default on paired queries and records routes, citation recall, section hits, and latency. See the [benchmark runner](https://github.com/DeltaRAG-Studio/DeltaRAG/blob/v0.3.2/benchmarks/README.md#查询意图分路实验).
 - Added a reproducible Codex MCP image-query check covering page citations for current and historical document versions.
 - Signed-in platform administrators can export the current platform configuration as JSON from **Settings → About**. Imports show old and new values before confirmation and apply supported Lab, retrieval engine, parser, and existing model settings. Destination credentials are preserved. Deployment, identity, and platform resource settings are listed for manual setup.
 - Studio can show structured section changes between the current visible revision and its predecessor for a selected document in the search playground’s **Timeline** mode. The result includes the revision pair, section paths, and available page numbers.
@@ -105,12 +173,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Platform custom OAuth and OpenID Connect (OIDC) use validated public HTTPS endpoints, PKCE, and explicit account linking. OIDC providers also require the issuer and signing keys. **Before upgrading, keep a working password or passkey sign-in.** Administrators must review and re-save existing custom providers, and users must explicitly re-link. See the [upgrade instructions](https://github.com/Deltropy/DeltaRAG-Studio/blob/v0.3.2/docs/PLATFORM_CUSTOM_OAUTH.md#upgrading-an-existing-custom-provider).
-- REST and MCP now bound search input and concurrency before embedding or corpus scans. File ingest enforces the 100 MiB file limit during multipart reception, including requests without `Content-Length`. See [request budgets](https://github.com/Deltropy/DeltaRAG-Studio/blob/v0.3.2/docs/REQUEST_BUDGETS.md).
+- Platform custom OAuth and OpenID Connect (OIDC) use validated public HTTPS endpoints, PKCE, and explicit account linking. OIDC providers also require the issuer and signing keys. **Before upgrading, keep a working password or passkey sign-in.** Administrators must review and re-save existing custom providers, and users must explicitly re-link. See the [upgrade instructions](https://github.com/DeltaRAG-Studio/DeltaRAG/blob/v0.3.2/docs/PLATFORM_CUSTOM_OAUTH.md#upgrading-an-existing-custom-provider).
+- REST and MCP now bound search input and concurrency before embedding or corpus scans. File ingest enforces the 100 MiB file limit during multipart reception, including requests without `Content-Length`. See [request budgets](https://github.com/DeltaRAG-Studio/DeltaRAG/blob/v0.3.2/docs/REQUEST_BUDGETS.md).
 
 ### Research
 
-- Exp 9 reports five representation arms, eight mutation types, and separate labels for representation invalidation, semantic impact, and citation drift. Fixed-weight fusion of separate content and context embeddings missed the preregistered page-recall noninferiority margin in all four document families. Renaming headings allowed reuse of body vectors, while term redefinitions exposed a dependency-invalidation gap. The report includes per-family costs, timing repeats, and the weight sweep. The four families were used during development. See [Exp 9](https://github.com/Deltropy/DeltaRAG-Studio/blob/v0.3.2/docs/EXP9_CONTENT_CITATION_DECOUPLING_2026-12-12.md).
+- Exp 9 reports five representation arms, eight mutation types, and separate labels for representation invalidation, semantic impact, and citation drift. Fixed-weight fusion of separate content and context embeddings missed the preregistered page-recall noninferiority margin in all four document families. Renaming headings allowed reuse of body vectors, while term redefinitions exposed a dependency-invalidation gap. The report includes per-family costs, timing repeats, and the weight sweep. The four families were used during development. See [Exp 9](https://github.com/DeltaRAG-Studio/DeltaRAG/blob/v0.3.2/docs/EXP9_CONTENT_CITATION_DECOUPLING_2026-12-12.md).
 - ColQwen2 v1.0 reached 81.10% page Recall@4 on the frozen Exp 3 corpus. On the full ViDoRe TAT-DQA split (277 pages, 1,663 queries), it reached 88.3% page Recall@4 and 80.6% nDCG@5, versus 78.3% and 72.55% for the reranked DeltaRAG arm. The comparison uses a shared scoring protocol and the pages the baseline encoded.
 - Exp 2 adds PostgreSQL fault recovery under concurrent load. Across nine writer termination rounds, PostgreSQL recovered in 2.103 s median and 2.300 s P95 under the two-second test lease. All 623 acknowledged background versions remained readable. The release also archives the Graphiti baseline runs and their execution limitations.
 
@@ -451,7 +519,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ollama compatibility**. Studio can list installed Ollama models, test the connection, and configure text embeddings or streaming chat. Docker Compose includes an optional Ollama profile.
 - **Cross-backend and frontend regression tests**. SQLite and PostgreSQL share core storage contract tests. Studio covers session recovery, chat streaming, chunk diffs, math rendering, and PWA state.
 - **Interactive setup (`deltarag-setup`) and vLLM launch profile**: Added `uv run deltarag-setup` to write `deltarag.yaml` and start the local or enterprise stack, a Compose `vllm` profile (embedding `:8001`, rerank `:8002`, chat `:8003`), and a chat-embeddings request body that matches current vLLM (`messages`, `continue_final_message`, `add_special_tokens`) with a text `input` fallback. On Apple Silicon the setup keeps mock embeddings and can start PyPI `vllm-metal` as a chat server on `:8003`; that package does not serve embeddings.
-- **GitHub Releases Update Check & CI/CD Workflows**: Bound `/api/v1/system/check-update` and `/settings/about` to `Deltropy/DeltaRAG-Studio` with Star CTA and default-collapsed historical changelog; added GitHub Actions CI (`ci.yml`, including live Docker integration tests for PostgreSQL/ParadeDB, Redis, Qdrant, and RustFS) and tag-triggered GitHub Release publishing (`release.yml`).
+- **GitHub Releases Update Check & CI/CD Workflows**: Bound `/api/v1/system/check-update` and `/settings/about` to `DeltaRAG-Studio/DeltaRAG` with Star CTA and default-collapsed historical changelog; added GitHub Actions CI (`ci.yml`, including live Docker integration tests for PostgreSQL/ParadeDB, Redis, Qdrant, and RustFS) and tag-triggered GitHub Release publishing (`release.yml`).
 - **First-Registration Interactive Onboarding Tour**: Added a spotlight-guided product tour (`OnboardingTour`) launching automatically after first registration and replayable from the user menu or `/settings/about`.
 - **Diff Workbench Quick Document Switcher**: Added a searchable document selector dropdown directly next to "Back to Documents" on `/diff/:lineageId`.
 - **Multi-Language Documentation**: Added synchronized README translations in Simplified Chinese (`README.zh-CN.md`), Traditional Chinese (`README.zh-TW.md`), Japanese (`README.ja.md`), French (`README.fr.md`), German (`README.de.md`), and Spanish (`README.es.md`) alongside the default English `README.md`.
@@ -547,16 +615,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - FastAPI REST/SSE backend (`deltarag-api`), 6-tool FastMCP server (`deltarag-mcp`), and React + Vite Studio workbench.
   - Official benchmark evaluation suite covering BEIR SciFact, BEIR NFCorpus, ViDoRe TAT-DQA, and Stage-0 regression checks.
 
-[Unreleased]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.5...HEAD
-[0.3.5]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.4...v0.3.5
-[0.3.4]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.2...v0.3.3
-[0.3.2]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.3.0...v0.3.1
-[0.2.5]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.2.4...v0.2.5
-[0.2.4]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.2.3...v0.2.4
-[0.2.3]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.2.2...v0.2.3
-[0.2.2]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/Deltropy/DeltaRAG-Studio/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/Deltropy/DeltaRAG-Studio/releases/tag/v0.2.0
-[0.1.0]: https://github.com/Deltropy/DeltaRAG-Studio/releases/tag/v0.1.0
+[Unreleased]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.8...HEAD
+[0.3.8]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.7...v0.3.8
+[0.3.7]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.3.0...v0.3.1
+[0.2.5]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.2.2...v0.2.3
+[0.2.2]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/DeltaRAG-Studio/DeltaRAG/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/DeltaRAG-Studio/DeltaRAG/releases/tag/v0.2.0
+[0.1.0]: https://github.com/DeltaRAG-Studio/DeltaRAG/releases/tag/v0.1.0

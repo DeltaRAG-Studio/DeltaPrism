@@ -6,7 +6,7 @@ const manage: Access = ({ req }) => req.user?.role === 'admin' || req.user?.id =
 export const MailSettings: GlobalConfig = {
   slug: 'mail-settings',
   label: '邮件推送 · SMTP',
-  admin: { group: '网站管理', description: '保存并启用后发送订阅确认邮件。请先配置站点公网 URL。' },
+  admin: { group: '网站管理', description: '保存并启用后发送订阅确认邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。' },
   access: { read: manage, update: manage },
   fields: [
     { type: 'checkbox', name: 'enabled', label: '启用邮件订阅' },
@@ -15,13 +15,16 @@ export const MailSettings: GlobalConfig = {
     { type: 'checkbox', name: 'secure', label: '连接时使用 TLS（465），关闭时使用 STARTTLS（587）' },
     { type: 'text', name: 'username', label: '登录名' },
     { type: 'text', name: 'password', label: '授权码（留空保留已保存的值）',
-      virtual: true, hooks: { afterRead: [() => ''] } },
+      virtual: true, admin: { readOnly: false, components: { Field: '/components/admin/smtp-password#SmtpPassword' } },
+      hooks: { afterRead: [() => ''] } },
     { type: 'text', name: 'credential', hidden: true, access: { read: () => false } },
     { type: 'email', name: 'sender', label: '发件地址' },
     { type: 'checkbox', name: 'notify', label: '发布文章时向已确认的订阅者发信', defaultValue: true },
+    { type: 'ui', name: 'test', admin: { components: { Field: '/components/admin/smtp-test#SmtpTest' } } },
   ],
   hooks: { beforeChange: [({ data, originalDoc }) => {
-    const binding = [data.host,data.port,data.username,data.secure].join('|')
+    const next = { ...originalDoc, ...data }
+    const binding = [next.host,next.port,next.username,next.secure].join('|')
     const old = [originalDoc?.host,originalDoc?.port,originalDoc?.username,originalDoc?.secure].join('|')
     delete data.credential
     if (data.password) data.credential = seal(data.password,0,'smtp:'+binding)

@@ -11,9 +11,9 @@ function xml(value:string) {
 export async function feed(request:Request,format:'rss'|'atom'|'json') {
   const zh = new URL(request.url).searchParams.get('lang')?.startsWith('zh')
   const lang = zh ? 'zh' : 'en'
-  const base = siteUrl()
-  const self = base+'/'+(format==='json'?'feed.json':format+'.xml')+(zh?'?lang=zh':'')
   const site = await settings()
+  const base = siteUrl(site)
+  const self = base+'/'+(format==='json'?'feed.json':format+'.xml')+(zh?'?lang=zh':'')
   const title = siteTitle(site, zh ? 'zh-CN' : 'en', demo)
   const description = site.description || title
   const items = (await articles()).map(p=>({

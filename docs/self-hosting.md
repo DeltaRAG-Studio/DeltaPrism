@@ -22,7 +22,7 @@ docker compose ps
 
 访问 `http://localhost:3000/admin`，首次注册时将角色选为 Admin。先在隔离环境完成注册，再开放访问。默认 Web 端口映射到本机，数据库仅映射到本机 5432。用 `/api/posts?locale=all` 检查两种语言的正文，用 `/p/<slug>` 检查已发布的 CMS 页面。公开资讯和订阅源读取 CMS 中的已发布文章。
 
-已有生产库请先备份数据库及媒体卷，在副本上审查和验证迁移。生产模式关闭自动推送结构，演示初始化不能代替生产迁移。在后台 SMTP 设置中配置邮件推送服务。已有 Deltropy 实例升级 v0.1.1 参照 [部署指南](../deploy/README.md)。
+已有生产库请先备份数据库及媒体卷，在副本上审查和验证迁移。生产模式关闭自动推送结构，演示初始化不能代替生产迁移。在后台 SMTP 设置中配置邮件推送服务，保存后可发送测试邮件。已有实例升级参照 [部署指南](../deploy/README.md)，v0.1.2 需要 `deploy/public-url.sql` 与 `deploy/announcements-notified.sql`。
 
 ## 日常操作
 

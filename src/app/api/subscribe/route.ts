@@ -25,9 +25,10 @@ export async function POST(request:Request) {
     const collection = 'subscribers'
     if (existing) await client.update({collection,id:existing.id,data})
     else await client.create({collection,data})
+    const base = siteUrl(await client.findGlobal({slug:'site-settings',depth:0}))
     const zh = locale.startsWith('zh')
     const title = zh ? '确认邮件订阅' : 'Confirm your subscription'
-    await send(email,title,(zh ? '请在 24 小时内点击链接确认订阅。' : 'Confirm within 24 hours.')+'\n'+siteUrl()+'/api/subscribe?token='+token)
+    await send(email,title,(zh ? '请在 24 小时内点击链接确认订阅。' : 'Confirm within 24 hours.')+'\n'+base+'/api/subscribe?token='+token)
     return Response.json({ok:true})
   } catch {
     return failure('delivery',503)

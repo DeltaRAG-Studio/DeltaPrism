@@ -41,6 +41,33 @@ test('study animation responds to scrolling', async ({ page }) => {
   await expect.poll(progress).toBeGreaterThan(.8)
 })
 
+test('sitemap, robots, search and public collection access', async ({ request }) => {
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.ok()).toBe(true)
+  const xml = await sitemap.text()
+  expect(xml).toContain('/news')
+  expect(xml).toContain('/product/deltaprism')
+  const robots = await request.get('/robots.txt')
+  expect(robots.ok()).toBe(true)
+  expect(await robots.text()).toMatch(/Sitemap:\s+\S+\/sitemap\.xml/)
+  const search = await request.get('/api/search?q=deltaprism&lang=en')
+  expect(search.ok()).toBe(true)
+  const hits = (await search.json()).hits as { href: string }[]
+  expect(hits.some(hit => hit.href === '/product/deltaprism')).toBe(true)
+  expect((await request.get('/api/webhooks')).status()).toBe(403)
+  expect((await request.get('/api/users')).status()).toBe(403)
+  const pages = await request.get('/api/pages?limit=50&draft=true')
+  expect(pages.ok()).toBe(true)
+  for (const doc of (await pages.json()).docs as { _status?: string }[]) {
+    expect(doc._status === undefined || doc._status === 'published').toBe(true)
+  }
+  const members = await request.get('/api/members?limit=50')
+  expect(members.ok()).toBe(true)
+  for (const doc of (await members.json()).docs as { listed?: boolean }[]) {
+    expect(doc.listed === undefined || doc.listed === true).toBe(true)
+  }
+})
+
 test('Payload console and bilingual demo data', async ({ page, request }) => {
   await page.goto('/admin')
   await expect(page.locator('input[type=email], input[name=email]').first()).toBeVisible({ timeout: 20000 })

@@ -1,11 +1,11 @@
 import { SiteHead } from '@/components/site-head'
-import { homeTitle, searchDescription } from '@/lib/site-metadata'
+import { homeTitle, searchDescription, siteTitle } from '@/lib/site-metadata'
 import { PlainHeader } from '@/components/plain-site'
 import { settings } from '@/lib/public-content'
 import { PublicOptions } from '@/components/site-options'
 import type { Metadata } from 'next'
 import { brand } from '@/config/brand'
-import { demo } from '@/lib/preset'
+import { demo, siteUrl } from '@/lib/preset'
 import React from 'react'
 import { SiteProvider } from '@/components/theme-provider'
 import { SiteHeader } from '@/components/site-header'
@@ -18,10 +18,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await settings()
   const lightIcon = s.icon || s.darkIcon || (demo ? brand.icon : undefined)
   const darkIcon = s.darkIcon || s.icon || (demo ? brand.darkIcon : undefined)
+  const title = homeTitle(s, "en", demo)
+  const description = searchDescription(s, demo)
+  const base = siteUrl(s)
   return {
-    alternates: { types: { 'application/rss+xml': '/rss.xml', 'application/atom+xml': '/atom.xml', 'application/feed+json': '/feed.json' } },
-    title: homeTitle(s, "en", demo),
-    description: searchDescription(s, demo),
+    metadataBase: new URL(base),
+    alternates: {
+      types: { 'application/rss+xml': '/rss.xml', 'application/atom+xml': '/atom.xml', 'application/feed+json': '/feed.json' },
+    },
+    title,
+    description,
+    openGraph: { title, description, url: base, siteName: siteTitle(s, 'en', demo), type: 'website' },
+    twitter: { card: 'summary', title, description },
     icons: {
       icon: [
         ...(lightIcon ? [{ url: lightIcon, media: '(prefers-color-scheme: light)' }] : []),

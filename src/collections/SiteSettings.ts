@@ -1,4 +1,4 @@
-import { demo } from '../lib/preset'
+import { demo, siteUrl, validPublicUrl } from '../lib/preset'
 import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
 import type { Field, GlobalConfig } from 'payload'
 import { ENABLED_NAV_GROUPS, SITE_CONFIG } from '../config/site'
@@ -32,6 +32,10 @@ export const SiteSettings: GlobalConfig = {
   fields: [{ type: 'tabs', tabs: [
     { label: '品牌与搜索', fields: [
       text('organization', '组织名称', demo ? SITE_CONFIG.organization : 'My Site'),
+      { type: 'text', name: 'publicUrl', label: '站点公网 URL',
+        admin: { placeholder: siteUrl(), description: '例如 https://example.com。用于邮件确认、退订链接及 RSS、Atom、JSON Feed。留空时使用部署环境的 SITE_URL / NEXT_PUBLIC_SERVER_URL。' },
+        access: { update: ({req}) => req.user?.role === 'admin' || req.user?.id === 1 },
+        validate: (value: string | null | undefined) => !value?.trim() || validPublicUrl(value.trim()) || '请输入完整的 HTTP 或 HTTPS 站点根地址' },
       text('title', '网站标题 · EN'), text('titleZh', '网站标题 · 简体中文'),
       text('titleZhTw', '网站标题 · 繁體中文'), text('titleJa', '网站标题 · 日本語'),
       text('titleDe', '网站标题 · Deutsch'), text('titleFr', '网站标题 · Français'),

@@ -1,3 +1,4 @@
+import { visibleAnnouncements, type PublicAnnouncement } from './announcements'
 import { demo } from './preset'
 import { vaultBody } from './content/vault-body'
 import { reports, reportIndex } from './content/reports'
@@ -32,6 +33,26 @@ export async function members() {
     where:{listed:{equals:true}},sort:['priority','name']})
   return docs.map(person=>({...profile(person),bio:person.bio,website:person.website}))
 }
+
+export const pages = cache(async () => {
+  const client = await cms()
+  if (!client) return []
+  const { docs } = await client.find({
+    collection: 'pages', locale: 'all', pagination: false, depth: 0,
+    where: { _status: { equals: 'published' } },
+    select: { title: true, slug: true, description: true, updatedAt: true },
+  })
+  return docs.map(doc => {
+    const title = localized(doc.title)
+    const description = localized(doc.description)
+    const en = title.en || title['zh-CN'] || doc.slug
+    return {
+      slug: doc.slug, updatedAt: doc.updatedAt,
+      title: { en, zh: title['zh-CN'] || en },
+      description: { en: description.en || description['zh-CN'] || '', zh: description['zh-CN'] || description.en || '' },
+    }
+  })
+})
 
 export const articles = cache(async (): Promise<EditorialPost[]> => {
   const client = await cms()
@@ -71,3 +92,14 @@ export async function articleBody(slug: string) {
   const authors = doc?.authors?.flatMap(person => typeof person === 'object' && person ? [profile(person)] : [])
   return { authors, body: localized<Post['body']>(doc?.body), ...await vaultBody(client, slug, await articles()) }
 }
+
+export const announcements = cache(async (): Promise<PublicAnnouncement[]> => {
+  const client = await cms()
+  if (!client) return []
+  const { docs } = await client.find({
+    collection: 'announcements', locale: 'all', pagination: false, depth: 0,
+    where: visibleAnnouncements(), sort: ['-publishedAt','-createdAt'],
+    select: {title:true,href:true},
+  })
+  return docs.map(doc => ({ id:doc.id, titles:localized(doc.title), href:doc.href }))
+})

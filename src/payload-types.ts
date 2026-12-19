@@ -336,6 +336,8 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * 启用后在首页显示。发布日期留空立即展示，未来日期到期后展示；取消启用即可下线。通知首次对访客可见时会触发已订阅的 Webhook。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcements".
  */
@@ -345,6 +347,10 @@ export interface Announcement {
   href?: string | null;
   active?: boolean | null;
   publishedAt?: string | null;
+  /**
+   * 首次对访客可见并完成 Webhook 通知的时间。
+   */
+  notifiedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -638,6 +644,7 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   href?: T;
   active?: T;
   publishedAt?: T;
+  notifiedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -716,6 +723,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   organization?: string | null;
+  /**
+   * 例如 https://example.com。用于邮件确认、退订链接及 RSS、Atom、JSON Feed。留空时使用部署环境的 SITE_URL / NEXT_PUBLIC_SERVER_URL。
+   */
+  publicUrl?: string | null;
   title?: string | null;
   titleZh?: string | null;
   titleZhTw?: string | null;
@@ -850,7 +861,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * 保存并启用后发送订阅确认邮件。请先配置站点公网 URL。
+ * 保存并启用后发送订阅确认邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mail-settings".
@@ -875,6 +886,7 @@ export interface MailSetting {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   organization?: T;
+  publicUrl?: T;
   title?: T;
   titleZh?: T;
   titleZhTw?: T;

@@ -2,11 +2,16 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FlaskConical, History, Newspaper, Search, X } from 'lucide-react'
+import { Bell, Box, FileText, FlaskConical, History, Newspaper, Search, Users, X } from 'lucide-react'
 import { useSite } from './theme-provider'
-import type { SearchHit } from '@/app/api/search/route'
+import type { SearchHit } from '@/lib/search'
 
-export function CommandSearch() {
+const icons = {
+  study: FlaskConical, news: Newspaper, changelog: History, page: FileText,
+  member: Users, announcement: Bell, product: Box,
+}
+
+export function CommandSearch({ demo = true }: { demo?: boolean }) {
   const { locale } = useSite()
   const isZh = locale.startsWith('zh')
   const router = useRouter()
@@ -102,7 +107,9 @@ export function CommandSearch() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKeyDown}
                 placeholder={
-                  isZh ? '搜索 11 组实验、动态专栏、更新日志...' : 'Search studies, news, changelog...'
+                  demo
+                    ? (isZh ? '搜索实验、文章、产品、更新日志...' : 'Search studies, news, products, changelog...')
+                    : (isZh ? '搜索文章、页面、成员、通知...' : 'Search news, pages, members, announcements...')
                 }
                 className="flex-1 bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[var(--dim)]"
               />
@@ -133,13 +140,7 @@ export function CommandSearch() {
                     }`}
                   >
                     <span className="mt-0.5 text-[var(--accent)]">
-                      {hit.type === 'study' ? (
-                        <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                      ) : hit.type === 'news' ? (
-                        <Newspaper className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <History className="h-4 w-4" aria-hidden="true" />
-                      )}
+                      {React.createElement(icons[hit.type], { className: 'h-4 w-4', 'aria-hidden': true })}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-[var(--ink)]">

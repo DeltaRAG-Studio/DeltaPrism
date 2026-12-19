@@ -4,9 +4,9 @@ import type { Payload, CollectionAfterChangeHook } from 'payload'
 import { unseal } from './vault/git'
 import { siteUrl } from './preset'
 
-export async function mailer(client: Payload, publication = false) {
+export async function mailer(client: Payload, publication = false, requireEnabled = true) {
   const m = await client.findGlobal({slug:'mail-settings',showHiddenFields:true})
-  if (!m.enabled || !m.host || !m.sender || !m.port || (publication && !m.notify)) return
+  if ((requireEnabled && !m.enabled) || !m.host || !m.sender || !m.port || (publication && !m.notify)) return
   const binding = [m.host,m.port,m.username,m.secure].join('|')
   const transport = createTransport({
     host:m.host, port:m.port, secure:!!m.secure, requireTLS:true,
@@ -25,11 +25,12 @@ export const announce: CollectionAfterChangeHook = async ({doc,previousDoc,req,c
   try {
     const send = await mailer(req.payload,true)
     if (!send) return
+    const base = siteUrl(await req.payload.findGlobal({slug:'site-settings',depth:0}))
     const {docs} = await req.payload.find({collection:'subscribers',pagination:false,where:{active:{equals:true}}})
     for (const {id,email,locale} of docs) {
       const label = locale?.startsWith('zh') ? '退订' : 'Unsubscribe'
-      const url = siteUrl()+'/news/'+encodeURIComponent(doc.slug)
-      const stop = siteUrl()+'/api/subscribe?id='+id+'&remove='+removal(id,email)
+      const url = base+'/news/'+encodeURIComponent(doc.slug)
+      const stop = base+'/api/subscribe?id='+id+'&remove='+removal(id,email)
       try {
         await send(email,doc.title,[doc.excerpt,url,label+' '+stop].join('\n\n'))
       } catch {

@@ -1,80 +1,77 @@
-# DeltaPrism Roadmap
+# Deltropy 官网路线图
 
-> **DeltaPrism** is an open-source, full-stack TypeScript official website & content platform — uniting high-craft landing pages, editorial blog/news feeds, long-form research hubs, and multi-channel push notifications in a single self-hostable stack.
+DeltaPrism 是 Deltropy 的官网与发布平台。生产站点运行在 `https://deltarag.org` 和 `https://deltropy.com`，当前发布版本是 **v0.1.2**。
 
----
+产品边界保持不变：做好可自托管的官网、资讯、研究档案和订阅通道。DeltaRAG Studio、DeltaRAG-CLI 和 DeltaSeed 各自维护产品能力，官网负责把它们讲清楚并接到真实入口。
 
-## Design Philosophy
+## 当前状态
 
-DeltaPrism synthesizes four benchmark web design systems into one cohesive, themeable token architecture:
+| 项目 | 状态 |
+| --- | --- |
+| 生产版本 | `v0.1.1`，镜像 `ghcr.io/deltropy/deltaprism:v0.1.1`，amd64 与 arm64 |
+| 远程 CI | `main` 与 `v0.1.1` 标签的 verify / image / release 均已通过 |
+| 旧站切换 | `/index.html`、`/changelog.html`、`/experiments/*.html` 已 308 到新路由 |
+| 首页与资讯 | 海洋首屏、资讯、产品、研究、订阅可用 |
+| 研究档案 | Stage 0 至 Exp 10 可阅读 |
+| 更新日志页 | 浏览器会拉取 DeltaRAG Studio 的 GitHub `CHANGELOG.md`，当前可见 `v0.3.8` |
+| 成员目录 | 页面可用，生产库尚无公开成员 |
+| 仓库版本 | `v0.1.2` 已收口，待切换生产镜像 |
 
-- **OpenAI** — High-density editorial grids, large rounded media cards, restrained monochrome canvas with sharp focal accents, clear top-level information architecture.
-- **Apple** — Sticky scroll-driven 3D storytelling (`position: sticky` + scroll scrubbing), cinematic whitespace, frosted compact fixed navigation.
-- **Vercel** — Precision 1px structural grids, crisp dark/light surface elevation, fluid micro-interactions, developer-native code & interactive demo blocks.
-- **Anthropic** — Calm, readable long-form editorial typography for research papers, benchmark tables, methodology notes, and multi-section table of contents.
+## 已完成
 
----
+### 建站与发布
 
-## Core Architecture
+- [x] Next.js 16、Payload CMS 3、PostgreSQL 16 与 Docker Compose 自托管。
+- [x] Deltropy 海洋首屏、开门滚动叙事、七语言界面与亮色/深色主题。
+- [x] 产品页、开发者指南、研究档案、资讯、搜索与 RSS / Atom / JSON Feed。
+- [x] `blank` 与 `deltropy` 预设隔离，默认安装为空白站。
+- [x] 成员目录、多作者署名、加载骨架、主题图标与本地化标题。
+- [x] SMTP 订阅确认、文章发布通知、退订链接。
+- [x] Obsidian Vault 导入、预览、冲突处理和定时同步。
+- [x] `v0.1.0` 与 `v0.1.1` 发布，生产库按增量 SQL 升级并保留原数据卷。
+- [x] `v0.1.2` 代码、文档与发布材料收口。
 
-- **Framework**: Next.js 16 (App Router, React 19, TypeScript, `output: "standalone"`)
-- **Database**: PostgreSQL 16 (via Drizzle ORM / `@payloadcms/db-postgres`)
-- **Dual-Track Content Management**:
-  1. **Payload CMS 3 (Embedded in Next.js `/app` + PostgreSQL)** — Visual `/admin` panel, Block-based landing page composer, Blog / News / Announcements, 7-locale field localization, draft/version history, media library, and publish hooks.
-  2. **Git + MDX Content Layer (`content/`)** — Version-controlled long-form research studies (`Stage 0`–`Exp 10`), technical docs, and reproducible experiment tables with automatic TOC and bilingual support.
-- **Motion & 3D Stack**:
-  - `Tailwind CSS v4` + CSS Design Tokens (themeable light/dark/system)
-  - `Motion` (`motion/react`) for UI micro-interactions & layout transitions
-  - `GSAP + ScrollTrigger` + `Lenis` for sticky scroll-driven choreography
-  - Canvas / WebGL (`Three.js` / custom particle shaders) for interactive 3D hero & scroll stages
-- **Deployment**: Self-hosted first via multi-stage `Dockerfile` + `docker-compose.yml` (Next.js standalone + PostgreSQL 16 + persistent volumes). Zero Vercel lock-in.
+### 发布验收
 
----
+- [x] 远程 CI 通过，并核对已发布镜像同时包含 `linux/amd64` 与 `linux/arm64`。
+- [x] 生产环境旧 HTML 路由完成一跳重定向。`legacy/` 仍留在仓库中，供对照，不进入运行镜像路径。
 
-## Milestones
+## v0.1.2 — 运营收口
 
-### Phase 0 — Foundation & Infrastructure *(Completed)*
-- [x] Rename repository to `DeltaPrism` (`DeltaRAG-Studio/DeltaPrism`) and isolate from outer monorepo.
-- [x] Archive legacy static site into `legacy/` and migrate static media assets to `public/`.
-- [x] Bootstrap Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 (`output: "standalone"`).
-- [x] Embed Payload CMS 3 + PostgreSQL adapter (`@payloadcms/db-postgres`) with initial collections (`Users`, `Media`, `Posts`, `Pages`, `Announcements`) and 7-locale configuration (`en`, `zh-CN`, `zh-TW`, `ja`, `de`, `fr`, `es`).
-- [x] Build multi-stage `Dockerfile`, `docker-compose.yml`, and `.env.example` with build-time/run-time DB separation.
-- [x] Implement Design Tokens, light/dark/system theme provider, 7-language i18n foundation, and the compact frosted fixed header (`54px`).
-- [x] Verify `pnpm typecheck` and `pnpm build` pass cleanly without requiring a live DB at build time.
+这一版只处理已经暴露的运营缺口，不扩展新的站点类型。
 
-### Phase 1 — Core Landing Experience (100% Legacy Parity + Visual Upgrade) *(Completed)*
-- [x] Port all 7-language UI copy (`locales.js` + `extra.js`) into typed i18n dictionaries.
-- [x] Migrate Hero section with interactive particle wave canvas (`waves.js` → React component).
-- [x] Migrate localized promo video player (`DeltaRAG-75s.mp4` / `DeltaRAG-75s-en.mp4`).
-- [x] Migrate interactive contract revision timeline demo (`demo.js` → React + Motion component with date scrubber, auto-play, and highlighter sweep).
-- [x] Upgrade Apple-style Sticky 3D Scroll Stage (`objects.js` → GSAP ScrollTrigger + Lenis + high-DPI 3D particle canvas with scroll-scrubbed rotation, zoom, twist, and synchronized narrative beats).
-- [x] Migrate Benchmark Evidence cards & interactive Quality/Latency chart switcher (`evidence.js` + `charts.js`).
-- [x] Migrate Docker quickstart code snippets (copy-to-clipboard) and homepage latest release preview.
+- [x] 两套预设的首页展示已启用且到达发布时间的通知。
+- [x] SMTP 授权码可重新输入，保存后的值不回显。
+- [x] 站点设置可填写公网 URL，邮件和订阅源优先使用该地址。
+- [x] 文章首次发布、通知首次生效时，向已启用且订阅了对应事件的 Webhook 发送通知。
+- [x] 把仓库内的 DeltaRAG Studio 更新日志快照同步到 `v0.3.8`，让 RSS、搜索和离线回退与更新日志页一致。
+- [x] 为通知可见性、链接校验、公网 URL 和 Webhook 地址补上单测。
+- [x] 公开接口只返回已发布页面和已列出成员；Webhook 仅管理员可读写。
+- [x] 提供 `/sitemap.xml` 与 `/robots.txt`，并用公网 URL 生成 metadataBase 与 Open Graph。
+- [x] 搜索覆盖产品、开发者指南、CMS 页面、成员和通知；空白预设也可搜索。
+- [x] 定时通知到期后补发 Webhook，后台可发送 SMTP 测试邮件。
+- [x] 发布前跑通 typecheck、单测和首页通知的浏览器检查。
 
-- [x] Blend the home navigation into the underwater scene and render moving schools, rays and refracted sunlight. Keep the DeltaRAG Studio particle wave separate.
-- [x] Drive the full-width helix and the 0–96.44% count from the same scroll position. Verify pause, reverse, menu interaction and reduced motion.
+### 上线后需要人工处理的内容
 
-### Phase 2 — Research Hub (Git/MDX) & Changelog Engine *(MVP Completed)*
-- [x] Build unified content layer (`content/studies/` + `src/lib/content/studies.ts`) and Payload CMS collections.
-- [x] Migrate `experiments/` hub and all 11 studies (`Stage 0` through `Exp 10`) into structured Git-versioned files under `content/studies/`.
-- [x] Build Anthropic-grade study reader: sticky/mobile TOC with active section tracking, responsive horizontal-scroll tables with sticky first column, 3D particle header per study, and ZH/EN full report switcher.
-- [x] Migrate `/changelog` and homepage latest-release preview with live GitHub `CHANGELOG.md` sync + bundled offline snapshot fallback (`content/changelog/snapshot.md`).
-- [x] Redirect the 14 archived HTML routes to the homepage, changelog, experiment hub and eleven studies. Playwright verifies one 308 hop, query preservation and a 200 response at each destination.
-- [ ] Keep `legacy/` for review until production redirects and user acceptance are confirmed.
+这些不是代码缺陷，但会直接影响访客看到的结果：
 
-### Phase 3 — DeltaPrism Platform: Editorial Blog, Block Composer & Push Engine *(Completed)*
-- [x] Build OpenAI-inspired `/news` & `/news/[slug]` (Blog & Announcements) with editorial grid, category filters, featured hero cards, bilingual articles, and reading time.
-- [x] Enable Payload Block Composer renderer (`/p/[slug]`) for creating custom landing pages dynamically via `/admin` (Hero, Sticky 3D Stage, Editorial Content).
-- [x] Implement Push & Feed engine:
-  - Auto-generated `/rss.xml`, `/atom.xml`, and `/feed.json`.
-  - Payload `Webhooks` collection & multi-channel dispatcher (Slack, Discord, Feishu, Telegram, Custom JSON).
-  - Newsletter `Subscribers` collection, `/api/subscribe`, and `<SubscribeBand />`.
-- [x] Unified `⌘K` full-text search modal & `/api/search` across all 11 Studies, News Articles, and Changelog Releases.
+- 若重新启用首页通知，链接应指向 `/product/deltaprism`，并补上英文标题。当前生产接口未返回启用中的通知。
+- `/organization/members` 仍是空目录。有可公开的成员资料后再录入。
+- `deltropy.com` 的订阅源目前仍输出 `deltarag.org` 链接。在站点设置写入对应公网 URL 后才会分开。
 
-### Phase 4 — Open-Source Polish & Release (`v1.0.0`)
-- [x] Run `pnpm seed` against a fresh PostgreSQL instance to populate five bilingual posts. Verified a second run makes zero changes. See [setup](docs/self-hosting.md) for the host-side bootstrap before starting the production web image.
-- [x] Switch site name, header and footer logo, icons, typography and color tokens with `NEXT_PUBLIC_BRAND`. See [theme presets](docs/themes.md).
-- [x] Vitest and Playwright coverage for branding, localized content, mobile and desktop screenshots, scroll progress, fixed header, language, dark mode and Payload.
-- [x] Configure [GitHub Actions](.github/workflows/verify.yml) for verification and tag-triggered GHCR builds. Workflow syntax and the Linux platform check were tested locally with complete and incomplete manifest fixtures.
-- [ ] Verify a remote CI run and inspect the published amd64 and arm64 manifests before closing the release milestone.
-- [x] Update [README](README.md), [self-hosting](docs/self-hosting.md), [theme authoring](docs/themes.md) and [contributing](CONTRIBUTING.md).
+## 下一步
+
+按这个顺序推进，前一项没有收口之前不打开后面的产品面：
+
+1. **上线 v0.1.2**：备份生产库，应用 `deploy/public-url.sql` 与 `deploy/announcements-notified.sql`，切换镜像，并分别检查 `deltarag.org` 与 `deltropy.com` 的邮件、订阅源、sitemap 和搜索。
+2. **内容运营**：补成员资料、通知的中英文标题，以及需要对外发布的组织公告。
+3. **快照同步**：以后每次 DeltaRAG Studio 发版，同时更新 `content/changelog/snapshot.md`。更新日志页可以即时拉取 GitHub，RSS 和搜索仍读快照。
+4. **归档清理**：确认一段时间没有旧链接流量后，再删除 `legacy/`。
+
+## 明确不做
+
+- 不把官网做成 DeltaRAG Studio 或 DeltaSeed 的控制台。
+- 不在官网里重做检索、评测或账号体系。
+- 不为空白预设默认灌入 Deltropy 示例内容。
+- 不在未备份、未在副本验证的情况下改生产库结构。

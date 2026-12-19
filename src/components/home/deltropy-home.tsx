@@ -1,5 +1,8 @@
 'use client'
 
+import { AnnouncementBanner } from '@/components/home/announcement-banner'
+import type { PublicAnnouncement } from '@/lib/announcements'
+
 import { heroText } from '@/config/hero'
 import { useOptions } from '@/components/site-options'
 import { HomeProducts } from './home-products'
@@ -15,7 +18,7 @@ import { OceanScene } from './ocean-scene'
 import { SubscribeBand } from '@/components/subscribe-band'
 import { type EditorialPost } from '@/lib/content/posts'
 
-export function DeltropyHome({ posts }: { posts: EditorialPost[] }) {
+export function DeltropyHome({ posts, notices }: { posts: EditorialPost[]; notices: PublicAnnouncement[] }) {
   const { locale } = useSite()
   const { s, copy } = useOptions()
   const isZh = locale.startsWith('zh')
@@ -25,6 +28,7 @@ export function DeltropyHome({ posts }: { posts: EditorialPost[] }) {
       <DoorStory enabled={!s.heroImage && s.showNews !== false}>
         <section className="ocean-hero relative flex min-h-dvh flex-col items-center overflow-hidden pt-[calc(var(--header-h)+clamp(36px,8svh,110px))] text-center text-white">
           <OceanScene />
+          <AnnouncementBanner notices={notices} ocean/>
           <div className="relative z-10 mx-auto max-w-4xl px-5 [text-shadow:0_2px_24px_#00224466]">
             <motion.h1 lang={locale}
               initial={{ opacity: 0, y: 20 }}

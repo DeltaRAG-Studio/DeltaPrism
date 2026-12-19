@@ -1,8 +1,12 @@
 'use client'
 
+import { AnnouncementBanner } from '@/components/home/announcement-banner'
+import type { PublicAnnouncement } from '@/lib/announcements'
+
 import { isAdminLink } from '@/lib/admin-links'
 import Link from 'next/link'
 import { Preferences } from './preferences'
+import { CommandSearch } from './command-search'
 import { useOptions } from './site-options'
 import { useSite } from './theme-provider'
 import { SubscribeBand } from './subscribe-band'
@@ -23,15 +27,17 @@ export function PlainHeader() {
       <Link className="absolute z-10 mt-3 rounded-xl bg-[var(--surface)] p-4 shadow-lg whitespace-nowrap" href="/organization/members">{zh ? '成员' : 'Members'}</Link>
     </details>}
     {s.newsroom !== false && <Link href="/news">{zh ? '新闻' : 'News'}</Link>}
+    <CommandSearch demo={false}/>
     <Preferences/>
   </header>
 }
 
-export function PlainHome({ posts }: { posts: EditorialPost[] }) {
+export function PlainHome({ posts, notices }: { posts: EditorialPost[]; notices: PublicAnnouncement[] }) {
   const { s, copy } = useOptions()
   const zh = useSite().locale.startsWith('zh')
   const lang = zh ? 'zh' : 'en'
   return <main className="mx-auto min-h-screen max-w-6xl px-6 pb-24">
+    <AnnouncementBanner notices={notices}/>
     <section className="py-24">
       <h1 className="dp-display text-6xl">{copy('headline') || s.title || s.organization || 'My Site'}</h1>
       <p className="mt-6 text-2xl">{copy('tagline') || s.description}</p>

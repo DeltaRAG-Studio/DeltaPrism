@@ -1,12 +1,11 @@
-import type { Access, CollectionConfig } from 'payload'
-
-const manage: Access = ({ req }) => req.user?.role === 'admin' || req.user?.id === 1
+import { admin, listedOrStaff } from '../lib/access'
+import type { CollectionConfig } from 'payload'
 
 export const Members: CollectionConfig = {
   slug: 'members',
   labels: { singular: '成员', plural: '成员' },
   admin: { group: '组织', useAsTitle: 'name', defaultColumns: ['name','position','listed','priority'] },
-  access: { read: () => true, create: manage, update: manage, delete: manage },
+  access: { read: listedOrStaff, create: admin, update: admin, delete: admin },
   fields: [
     { name: 'name', type: 'text', label: '姓名或署名', required: true },
     { name: 'position', type: 'text', label: '职务或研究方向' },

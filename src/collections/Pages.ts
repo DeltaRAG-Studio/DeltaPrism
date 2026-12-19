@@ -1,3 +1,4 @@
+import { publishedOrStaff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
 
 export const Pages: CollectionConfig = {
@@ -10,7 +11,7 @@ export const Pages: CollectionConfig = {
     drafts: true,
   },
   access: {
-    read: () => true,
+    read: publishedOrStaff,
   },
   fields: [
     {

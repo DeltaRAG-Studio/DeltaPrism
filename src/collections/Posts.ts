@@ -1,9 +1,24 @@
 import { announce } from '../lib/mailer'
-import type { CollectionConfig } from 'payload'
+import { notifyWebhooks } from '../lib/webhooks'
+import { siteUrl } from '../lib/preset'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
+
+const notifyPost: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
+  if (doc._status !== 'published' || previousDoc?._status === 'published' || context.seed) return
+  const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const title = typeof doc.title === 'string' ? doc.title : ''
+  await notifyWebhooks(req.payload, {
+    event: 'post.published',
+    title,
+    summary: typeof doc.excerpt === 'string' && doc.excerpt ? doc.excerpt : title,
+    url: siteUrl(settings) + '/news/' + encodeURIComponent(doc.slug),
+    publishedAt: doc.publishedAt || doc.updatedAt || new Date().toISOString(),
+  })
+}
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
-  hooks: { afterChange: [announce] },
+  hooks: { afterChange: [announce, notifyPost] },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],

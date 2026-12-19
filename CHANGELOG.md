@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.1.2 — 2026-12-19
+
+### Added
+
+- Display active, scheduled announcements on the homepage of both site presets.
+- Send `post.published` and `announcement.published` events to enabled webhooks. Webhook URLs must be HTTPS, or HTTP on localhost. Scheduled announcements notify when they become visible.
+- Publish `/sitemap.xml` and `/robots.txt`, and set metadataBase plus Open Graph tags from the configured public URL.
+- Search products, developer guides, CMS pages, listed members and visible announcements. The blank preset also has site search.
+- SMTP test send from Mail settings.
+- Configurable public site URL for subscription emails and feeds.
+
+### Changed
+
+- Refresh the bundled DeltaRAG Studio changelog snapshot to v0.3.8 so RSS, search and the offline fallback match the live changelog page.
+- Public reads of CMS pages return published records only. Public reads of members return listed profiles only. Webhook settings are admin-only.
+
+### Fixed
+
+- SMTP authorization-code input is writable again, and new credentials stay masked during entry.
+
+### Deployment
+
+- Existing v0.1.1 installations should back up the database, apply `deploy/public-url.sql` and `deploy/announcements-notified.sql`, then start the new image.
+- Set the public URL in Site settings so feeds and mail links use the intended host.
+
 ## v0.1.1
 
 ### Added

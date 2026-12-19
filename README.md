@@ -1,6 +1,6 @@
 # DeltaPrism
 
-当前版本 `v0.1.1`。
+当前版本 `v0.1.2`。
 
 DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次运行初始化容器只建立表结构。进入 `/admin` 创建首个账户，在站点设置中填写组织名称、首页文案和导航，在 Posts 发布文章。自定义页面地址为 `/p/页面标识`。
 
@@ -14,9 +14,11 @@ Deltropy 旧库升级前备份并应用 [成员升级脚本](deploy/members.sql)
 
 ### 邮件与订阅源
 
-设置稳定且随机的 `PAYLOAD_SECRET` 和公网 `NEXT_PUBLIC_SERVER_URL`。升级前备份数据库，在测试库验证后对已有 v0.1.0 库执行 [邮件升级脚本](deploy/mail-settings.sql)。后台“网站管理 → 邮件推送 · SMTP”填写主机、端口、发件地址、登录名和授权码。465 使用 TLS，587 使用 STARTTLS。更改服务器或账户时重新输入授权码。保存后用自己的邮箱试订阅，在 24 小时内确认。启用文章通知后，从草稿发布文章会给已确认的订阅者发送含退订链接的邮件。已有启用的订阅记录继续接收通知。
+设置稳定且随机的 `PAYLOAD_SECRET`。公网地址可在后台「网站管理 → 站点设置 → 品牌与搜索 → 站点公网 URL」填写（如 `https://example.com`），留空沿用部署环境的 `SITE_URL` / `NEXT_PUBLIC_SERVER_URL`。现有 v0.1.1 实例需先应用 [公网 URL 升级脚本](deploy/public-url.sql) 和 [通知升级脚本](deploy/announcements-notified.sql)。升级前备份数据库，在测试库验证后对已有 v0.1.0 库执行 [邮件升级脚本](deploy/mail-settings.sql)。后台“网站管理 → 邮件推送 · SMTP”填写主机、端口、发件地址、登录名和授权码。465 使用 TLS，587 使用 STARTTLS。更改服务器或账户时重新输入授权码。保存后用自己的邮箱试订阅，在 24 小时内确认。启用文章通知后，从草稿发布文章会给已确认的订阅者发送含退订链接的邮件。已有启用的订阅记录继续接收通知。
 
-阅读器可订阅 `/rss.xml`、`/atom.xml` 或 `/feed.json`，默认英文，中文追加 `?lang=zh`。
+阅读器可订阅 `/rss.xml`、`/atom.xml` 或 `/feed.json`，默认英文，中文追加 `?lang=zh`。站点同时提供 `/sitemap.xml` 与 `/robots.txt`。保存 SMTP 后，可在邮件设置里向自己的邮箱发送测试信。
+
+公开 REST 只返回已发布页面和勾选了「在成员页展示」的成员。Webhook 仅管理员可配置。
 
 ## Stack
 
@@ -51,6 +53,8 @@ Interface copy covers English, Simplified Chinese, Traditional Chinese, Japanese
 Cover art does not carry a text label in the corner. The header uses the [Deltropy symbol](public/logo.svg) with blue dots forming a dark navy D. See the [theme guide](docs/themes.md).
 
 ## 后台配置
+
+在 Announcements 中新增通知并启用，即可在两套预设的首页顶部展示。发布时间留空立即显示，设置未来时间则到期显示，取消启用后下线。可以为通知填写各语言标题和可选跳转链接。到期后站点会在约 30 秒内展示通知，并向已订阅 `announcement.published` 的 Webhook 发送一次通知。已有库升级时应用 [通知升级脚本](deploy/announcements-notified.sql)。
 
 登录 `/admin/globals/site-settings` 后可以编辑品牌、首页、导航、产品、内容与订阅、页脚与联系。保存后刷新公开页面查看。站点设置对外可读，勿填写密钥。
 
@@ -151,6 +155,10 @@ VAULT_DIR="/path/to/vault" VAULT_IMPORT=drafts pnpm vault
 
 生产环境需先创建 vault-jobs 集合的数据库结构，并迁移 Posts 的 coverStyle、vaultPath、aliases、vaultHash、vaultMeta 及 Media 的 vaultPath、vaultHash 字段和对应版本表。
 
+### 从 v0.1.1 升级
+
+保留现有环境密钥、数据库与媒体卷。备份后在恢复副本验证，再应用 `deploy/public-url.sql` 与 `deploy/announcements-notified.sql`，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.2`。详细步骤见 [部署指南](deploy/README.md)。
+
 ### 从 v0.1.0 升级
 
-已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.1`。
+已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.2`。

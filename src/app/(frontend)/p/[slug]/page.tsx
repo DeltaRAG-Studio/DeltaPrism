@@ -1,14 +1,30 @@
 import { LocalizedPageTitle } from '@/components/localized-page-title'
 import type { Locale } from '@/lib/i18n'
-import { settings } from '@/lib/public-content'
+import { pages, settings } from '@/lib/public-content'
 import { isAdminLink } from '@/lib/admin-links'
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Sticky3DStage } from '@/components/landing/sticky-3d-stage'
+import { homeTitle } from '@/lib/site-metadata'
+import { demo } from '@/lib/preset'
+import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const page = (await pages()).find(item => item.slug === slug)
+  if (!page) return {}
+  const site = homeTitle(await settings(), 'en', demo)
+  return {
+    title: page.title.en + ' — ' + site,
+    description: page.description.en || undefined,
+    alternates: { canonical: '/p/' + slug },
+    openGraph: { title: page.title.en, description: page.description.en || undefined, url: '/p/' + slug },
+  }
+}
 
 type PageBlock =
   | {

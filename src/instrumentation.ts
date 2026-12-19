@@ -9,9 +9,16 @@ export async function register() {
     try {
       const { getPayload }=await import('payload')
       const { default:config }=await import('./payload.config')
-      const { dueJobs }=await import('./lib/vault/jobs')
-      await dueJobs(await getPayload({config}))
-    } catch {console.error('Vault scheduler: unable to check due jobs. Retrying in 30s.')}
+      const payload = await getPayload({config})
+      try {
+        const { dueJobs }=await import('./lib/vault/jobs')
+        await dueJobs(payload)
+      } catch {console.error('Vault scheduler: unable to check due jobs. Retrying in 30s.')}
+      try {
+        const { dueAnnouncements }=await import('./lib/announce')
+        await dueAnnouncements(payload)
+      } catch {console.error('Announcement scheduler: unable to publish due notices. Retrying in 30s.')}
+    } catch {console.error('Scheduler: unable to start. Retrying in 30s.')}
     finally {busy=false}
   },30000)
   state.vaultTimer.unref()
