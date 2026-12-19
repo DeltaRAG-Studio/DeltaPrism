@@ -20,6 +20,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      SITE_PRESET: deltropy
       DATABASE_URL: postgresql://postgres:local_ci_only@127.0.0.1:5432/deltaprism
       PAYLOAD_SECRET: temporary-local-ci-only-0000000000000000
       NEXT_PUBLIC_SERVER_URL: http://127.0.0.1:3271

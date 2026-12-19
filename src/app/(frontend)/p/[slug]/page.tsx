@@ -1,3 +1,7 @@
+import { LocalizedPageTitle } from '@/components/localized-page-title'
+import type { Locale } from '@/lib/i18n'
+import { settings } from '@/lib/public-content'
+import { isAdminLink } from '@/lib/admin-links'
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { notFound } from 'next/navigation'
@@ -37,6 +41,8 @@ export default async function DynamicLandingPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+  const { hideAdminEntry } = await settings()
+  let titles: Partial<Record<Locale,string>> = {}
   let pageDoc: { title?: string; description?: string; layout?: PageBlock[] } | null = null
 
   if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('build:build')) {
@@ -51,6 +57,11 @@ export default async function DynamicLandingPage({
         where: { slug: { equals: slug }, _status: { equals: 'published' } },
         limit: 1,
       })
+      const page = res.docs[0]
+      if (page) {
+        const localized = await payload.findByID({ collection:'pages', id:page.id, locale:'all', select:{ title:true } })
+        if (typeof localized.title === 'object' && localized.title) titles = localized.title as Partial<Record<Locale,string>>
+      }
       pageDoc = (res.docs[0] as { title?: string; description?: string; layout?: PageBlock[] } | undefined) ?? null
     } catch {
       pageDoc = null
@@ -61,6 +72,7 @@ export default async function DynamicLandingPage({
 
   return (
     <main className="overflow-x-clip">
+      <LocalizedPageTitle titles={titles}/>
       {!pageDoc.layout?.some(block => block.blockType === 'hero') && (
         <header className="mx-auto w-[min(90%,760px)] pt-16">
           <h1 className="text-5xl font-medium dp-title">{pageDoc.title}</h1>
@@ -80,7 +92,7 @@ export default async function DynamicLandingPage({
                 </p>
               )}
               <div className="mt-8 flex flex-wrap justify-center gap-4">
-                {block.primaryLabel && block.primaryHref && (
+                {block.primaryLabel && block.primaryHref && (!hideAdminEntry || !isAdminLink(block.primaryHref)) && (
                   <Link
                     href={block.primaryHref}
                     className="rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-medium text-[var(--surface)]"
@@ -88,7 +100,7 @@ export default async function DynamicLandingPage({
                     {block.primaryLabel}
                   </Link>
                 )}
-                {block.secondaryLabel && block.secondaryHref && (
+                {block.secondaryLabel && block.secondaryHref && (!hideAdminEntry || !isAdminLink(block.secondaryHref)) && (
                   <Link
                     href={block.secondaryHref}
                     className="rounded-full border border-[var(--line)] px-6 py-3 text-sm font-medium"

@@ -1,3 +1,5 @@
+import { demo } from '../lib/preset'
+import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
 import type { Field, GlobalConfig } from 'payload'
 import { ENABLED_NAV_GROUPS, SITE_CONFIG } from '../config/site'
 
@@ -29,9 +31,12 @@ export const SiteSettings: GlobalConfig = {
   access: { read: () => true, update: ({ req }) => Boolean(req.user) },
   fields: [{ type: 'tabs', tabs: [
     { label: '品牌与搜索', fields: [
-      text('organization', '组织名称', SITE_CONFIG.organization),
-      text('title', '浏览器标题'), text('description', '搜索摘要'),
-      link('logo', '浅色标志'), link('darkLogo', '深色标志'), link('icon', '标签页图标'),
+      text('organization', '组织名称', demo ? SITE_CONFIG.organization : 'My Site'),
+      text('title', '网站标题 · EN'), text('titleZh', '网站标题 · 简体中文'),
+      text('titleZhTw', '网站标题 · 繁體中文'), text('titleJa', '网站标题 · 日本語'),
+      text('titleDe', '网站标题 · Deutsch'), text('titleFr', '网站标题 · Français'),
+      text('titleEs', '网站标题 · Español'), text('description', 'SEO 搜索摘要', demo ? DELTROPY_SEARCH_DESCRIPTION : undefined),
+      link('logo', '浅色标志'), link('darkLogo', '深色标志'), link('icon', '亮色标签页图标'), link('darkIcon', '深色标签页图标'),
       ...['light','dark'].map((mode): Field => ({
         name: mode + 'Accent', label: mode === 'light' ? '浅色强调色' : '深色强调色', type: 'text',
         validate: (v: string | null | undefined) => !v || /^#[0-9a-f]{6}$/i.test(v) || '使用 #RRGGBB 格式',
@@ -46,10 +51,12 @@ export const SiteSettings: GlobalConfig = {
       toggle('showResearch','展示研究'), toggle('showSubscribe','展示订阅'),
     ] },
     { label: '导航', fields: [
+      { name: 'hideAdminEntry', type: 'checkbox', label: '隐藏内容管理后台入口', defaultValue: false,
+        admin: { description: '开启后隐藏公开页面的后台入口，仍可直接访问 /admin 登录。' } },
       ...ENABLED_NAV_GROUPS.map(g => toggle('nav_' + g.id, '显示' + g.label['zh-CN'])),
-      { type: 'checkbox', name: 'newsroom', label: '将新闻中心独立为一级菜单', defaultValue: false },
+      { type: 'checkbox', name: 'newsroom', label: '新闻独立为一级菜单', defaultValue: true },
       { type: 'array', name: 'links', label: '菜单条目', admin: { initCollapsed: true, description: '可拖动排序、修改或增删。清空列表恢复默认。' },
-        defaultValue: ENABLED_NAV_GROUPS.flatMap(g => g.items.map(i => ({ menu: g.id, en: i.label.en, zh: i.label.zh, href: i.href }))),
+        defaultValue: !demo ? [] : ENABLED_NAV_GROUPS.flatMap(g => g.items.map(i => ({ menu: g.id, en: i.label.en, zh: i.label.zh, href: i.href }))),
         fields: [
           { type: 'select', name: 'menu', label: '所属菜单', required: true,
             options: ENABLED_NAV_GROUPS.map(g => ({ label: g.label['zh-CN'], value: g.id })) },
@@ -57,7 +64,7 @@ export const SiteSettings: GlobalConfig = {
           link('href','目标地址'), { type: 'checkbox', name: 'hidden', label: '隐藏' },
         ] },
     ] },
-    { label: '产品', fields: [productFields('studio','DeltaRAG Studio'), productFields('cli','DeltaRAG-CLI'),
+    { label: '产品', admin: { condition: () => demo }, fields: [productFields('studio','DeltaRAG Studio'), productFields('cli','DeltaRAG-CLI'),
       productFields('seed','DeltaSeed'), productFields('prism','DeltaPrism')] },
     { label: '内容与订阅', fields: [
       pair('newsTitle','资讯页标题'), pair('catalog','产品总览标题'), pair('catalogIntro','产品总览说明'),
@@ -74,8 +81,8 @@ export const SiteSettings: GlobalConfig = {
         ] },
     ] },
     { label: '页脚与联系', fields: [
-      { type: 'email', name: 'email', label: '联系邮箱', defaultValue: SITE_CONFIG.email },
-      link('repository','组织 GitHub 主页', SITE_CONFIG.githubOrg), pair('footer','组织介绍'),
+      { type: 'email', name: 'email', label: '联系邮箱', defaultValue: demo ? SITE_CONFIG.email : undefined },
+      link('repository','组织 GitHub 主页', demo ? SITE_CONFIG.githubOrg : undefined), pair('footer','组织介绍'),
       text('copyright','版权行'), text('powered','技术支持署名'), toggle('showFooterNav','显示页脚导航'),
     ] },
   ] }],

@@ -271,3 +271,12 @@ body:has(.ocean-hero) {
   padding-bottom: 28px;
   scroll-margin-top: calc(var(--header-h) + 20px);
 }
+
+/* Hide authored links in rich text/Markdown as well as navigation and buttons. */
+body[data-hide-admin="true"] a:is(
+  [href="/admin"], [href^="/admin/"], [href^="/admin?"], [href^="/admin#"],
+  [href="admin"], [href^="admin/"], [href^="admin?"], [href^="admin#"], [href$="/admin"], [href*="/admin/"],
+  [href*="/admin?"], [href*="/admin#"]
+) {
+  display: none !important;
+}

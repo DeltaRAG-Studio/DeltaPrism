@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { existsSync } from 'node:fs'
 import { presets, selectBrand } from '../../src/config/brand'
-import { EDITORIAL_POSTS } from '../../src/lib/content/posts'
+import { EDITORIAL_POSTS } from '../../src/lib/content/preset-posts'
 import { seedBody } from '../../src/lib/content/seed-body'
 
 test('brand defaults and unknown keys', () => {
@@ -11,7 +11,7 @@ test('brand defaults and unknown keys', () => {
 
 test.each(Object.keys(presets))('complete brand assets for %s', key => {
   const b = selectBrand(key)
-  for (const file of [b.logo, b.darkLogo, b.icon, b.touch]) {
+  for (const file of [b.logo, b.darkLogo, b.icon, b.darkIcon, b.touch]) {
     expect(existsSync('public' + file)).toBe(true)
   }
   expect(b.light.accent).not.toEqual(b.dark.accent)

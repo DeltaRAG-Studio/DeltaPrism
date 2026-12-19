@@ -1,6 +1,6 @@
 {
   "name": "deltaprism",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,6 +24,7 @@
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
     "@types/mdast": "^4.0.4",
+    "@types/nodemailer": "^8.0.2",
     "diff": "^9.0.0",
     "file-type": "21.3.4",
     "graphql": "^16.10.0",
@@ -36,6 +37,7 @@
     "motion": "^12.16.0",
     "next": "16.5.3",
     "next-mdx-remote": "^5.0.0",
+    "nodemailer": "^10.6.7",
     "payload": "3.97.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

@@ -7,10 +7,12 @@ export const Subscribers: CollectionConfig = {
     defaultColumns: ['email', 'locale', 'active', 'createdAt'],
   },
   access: {
-    read: () => false,
-    create: () => true,
+    read: ({req}) => !!req.user,
+    create: ({req}) => !!req.user,
   },
   fields: [
+    { name: 'token', type: 'text', hidden: true, index: true, access: { read: () => false } },
+    { name: 'requested', type: 'date', admin: { readOnly: true } },
     {
       name: 'email',
       type: 'email',
@@ -26,7 +28,7 @@ export const Subscribers: CollectionConfig = {
     {
       name: 'active',
       type: 'checkbox',
-      defaultValue: true,
+      defaultValue: false,
     },
   ],
 }

@@ -1,0 +1,21 @@
+.dp-wait { display:grid; justify-items:center; align-content:center; min-height:70svh; color:inherit; }
+.dp-wait svg { width:min(80vw,420px); }
+.dp-wait span { font-size:14px; opacity:.65; margin-top:1.5rem; }
+.dp-orbit { transform-origin:180px 100px; }
+.dp-placeholder div { border-radius:12px; background:linear-gradient(100deg, transparent 30%,currentColor 50%,transparent 70%) 100% 0 / 300% 100%, currentColor; opacity:.08; }
+@media (prefers-reduced-motion:no-preference) {
+  .dp-orbit { animation:dp-revolve 4s cubic-bezier(.5,.15,.45,.9) infinite; }
+  .dp-placeholder div { background-color:color-mix(in srgb,currentColor 45%,transparent); animation:dp-shine 1.8s linear infinite; }
+}
+@keyframes dp-revolve { to { transform:rotate(360deg) } }
+@keyframes dp-shine { to { background-position:0 0 } }
+@media (prefers-reduced-motion:no-preference) {
+  .dp-guides { animation:dp-trace 1.2s linear infinite; }
+  .dp-ellipse { transform-origin:180px 100px; animation:dp-tilt 3.2s ease-in-out infinite alternate; }
+  .dp-pulse { transform-origin:180px 100px; animation:dp-breathe 1.4s ease-in-out infinite alternate; }
+  .dp-wait span { animation:dp-fade 1.4s ease-in-out infinite alternate; }
+}
+@keyframes dp-trace { to { stroke-dashoffset:-32 } }
+@keyframes dp-tilt { from { transform:rotate(-32deg) } to { transform:rotate(32deg) } }
+@keyframes dp-breathe { from { transform:scale(.62,1) } to { transform:scale(1.1,.68) } }
+@keyframes dp-fade { to { opacity:1 } }

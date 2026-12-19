@@ -1,8 +1,22 @@
 # DeltaPrism
 
-Deltropy 的公开站点。第一屏是品牌与海底白门动效，向下是资讯、产品和研究。品牌句是 *Engineering for an evolving world.* 理念是 *Observe the world. Preserve its changes. Understand what comes next.*
+当前版本 `v0.1.1`。
 
-DeltaPrism is the public website for [Deltropy](https://github.com/Deltropy). It hosts the DeltaRAG Studio and DeltaRAG-CLI landings, the DeltaSeed and DeltaPrism pages, the experiment hub, and the editorial briefing. The first screen is reserved for the animated homepage. Briefing, products, and research start on the next screen.
+DeltaPrism 是可自托管的官网与博客。默认使用空白站点，首次运行初始化容器只建立表结构。进入 `/admin` 创建首个账户，在站点设置中填写组织名称、首页文案和导航，在 Posts 发布文章。自定义页面地址为 `/p/页面标识`。
+
+### 站点预设
+
+`SITE_PRESET=blank` 仅展示自己的内容。Deltropy 官网部署请在升级前设置 `SITE_PRESET=deltropy`，重建容器后启用下表中的专用页面。只有在该模式下执行 `pnpm seed` 或运行 init 容器才会写入示例文章。Deltropy 使用 PostgreSQL 的 public 模式和 media 目录，空白站使用 prism 模式和 media/prism 目录。切换预设后重启并为新预设运行一次初始化。旧版空白站若已在 public 存有数据，请先备份并单独迁移站点数据和媒体。两套站点应使用各自的 PAYLOAD_SECRET。
+
+### 成员与作者
+
+Deltropy 旧库升级前备份并应用 [成员升级脚本](deploy/members.sql)。在后台「组织 → 成员」管理公开资料，在 Posts 侧栏按署名顺序选择作者。未选择时使用原有署名。成员列表开关只控制目录展示。新闻默认显示为一级菜单，已保存过导航偏好的站点可以在站点设置中开启。
+
+### 邮件与订阅源
+
+设置稳定且随机的 `PAYLOAD_SECRET` 和公网 `NEXT_PUBLIC_SERVER_URL`。升级前备份数据库，在测试库验证后对已有 v0.1.0 库执行 [邮件升级脚本](deploy/mail-settings.sql)。后台“网站管理 → 邮件推送 · SMTP”填写主机、端口、发件地址、登录名和授权码。465 使用 TLS，587 使用 STARTTLS。更改服务器或账户时重新输入授权码。保存后用自己的邮箱试订阅，在 24 小时内确认。启用文章通知后，从草稿发布文章会给已确认的订阅者发送含退订链接的邮件。已有启用的订阅记录继续接收通知。
+
+阅读器可订阅 `/rss.xml`、`/atom.xml` 或 `/feed.json`，默认英文，中文追加 `?lang=zh`。
 
 ## Stack
 
@@ -30,7 +44,8 @@ Interface copy covers English, Simplified Chinese, Traditional Chinese, Japanese
 | `/developers/seed`, `/developers/prism`, `/developers/feeds` | 工作空间、站点部署和订阅源接入 |
 | `/experiments` | Eleven studies |
 | `/changelog` | DeltaRAG Studio release notes |
-| `/organization` | Brand lines and contact |
+| `/organization` | Brand lines and contact (Deltropy preset) |
+| `/organization/members` | Public team and author directory |
 | `/admin` | Payload console |
 
 Cover art does not carry a text label in the corner. The header uses the [Deltropy symbol](public/logo.svg) with blue dots forming a dark navy D. See the [theme guide](docs/themes.md).
@@ -39,9 +54,10 @@ Cover art does not carry a text label in the corner. The header uses the [Deltro
 
 登录 `/admin/globals/site-settings` 后可以编辑品牌、首页、导航、产品、内容与订阅、页脚与联系。保存后刷新公开页面查看。站点设置对外可读，勿填写密钥。
 
-- 在“导航”中拖动菜单条目调整顺序。启用新闻中心一级菜单后，组织菜单中的资讯入口会自动移到新闻中心。
+- 在“品牌与搜索”中分别设置亮色、深色标签页图标及七种语言的网站标题。页面标题自动使用当前语言的页面名称或文章标题，并跟随主题切换 favicon。Deltropy 预设附带品牌图标和默认 SEO 搜索摘要，空白站点的图标和摘要由管理员自行配置。
+- 在“导航”中拖动菜单条目调整顺序。新闻默认独立为一级菜单。开启“隐藏内容管理后台入口”后，公开页面不显示后台链接，仍可通过 `/admin` 登录。
 - 在“内容与订阅”中添加自定义段落，按页面分别填写中英文标题、正文和链接。开发者指南的基础内容分别存放于 `src/app/(frontend)/developers/` 下。
-- 配置数据库后，公开文章来自 Posts 中已发布的记录。取消发布后，文章会从资讯、搜索和订阅源移除。未配置数据库时展示随项目附带的文章。
+- 配置数据库后，公开文章来自 Posts 中已发布的记录。取消发布后，文章会从资讯、搜索和订阅源移除。未配置数据库时，只有 Deltropy 预设会展示随项目附带的文章。
 - 现有生产数据库升级前请先备份并在测试库审阅和应用 Payload 迁移。新增站点设置和文章元数据需要对应的数据表和字段。开发模式自动同步表结构。
 
 ## Local development
@@ -53,7 +69,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The homepage, product landings, studies, and bundled posts render without a database. `/admin` and CMS-backed pages need PostgreSQL:
+Open `http://localhost:3000`. Without a database, the blank preset shows an empty blog. `/admin` and CMS-backed pages need PostgreSQL:
 
 ```bash
 cp .env.example .env
@@ -74,11 +90,11 @@ docker compose run --rm --build init
 docker compose up -d --build web
 ```
 
-The web process listens on loopback port 3000 by default. The initialization container creates the schema and seeds bundled articles; use it for initial installation and review schema changes before upgrading existing databases. Tagged images are published to ghcr.io/deltropy/deltaprism. Set DELTAPRISM_IMAGE to a versioned image and run docker compose pull web followed by docker compose up -d --no-build web. Postgres is bound to `127.0.0.1:5432`. Media is stored in the `deltaprism_media` volume. Change `PAYLOAD_SECRET` and `POSTGRES_PASSWORD` before the machine is reachable by anyone else.
+The web process listens on loopback port 3000 by default. The initialization container creates the schema and optionally seeds the Deltropy preset; use it for initial installation and review schema changes before upgrading existing databases. Tagged images are published to ghcr.io/deltropy/deltaprism. Set DELTAPRISM_IMAGE to a versioned image and run docker compose pull web followed by docker compose up -d --no-build web. Postgres is bound to `127.0.0.1:5432`. Media is stored in the `deltaprism_media` volume. Configure strong `PAYLOAD_SECRET` and `POSTGRES_PASSWORD` before exposing a fresh installation. Preserve these values during upgrades.
 
 Deployment notes for the existing deltarag.org host live in [`deploy/README.md`](deploy/README.md). The longer design plan is [`ROADMAP.md`](ROADMAP.md). Release history for this repository is [`CHANGELOG.md`](CHANGELOG.md). DeltaRAG Studio's own changelog is rendered on `/changelog` from `content/changelog/snapshot.md`.
 
-See [self-hosting](docs/self-hosting.md) and [contributing](CONTRIBUTING.md) for initialization, checks and deployment details. The public newsroom reads bundled articles. Seeding adds bilingual copies to Payload for editing.
+See [self-hosting](docs/self-hosting.md) and [contributing](CONTRIBUTING.md) for initialization, checks and deployment details. In the Deltropy preset, seeding adds bundled bilingual articles to Payload for editing. Blank installations begin with an empty database schema.
 
 ## License
 
@@ -134,3 +150,7 @@ VAULT_DIR="/path/to/vault" VAULT_IMPORT=drafts pnpm vault
 - 自动封面按文章标识和类别生成，后台可指定柔雾、晨光、深海或暮色。上传自定义封面后优先使用原图。
 
 生产环境需先创建 vault-jobs 集合的数据库结构，并迁移 Posts 的 coverStyle、vaultPath、aliases、vaultHash、vaultMeta 及 Media 的 vaultPath、vaultHash 字段和对应版本表。
+
+### 从 v0.1.0 升级
+
+已有 Deltropy 站点需显式设置 `SITE_PRESET=deltropy`。保留现有环境密钥、数据库与媒体卷，在备份的恢复副本验证迁移后按 [部署指南](deploy/README.md) 应用 SQL 增量升级，并将镜像切换到 `ghcr.io/deltropy/deltaprism:v0.1.1`。

@@ -9,6 +9,7 @@ export function SubscribeBand() {
   const { locale } = useSite()
   const { copy } = useOptions()
   const isZh = locale.startsWith('zh')
+  const [message,setMessage] = useState('')
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle')
 
@@ -22,10 +23,16 @@ export function SubscribeBand() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), locale }),
       })
-      if (!res.ok) throw new Error('Failed')
+      if (!res.ok) {
+        const {error} = await res.json()
+        setMessage(error)
+        setStatus('error')
+        return
+      }
       setStatus('done')
       setEmail('')
     } catch {
+      setMessage('network')
       setStatus('error')
     }
   }
@@ -40,10 +47,10 @@ export function SubscribeBand() {
         <div className="max-w-lg">
           <div className="dp-kicker inline-flex items-center gap-2 text-[var(--accent)]">
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isZh ? '多渠道信息推送' : 'Release & Research Feed'}</span>
+            <span>{isZh ? '信息推送' : 'Subscriptions'}</span>
           </div>
           <h2 className="mt-2.5 text-2xl font-medium dp-title sm:text-3xl">
-            {copy('subscribeTitle') || (isZh ? '第一时间获取新版本与实验报告' : 'Stay up to date with DeltaRAG Studio & DeltaPrism')}
+            {copy('subscribeTitle') || (isZh ? '订阅最新文章' : 'Get new posts by email')}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
             {copy('subscribeIntro') || (isZh
@@ -56,8 +63,8 @@ export function SubscribeBand() {
           {status === 'done' ? (
             <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-3.5 text-sm font-medium text-[var(--accent)]">
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {isZh ? '订阅成功！新动态发布时将通知你。' : 'Subscribed! You will receive future updates.'}
+              <span role="status">
+                {isZh ? '如尚未订阅，请在 24 小时内点击邮件中的确认链接。' : 'New subscribers, check your inbox and confirm within 24 hours.'}
               </span>
             </div>
           ) : (
@@ -87,19 +94,22 @@ export function SubscribeBand() {
             </form>
           )}
           {status === 'error' && (
-            <p className="mt-2 text-xs text-red-500">
-              {isZh ? '请输入有效的邮箱地址后重试。' : 'Please enter a valid email address and try again.'}
+            <p role="alert" className="mt-2 text-sm text-red-500">
+              {message === 'disabled' ? (isZh ? '邮件订阅暂未开启，请使用下方订阅源。' : 'Email is unavailable. Use a feed below.')
+                : message === 'invalid' ? (isZh ? '请检查邮箱地址。' : 'Check the email address.')
+                : message === 'wait' ? (isZh ? '请稍等一分钟后再试。' : 'Try again in one minute.')
+                : (isZh ? '确认邮件发送失败，请稍后重试。' : 'Delivery failed. Please try again later.')}
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[var(--dim)]">
-            <a href="/rss.xml" className="inline-flex items-center gap-1 hover:text-[var(--accent)]">
+            <a href={'/rss.xml'+(isZh?'?lang=zh':'')} className="inline-flex items-center gap-1 hover:text-[var(--accent)]">
               <Rss className="h-3 w-3" aria-hidden="true" />
               RSS 2.0
             </a>
-            <a href="/atom.xml" className="hover:text-[var(--accent)]">
+            <a href={'/atom.xml'+(isZh?'?lang=zh':'')} className="hover:text-[var(--accent)]">
               Atom 1.0
             </a>
-            <a href="/feed.json" className="hover:text-[var(--accent)]">
+            <a href={'/feed.json'+(isZh?'?lang=zh':'')} className="hover:text-[var(--accent)]">
               JSON Feed
             </a>
           </div>

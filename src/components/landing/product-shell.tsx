@@ -1,5 +1,6 @@
 'use client'
 
+import { isAdminLink } from '@/lib/admin-links'
 import { Playground } from '../products/playground'
 import { ProductPreview } from '../products/product-preview'
 import { TerminalArt } from '../products/hero-art'
@@ -30,6 +31,8 @@ export type ProductBlock =
   | { kind: 'links'; heading: string; intro?: string; items: ProductAction[] }
 
 function ActionLink({ action, solid }: { action: ProductAction; solid?: boolean }) {
+  const { s } = useOptions()
+  if (s.hideAdminEntry && isAdminLink(action.href)) return null
   const className = solid
     ? 'inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-medium text-[var(--surface)] hover:opacity-80'
     : 'inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[var(--line)] px-6 py-2.5 text-sm font-medium hover:bg-[var(--panel)]'

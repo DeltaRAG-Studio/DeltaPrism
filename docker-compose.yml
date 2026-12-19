@@ -22,6 +22,7 @@ services:
       context: .
       target: initializer
     environment:
+      SITE_PRESET: ${SITE_PRESET:-blank}
       DATABASE_URL: postgresql://${POSTGRES_USER:-deltaprism}:${POSTGRES_PASSWORD:-deltaprism_dev}@postgres:5432/${POSTGRES_DB:-deltaprism}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-change-this-secret-in-production-at-least-32-chars}
     depends_on:
@@ -40,9 +41,11 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      SITE_PRESET: ${SITE_PRESET:-blank}
       DATABASE_URL: postgresql://${POSTGRES_USER:-deltaprism}:${POSTGRES_PASSWORD:-deltaprism_dev}@postgres:5432/${POSTGRES_DB:-deltaprism}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-change-this-secret-in-production-at-least-32-chars}
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
+      SITE_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
     volumes:
       - deltaprism_media:/app/media
     ports:

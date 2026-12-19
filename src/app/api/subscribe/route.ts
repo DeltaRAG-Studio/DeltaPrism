@@ -1,36 +1,53 @@
-import { NextResponse } from 'next/server'
+import { randomBytes, createHash } from 'node:crypto'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { mailer, removal } from '@/lib/mailer'
+import { siteUrl } from '@/lib/preset'
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const digest = (token:string) => createHash('sha256').update(token).digest('hex')
+const failure = (error:string,status:number) => Response.json({error},{status})
 
-export async function POST(request: Request) {
+export async function POST(request:Request) {
+  const body = await request.json().catch(()=>null)
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  if (email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return failure('invalid',400)
+  const locale = body.locale === 'zh-CN' || body.locale === 'zh-TW' ? body.locale : 'en'
+  if (!process.env.DATABASE_URL) return failure('disabled',503)
   try {
-    const body = (await request.json()) as { email?: string; locale?: string }
-    const email = body.email?.trim().toLowerCase()
-    const locale = body.locale || 'en'
-
-    if (!email || !EMAIL_RE.test(email)) {
-      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
-    }
-
-    // Attempt to persist to Payload CMS (PostgreSQL) when DATABASE_URL is reachable.
-    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('build:build')) {
-      try {
-        const [{ getPayload }, { default: config }] = await Promise.all([
-          import('payload'),
-          import('@payload-config'),
-        ])
-        const payload = await getPayload({ config })
-        await payload.create({
-          collection: 'subscribers',
-          data: { email, locale, active: true },
-        })
-      } catch {
-        // Duplicate subscriber or offline DB in local preview — still return 200 gracefully.
-      }
-    }
-
-    return NextResponse.json({ ok: true, email })
+    const client = await getPayload({config})
+    const send = await mailer(client)
+    if (!send) return failure('disabled',503)
+    const {docs:[existing]} = await client.find({collection:'subscribers',where:{email:{equals:email}},limit:1})
+    if (existing?.active) return Response.json({ok:true})
+    if (existing?.requested && Date.now()-Date.parse(existing.requested)<60000) return failure('wait',429)
+    const token = randomBytes(32).toString('hex')
+    const data = {email,locale,active:false,token:digest(token),requested:new Date().toISOString()}
+    const collection = 'subscribers'
+    if (existing) await client.update({collection,id:existing.id,data})
+    else await client.create({collection,data})
+    const zh = locale.startsWith('zh')
+    const title = zh ? '确认邮件订阅' : 'Confirm your subscription'
+    await send(email,title,(zh ? '请在 24 小时内点击链接确认订阅。' : 'Confirm within 24 hours.')+'\n'+siteUrl()+'/api/subscribe?token='+token)
+    return Response.json({ok:true})
   } catch {
-    return NextResponse.json({ error: 'Malformed request' }, { status: 400 })
+    return failure('delivery',503)
   }
+}
+
+export async function GET(request:Request) {
+  const query = new URL(request.url).searchParams
+  const token = query.get('token')
+  const id = Number(query.get('id'))
+  const invalid = new Response('链接无效或已过期 / Invalid or expired link',{status:400})
+  if (!token && !id) return invalid
+  const client = await getPayload({config})
+  const collection = 'subscribers'
+  const {docs:[sub]} = await client.find({collection,limit:1,
+    where:token ? {token:{equals:digest(token)}} : {id:{equals:id}}})
+  if (!sub) return invalid
+  if (token) {
+    if (!sub.requested || Date.now()-Date.parse(sub.requested)>86400000) return invalid
+  } else if (query.get('remove') !== removal(id,sub.email)) return invalid
+  await client.update({collection,id:sub.id,data:{active:!!token,token:null,requested:null}})
+  return new Response(token ? '订阅成功 / Subscription confirmed' : '已退订 / Unsubscribed')
 }

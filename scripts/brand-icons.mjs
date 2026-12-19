@@ -9,8 +9,8 @@ const night = svg => svg.replace('#081230', '#f4f7ff').replace('#0750ff', '#589b
 await writeFile('public/logo-dark.svg', night(artwork))
 await writeFile('public/deltropy.svg', lockup)
 await writeFile('public/deltropy-dark.svg', night(lockup))
-await writeFile('public/favicon.svg', artwork.replace('</svg>',
-  '<style>@media(prefers-color-scheme:dark){g:first-of-type{fill:#f4f7ff}g:last-of-type{fill:#589bff}}</style></svg>'))
+await writeFile('public/favicon.svg', artwork)
+await writeFile('public/favicon-dark.svg', night(artwork))
 const render = size => sharp(Buffer.from(artwork), { density: 576 }).resize(size, size)
 const png = await render(32).png().toBuffer()
 await writeFile('public/favicon-32.png', png)

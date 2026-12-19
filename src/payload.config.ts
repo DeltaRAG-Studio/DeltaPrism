@@ -1,3 +1,6 @@
+import { demo } from './lib/preset'
+import { Members } from './collections/Members'
+import { MailSettings } from './collections/MailSettings'
 import { VaultJobs } from './collections/VaultJobs'
 import { SiteSettings } from './collections/SiteSettings'
 import path from 'node:path'
@@ -19,6 +22,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  cookiePrefix: demo ? 'payload' : 'prism',
   admin: {
     user: Users.slug,
     components: {
@@ -32,8 +36,8 @@ export default buildConfig({
       titleSuffix: ' — DeltaPrism',
     },
   },
-  globals: [SiteSettings],
-  collections: [Users, VaultJobs, Media, Posts, Pages, Announcements, Subscribers, Webhooks],
+  globals: [SiteSettings, MailSettings],
+  collections: [Users, Members, VaultJobs, Media, Posts, Pages, Announcements, Subscribers, Webhooks],
   editor: lexicalEditor(),
   localization: {
     locales: [
@@ -48,11 +52,12 @@ export default buildConfig({
     defaultLocale: 'en',
     fallback: true,
   },
-  secret: process.env.PAYLOAD_SECRET || 'deltaprism-dev-secret-replace-in-production',
+  secret: (demo ? '' : 'prism:') + (process.env.PAYLOAD_SECRET || 'deltaprism-dev-secret-replace-in-production'),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    schemaName: demo ? undefined : 'prism',
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },

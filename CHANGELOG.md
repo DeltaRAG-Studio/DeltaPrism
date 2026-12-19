@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.1
+
+### Added
+
+- Animated route and CMS loading screens, with article-specific skeletons and reduced-motion support.
+- Organization member directory, public member profiles, ordered multi-author attribution and a responsive article contents sidebar.
+- Theme-aware light and dark favicons, configurable localized site titles, automatic page titles and a default SEO description for Deltropy.
+- CMS option to hide administration links across the public site while preserving direct access to `/admin`.
+- SMTP settings with encrypted credentials, confirmation emails, post-publication notifications, unsubscribe links and delivery feedback.
+- Explicit `blank` and `deltropy` presets with isolated database schemas, upload directories and sessions.
+
+### Changed
+
+- Fresh installations default to an empty website. Deltropy content and product pages are opt-in.
+- News is a top-level navigation item by default.
+- RSS, Atom and JSON Feed share published content, configured site metadata and language-specific links.
+- Simplified the Chinese subscription label to 信息推送.
+
+### Deployment
+
+- Existing Deltropy installations must set `SITE_PRESET=deltropy` and retain their existing PostgreSQL and media volumes, project name and Payload secret.
+- Apply the additive SQL upgrades in `deploy/` for mail settings, members and administration entry visibility before starting the new service.
+
 ## v0.1.0 — 2026-12-18
 
 First release of DeltaPrism, the Deltropy website and publishing platform.

@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useContext, useMemo } from 'react'
+import { isAdminLink } from '@/lib/admin-links'
 import type { SiteSetting } from '@/payload-types'
 import { ENABLED_NAV_GROUPS, type NavGroupConfig } from '@/config/site'
 import { useSite } from './theme-provider'
@@ -13,6 +14,7 @@ export function useOptions() {
     return typeof value === 'string' ? value : ''
   }
   const groups = useMemo(() => {
+    const newsroom = s.newsroom !== false
     const result: NavGroupConfig[] = []
     for (const group of ENABLED_NAV_GROUPS) {
       if (s[('nav_' + group.id) as keyof SiteSetting] === false) continue
@@ -21,10 +23,15 @@ export function useOptions() {
         return [{ label: { en: i.en, zh: i.zh || i.en }, href: i.href, external: i.href.startsWith('https:'),
           description: { en: '', zh: '' } }]
       }) : group.items
-      const filtered = items.filter(i => !s.newsroom || !['/news','/news?category=organization'].includes(i.href))
+      const filtered = items.filter(i =>
+        (!newsroom || !['/news','/news?category=organization'].includes(i.href)) &&
+        (!s.hideAdminEntry || !isAdminLink(i.href)))
+      if (group.id === 'organization' && !s.links?.some(item=>item.href==='/organization/members')) {
+        filtered.splice(1,0,{href:'/organization/members',label:{en:'Members',zh:'成员'},description:{en:'',zh:''}})
+      }
       if (filtered.length) result.push({ ...group, items: filtered })
     }
-    if (s.newsroom) result.push({
+    if (newsroom) result.push({
       id: 'newsroom', enabled: true,
       label: { en: 'Newsroom', 'zh-CN': '新闻', 'zh-TW': '新聞', ja: 'ニュース', fr: 'Actualités', de: 'News', es: 'Noticias' },
       items: [['/news','Latest news','全部资讯'],['/news?category=product','Product news','产品动态'],

@@ -21,6 +21,7 @@ for (const width of [390, 1440]) {
     await page.goto('/product/deltarag')
     const stage = page.locator('[data-drift-stage]')
     const stat = stage.locator('[data-drift-value]')
+    await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue('--p'))).not.toBe('')
     const seek = (p: number) => stage.evaluate((el, fraction) => {
       const pin = el.firstElementChild as HTMLElement
       const start = scrollY + el.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top)

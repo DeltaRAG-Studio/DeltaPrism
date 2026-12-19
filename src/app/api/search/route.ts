@@ -1,3 +1,4 @@
+import { demo } from '@/lib/preset'
 import { NextResponse } from 'next/server'
 import { getAllStudies } from '@/lib/content/studies'
 import { articles } from '@/lib/public-content'
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
     }
   }
 
+  if (!demo) return NextResponse.json({ hits: hits.slice(0, 12) })
   // 2. All 11 Research Studies
   for (const study of getAllStudies()) {
     const title = `${study.code} · ${study.titles[isZh ? 'zh-CN' : 'en']}`

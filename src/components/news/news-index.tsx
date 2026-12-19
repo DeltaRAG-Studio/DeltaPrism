@@ -15,7 +15,7 @@ import { SubscribeBand } from '@/components/subscribe-band'
 
 export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
   const { locale } = useSite()
-  const { copy } = useOptions()
+  const { copy, s } = useOptions()
   const lang = pickPostLocale(locale)
   const searchParams = useSearchParams()
   const [activeCategory, setActiveCategory] = useState<'all' | BlogCategorySlug>('all')
@@ -50,14 +50,14 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href="/rss.xml"
+            href={lang === 'zh' ? '/rss.xml?lang=zh' : '/rss.xml'}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--panel)]"
           >
             <Rss className="h-3.5 w-3.5" aria-hidden="true" />
             <span>RSS</span>
           </a>
           <a
-            href="/atom.xml"
+            href={lang === 'zh' ? '/atom.xml?lang=zh' : '/atom.xml'}
             className="inline-flex items-center rounded-full border border-[var(--line)] px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--panel)]"
           >
             Atom
@@ -68,13 +68,13 @@ export function NewsIndex({ posts }: { posts: EditorialPost[] }) {
           >
             JSON Feed
           </a>
-          <Link
+          {!s.hideAdminEntry && <Link
             href="/admin/collections/posts"
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] transition-opacity hover:opacity-80"
           >
             <span>{lang === 'zh' ? '后台管理' : 'CMS Admin'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          </Link>}
         </div>
       </div>
 

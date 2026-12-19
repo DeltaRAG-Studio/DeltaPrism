@@ -1,4 +1,5 @@
 'use client'
+import { ArticleSidebar } from './article-sidebar'
 import { PostCover } from './post-cover'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import dynamic from 'next/dynamic'
@@ -29,11 +30,14 @@ export function ArticleReader({
   const key = preferences.find(
     k => !!post.markdown?.[k]?.trim() || !!post.body?.[k],
   ) ?? locale
+  const content = React.useRef<HTMLDivElement>(null)
   const body = post.body?.[key]
   const markdown = post.markdown?.[key]?.trim()
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
+    <main className="mx-auto grid max-w-6xl items-start gap-8 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16 lg:py-20">
+      <ArticleSidebar content={content} post={post} zh={lang === 'zh'}/>
+      <article className="min-w-0 lg:col-start-1 lg:row-start-1">
       <Link
         href="/news"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--dim)] transition-colors hover:text-[var(--accent)]"
@@ -55,7 +59,7 @@ export function ArticleReader({
         </div>
 
         <h1 className="mt-4 text-[clamp(30px,5vw,52px)] font-medium dp-display">
-          {post.title[lang]}
+          {post.localizedTitles?.[locale] || post.title[lang]}
         </h1>
 
         <p className="mt-5 text-lg leading-relaxed text-[var(--dim)] sm:text-xl">
@@ -63,7 +67,7 @@ export function ArticleReader({
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-medium">{post.author}</span>
+
           <div className="flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
               <span
@@ -78,7 +82,7 @@ export function ArticleReader({
       </header>
 
       <PostCover post={post} className="mt-10 aspect-[2/1] w-full rounded-2xl" />
-      <div className="dp-paper mt-10">
+      <div ref={content} className="dp-paper mt-10">
         {markdown ? <MarkdownArticle source={markdown} embeds={post.embeds} /> : body && <RichText data={body} />}
         {post.sections.map((section, idx) => (
           <section key={idx} className="mb-10">
@@ -114,7 +118,7 @@ export function ArticleReader({
       {related.length > 0 && (
         <div className="mt-14 border-t border-[var(--line)] pt-10">
           <h2 className="text-lg font-semibold dp-title">
-            {lang === 'zh' ? '延伸阅读' : 'More from DeltaPrism'}
+            {lang === 'zh' ? '延伸阅读' : 'More articles'}
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {related.map((item) => (
@@ -138,6 +142,7 @@ export function ArticleReader({
       <div className="mt-14">
         <SubscribeBand />
       </div>
-    </article>
+      </article>
+    </main>
   )
 }

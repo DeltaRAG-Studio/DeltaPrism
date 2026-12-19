@@ -1,12 +1,16 @@
 import { reports } from '../lib/content/reports'
 import { getPayload } from 'payload'
 import config from '../payload.config'
-import { EDITORIAL_POSTS } from '../lib/content/posts'
+import { EDITORIAL_POSTS } from '../lib/content/preset-posts'
 import { seedBody } from '../lib/content/seed-body'
 
 async function run() {
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL before seeding.')
   const payload = await getPayload({ config })
+  if (process.env.SITE_PRESET !== 'deltropy') {
+    await payload.destroy()
+    return
+  }
   let created = 0
   let filled = 0
   for (const post of [...EDITORIAL_POSTS, ...reports]) {
@@ -24,7 +28,7 @@ async function run() {
       }
       if (!id) {
         const saved = await payload.create({
-          collection: 'posts', locale,
+          collection: 'posts', locale, context: {seed:true},
           data: {
             ...data, author: post.author, tags: post.tags, readingMinutes: post.readingMinutes, slug: post.slug, category: post.category, publishedAt: post.publishedAt,
             featured: Boolean(post.featured), _status: 'published',

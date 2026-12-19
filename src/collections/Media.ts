@@ -1,3 +1,4 @@
+import { mediaDirectory } from '../lib/preset'
 import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
@@ -6,7 +7,7 @@ export const Media: CollectionConfig = {
     read: () => true,
   },
   upload: {
-    staticDir: 'media',
+    staticDir: mediaDirectory,
     mimeTypes: ['image/*', 'video/*', 'audio/*', 'application/pdf', 'text/plain', 'text/csv', 'application/zip'],
   },
   fields: [

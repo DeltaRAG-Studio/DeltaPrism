@@ -1,7 +1,9 @@
+import { announce } from '../lib/mailer'
 import type { CollectionConfig } from 'payload'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  hooks: { afterChange: [announce] },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
@@ -26,7 +28,9 @@ export const Posts: CollectionConfig = {
       unique: true,
       index: true,
     },
-    { name: 'author', label: '作者', type: 'text' },
+    { name: 'authors', type: 'relationship', relationTo: 'members', hasMany: true,
+      label: '作者（按署名顺序选择）', admin: { position: 'sidebar' } },
+    { name: 'author', label: '备用署名（未选择作者时使用）', type: 'text' },
     { name: 'readingMinutes', label: '阅读时间（分钟）', type: 'number', min: 1 },
     { name: 'tags', label: '标签', type: 'text', hasMany: true },
     {

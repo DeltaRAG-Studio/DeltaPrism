@@ -119,7 +119,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         label: { en: 'DeltaPrism', zh: 'DeltaPrism' },
         description: {
           en: 'Open-source full-stack website, blog & push platform.',
-          zh: '开源全栈官网、博客与多渠道信息推送平台。',
+          zh: '开源全栈官网、博客与信息推送平台。',
         },
       },
       {

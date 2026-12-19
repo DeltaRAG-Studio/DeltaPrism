@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    members: Member;
     'vault-jobs': VaultJob;
     media: Media;
     posts: Post;
@@ -83,6 +84,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
     'vault-jobs': VaultJobsSelect<false> | VaultJobsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
@@ -106,9 +108,11 @@ export interface Config {
     | ('en' | 'zh-CN' | 'zh-TW' | 'ja' | 'de' | 'fr' | 'es')[];
   globals: {
     'site-settings': SiteSetting;
+    'mail-settings': MailSetting;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'mail-settings': MailSettingsSelect<false> | MailSettingsSelect<true>;
   };
   locale: 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'de' | 'fr' | 'es';
   widgets: {
@@ -168,20 +172,20 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "vault-jobs".
+ * via the `definition` "members".
  */
-export interface VaultJob {
+export interface Member {
   id: number;
-  owner: number | User;
-  repo: string;
-  ref?: string | null;
-  folder?: string | null;
-  credential?: string | null;
-  minutes: number;
-  allowMedia?: boolean | null;
-  nextRun: string;
-  lastRun?: string | null;
-  result?: string | null;
+  name: string;
+  position?: string | null;
+  avatar?: (number | null) | Media;
+  bio?: string | null;
+  website?: string | null;
+  /**
+   * 所有资料均为公开信息。取消展示后仍可作为文章作者署名。
+   */
+  listed?: boolean | null;
+  priority?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -208,12 +212,32 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vault-jobs".
+ */
+export interface VaultJob {
+  id: number;
+  owner: number | User;
+  repo: string;
+  ref?: string | null;
+  folder?: string | null;
+  credential?: string | null;
+  minutes: number;
+  allowMedia?: boolean | null;
+  nextRun: string;
+  lastRun?: string | null;
+  result?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: number;
   title: string;
   slug: string;
+  authors?: (number | Member)[] | null;
   author?: string | null;
   readingMinutes?: number | null;
   tags?: string[] | null;
@@ -330,6 +354,8 @@ export interface Announcement {
  */
 export interface Subscriber {
   id: number;
+  token?: string | null;
+  requested?: string | null;
   email: string;
   locale?: string | null;
   active?: boolean | null;
@@ -377,6 +403,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
       } | null)
     | ({
         relationTo: 'vault-jobs';
@@ -475,6 +505,21 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  name?: T;
+  position?: T;
+  avatar?: T;
+  bio?: T;
+  website?: T;
+  listed?: T;
+  priority?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vault-jobs_select".
  */
 export interface VaultJobsSelect<T extends boolean = true> {
@@ -518,6 +563,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  authors?: T;
   author?: T;
   readingMinutes?: T;
   tags?: T;
@@ -600,6 +646,8 @@ export interface AnnouncementsSelect<T extends boolean = true> {
  * via the `definition` "subscribers_select".
  */
 export interface SubscribersSelect<T extends boolean = true> {
+  token?: T;
+  requested?: T;
   email?: T;
   locale?: T;
   active?: T;
@@ -669,10 +717,17 @@ export interface SiteSetting {
   id: number;
   organization?: string | null;
   title?: string | null;
+  titleZh?: string | null;
+  titleZhTw?: string | null;
+  titleJa?: string | null;
+  titleDe?: string | null;
+  titleFr?: string | null;
+  titleEs?: string | null;
   description?: string | null;
   logo?: string | null;
   darkLogo?: string | null;
   icon?: string | null;
+  darkIcon?: string | null;
   lightAccent?: string | null;
   darkAccent?: string | null;
   headline?: string | null;
@@ -693,6 +748,10 @@ export interface SiteSetting {
   showProducts?: boolean | null;
   showResearch?: boolean | null;
   showSubscribe?: boolean | null;
+  /**
+   * 开启后隐藏公开页面的后台入口，仍可直接访问 /admin 登录。
+   */
+  hideAdminEntry?: boolean | null;
   nav_research?: boolean | null;
   nav_products?: boolean | null;
   nav_developers?: boolean | null;
@@ -791,16 +850,43 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * 保存并启用后发送订阅确认邮件。请先配置站点公网 URL。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-settings".
+ */
+export interface MailSetting {
+  id: number;
+  enabled?: boolean | null;
+  host?: string | null;
+  port?: number | null;
+  secure?: boolean | null;
+  username?: string | null;
+  password?: string | null;
+  credential?: string | null;
+  sender?: string | null;
+  notify?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   organization?: T;
   title?: T;
+  titleZh?: T;
+  titleZhTw?: T;
+  titleJa?: T;
+  titleDe?: T;
+  titleFr?: T;
+  titleEs?: T;
   description?: T;
   logo?: T;
   darkLogo?: T;
   icon?: T;
+  darkIcon?: T;
   lightAccent?: T;
   darkAccent?: T;
   headline?: T;
@@ -821,6 +907,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   showProducts?: T;
   showResearch?: T;
   showSubscribe?: T;
+  hideAdminEntry?: T;
   nav_research?: T;
   nav_products?: T;
   nav_developers?: T;
@@ -899,6 +986,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   copyright?: T;
   powered?: T;
   showFooterNav?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-settings_select".
+ */
+export interface MailSettingsSelect<T extends boolean = true> {
+  enabled?: T;
+  host?: T;
+  port?: T;
+  secure?: T;
+  username?: T;
+  password?: T;
+  credential?: T;
+  sender?: T;
+  notify?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -7,9 +7,11 @@ export default defineConfig({
     baseURL, channel: process.env.PW_CHANNEL, locale: 'en-US',
     viewport: { width: 1440, height: 844 }, colorScheme: 'light', screenshot: 'only-on-failure',
   },
-  expect: { timeout: 15000 },
+  timeout: 60000,
+  workers: process.env.CI ? 3 : undefined,
+  expect: { timeout: 20000 },
   webServer: {
     command: 'pnpm dev --hostname 127.0.0.1 --port 3271',
-    url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120000,
+    url: baseURL, reuseExistingServer: !process.env.CI, timeout: 180000,
   },
 })

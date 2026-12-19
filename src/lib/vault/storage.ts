@@ -1,3 +1,4 @@
+import { mediaDirectory } from '../preset'
 import { readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { stringify } from 'yaml'
@@ -39,7 +40,7 @@ export function digest(data:ReturnType<typeof local>) {
 }
 export async function mediaBytes(filename?:string|null) {
   if (!filename || basename(filename)!==filename) throw new VaultError('无效媒体路径')
-  const path=join(process.cwd(),'media',filename)
+  const path=join(process.cwd(),mediaDirectory,filename)
   if ((await stat(path)).size>limit) throw new VaultError('附件超过 64 MB')
   return readFile(path)
 }
