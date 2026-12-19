@@ -1,0 +1,14 @@
+.dp-admin-login { width: 100%; }
+.dp-admin-login .login__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 2rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.dp-admin-login .login__brand img { display: block; }
+.dp-admin-login .login__form { display: flex; flex-direction: column; gap: 1rem; }
+.dp-admin-login .login__form__inputWrap { display: flex; flex-direction: column; gap: var(--base); margin-bottom: calc(var(--base) / 4); }

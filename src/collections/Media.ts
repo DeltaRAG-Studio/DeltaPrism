@@ -1,4 +1,4 @@
-import { mediaTitle, mediaTypes } from '../lib/media-upload'
+import { mediaTitle } from '../lib/media-upload'
 import { mediaDirectory } from '../lib/preset'
 import { staff } from '../lib/access'
 import type { CollectionConfig } from 'payload'
@@ -8,6 +8,7 @@ export const Media: CollectionConfig = {
   admin: {
     components: { beforeList: ['/components/admin/media-upload#MediaUpload'] },
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'createdAt'],
+    description: '支持上传图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件；可执行文件、网页脚本等危险类型会被拒绝。',
   },
   hooks: {
     beforeValidate: [({ data, req, originalDoc }) => {
@@ -24,8 +25,9 @@ export const Media: CollectionConfig = {
     delete: staff,
   },
   upload: {
+    // No mimeTypes allow-list: Payload's default restrictions still reject
+    // executables, HTML and script files and sanitize SVG uploads.
     staticDir: mediaDirectory,
-    mimeTypes: mediaTypes,
     bulkUpload: false,
   },
   fields: [

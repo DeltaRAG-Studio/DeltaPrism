@@ -1,0 +1,73 @@
+.dp-error {
+  display: flex;
+  min-height: 68svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 1.5rem 6rem;
+  text-align: center;
+}
+.dp-error-code {
+  font-size: clamp(96px, 22vw, 220px);
+  line-height: .82;
+  font-weight: 600;
+  letter-spacing: -.06em;
+  color: transparent;
+  background: linear-gradient(135deg, var(--ink) 10%, var(--accent) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+}
+.dp-error-kicker {
+  margin-top: 1.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .75rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.dp-error h1 {
+  margin-top: .75rem;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 500;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.dp-error-copy {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--dim);
+}
+.dp-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 2rem;
+}
+.dp-error-actions a,
+.dp-error-actions button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .45rem;
+  border-radius: 999px;
+  padding: 0 1.3rem;
+  font-size: .875rem;
+  font-weight: 500;
+  transition: opacity .16s, background-color .16s;
+  cursor: pointer;
+}
+.dp-error-primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+.dp-error-primary:hover { opacity: .82; }
+.dp-error-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.dp-error-secondary:hover { background: var(--panel); }

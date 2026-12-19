@@ -27,6 +27,7 @@ import { SmtpPassword as SmtpPassword_1c4e0805853758dea775a42c7d24ab39 } from '.
 import { SmtpTest as SmtpTest_1f8a8de6a8fba241ecfe9a97edfc63e8 } from '../../../components/admin/smtp-test'
 import { Dashboard as Dashboard_17cbb53d1dcdedc66c123d519d2cff79 } from '../../../components/admin/dashboard'
 import { VaultManager as VaultManager_0a5c8090df04ce0b3a06986c5020480f } from '../../../components/admin/vault-manager'
+import { AdminLoginView as AdminLoginView_5896a556c5b4ea7463e22a67a205dc7b } from '../../../components/admin/login-view'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -60,5 +61,6 @@ export const importMap = {
   "/components/admin/smtp-test#SmtpTest": SmtpTest_1f8a8de6a8fba241ecfe9a97edfc63e8,
   "/components/admin/dashboard#Dashboard": Dashboard_17cbb53d1dcdedc66c123d519d2cff79,
   "/components/admin/vault-manager#VaultManager": VaultManager_0a5c8090df04ce0b3a06986c5020480f,
+  "/components/admin/login-view#AdminLoginView": AdminLoginView_5896a556c5b4ea7463e22a67a205dc7b,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

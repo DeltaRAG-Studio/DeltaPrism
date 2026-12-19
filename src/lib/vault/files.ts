@@ -42,12 +42,17 @@ export function parseNote(path:string,bytes:Buffer) {
   catch { throw new VaultError(path+' 的 YAML 格式错误') }
   if (typeof meta!=='object' || Array.isArray(meta)) throw new VaultError(path+' 的 YAML 需要键值对')
   const extra=Object.fromEntries(Object.entries(meta).filter(([key])=>
-    !['title','aliases','alias','tags','description','lang'].includes(key)))
+    !['title','aliases','alias','tags','description','lang','slug'].includes(key)))
   const vaultMeta=Object.keys(extra).length ? JSON.stringify(extra) : ''
   const markdown=raw.slice(front?.[0].length || 0)
   const title=strings(meta.title)[0] || basename(path).replace(/\.md$/i,'')
   const aliases=strings(meta.aliases ?? meta.alias)
-  const slug='note-'+hash(path.normalize('NFC')).slice(0,20)
+  const declared=strings(meta.slug)[0]
+  const fromName=basename(path).replace(/\.md$/i,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)
+  const slug=declared && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(declared)
+    ? declared.toLowerCase()
+    : fromName || 'note-'+hash(path.normalize('NFC')).slice(0,20)
   const locale=meta.lang==='zh-CN' || (!meta.lang && /[\u4e00-\u9fff]/.test(title+markdown)) ? 'zh-CN' as const : 'en' as const
   return {locale, explicit:!!meta.lang, data:{vaultMeta,slug,title,aliases,markdown,vaultPath:path,tags:strings(meta.tags),excerpt:strings(meta.description)[0] || ''}}
 }

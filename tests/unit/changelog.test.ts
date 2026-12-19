@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { getDeltaprismChangelog, getSnapshotChangelog, parseChangelogMarkdown } from '../../src/lib/changelog'
+import {
+  CHANGELOG_PRODUCTS,
+  getDeltaprismChangelog,
+  getDeltaseedChangelog,
+  getProductChangelog,
+  getSnapshotChangelog,
+  parseChangelogMarkdown,
+} from '../../src/lib/changelog'
 
 test('bundled DeltaRAG Studio changelog snapshot includes the current release', () => {
   const released = getSnapshotChangelog().filter(entry => entry.released)
@@ -9,9 +16,24 @@ test('bundled DeltaRAG Studio changelog snapshot includes the current release', 
 
 test('bundled DeltaPrism changelog snapshot includes the current release', () => {
   const released = getDeltaprismChangelog().filter(entry => entry.released)
-  expect(released[0]?.id).toBe('v0.1.4')
-  expect(released[0]?.date).toBe('2026-12-19')
-  expect(released.some(entry => entry.id === 'v0.1.3')).toBe(true)
+  expect(released[0]?.id).toBe('v0.1.5')
+  expect(released[0]?.date).toBe('2026-12-20')
+  expect(released.some(entry => entry.id === 'v0.1.4')).toBe(true)
+})
+
+test('bundled DeltaSeed changelog snapshot includes the current release', () => {
+  const released = getDeltaseedChangelog().filter(entry => entry.released)
+  expect(released[0]?.id).toBe('v0.1.0')
+  expect(released[0]?.date).toBe('2026-12-17')
+})
+
+test('every product changelog is selectable and points at its own repository', () => {
+  expect(CHANGELOG_PRODUCTS.map(product => product.id)).toEqual(['deltarag', 'deltaseed', 'deltaprism'])
+  for (const product of CHANGELOG_PRODUCTS) {
+    expect(product.sourceUrl).toContain(product.linkBase.split('/blob/')[0].replace('github.com', 'raw.githubusercontent.com'))
+    expect(product.repositoryUrl.startsWith(product.linkBase)).toBe(true)
+    expect(getProductChangelog(product).some(entry => entry.released)).toBe(true)
+  }
 })
 
 test('changelog parser accepts em dash dates and repository-specific links', () => {

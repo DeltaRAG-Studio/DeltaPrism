@@ -11,6 +11,7 @@ export function SubscribeBand() {
   const isZh = locale.startsWith('zh')
   const [message,setMessage] = useState('')
   const [email, setEmail] = useState('')
+  const [already, setAlready] = useState(false)
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle')
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,6 +30,8 @@ export function SubscribeBand() {
         setStatus('error')
         return
       }
+      const body = await res.json().catch(() => ({}))
+      setAlready(Boolean(body.already))
       setStatus('done')
       setEmail('')
     } catch {
@@ -64,7 +67,9 @@ export function SubscribeBand() {
             <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-3.5 text-sm font-medium text-[var(--accent)]">
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span role="status">
-                {isZh ? '如尚未订阅，请在 24 小时内点击邮件中的确认链接。' : 'New subscribers, check your inbox and confirm within 24 hours.'}
+                {already
+                  ? (isZh ? '您已订阅。' : 'You are already subscribed.')
+                  : (isZh ? '订阅成功，新文章发布时会发送到你的邮箱。' : 'You are subscribed. New posts will arrive in your inbox.')}
               </span>
             </div>
           ) : (
@@ -97,8 +102,7 @@ export function SubscribeBand() {
             <p role="alert" className="mt-2 text-sm text-red-500">
               {message === 'disabled' ? (isZh ? '邮件订阅暂未开启，请使用下方订阅源。' : 'Email is unavailable. Use a feed below.')
                 : message === 'invalid' ? (isZh ? '请检查邮箱地址。' : 'Check the email address.')
-                : message === 'wait' ? (isZh ? '请稍等一分钟后再试。' : 'Try again in one minute.')
-                : (isZh ? '确认邮件发送失败，请稍后重试。' : 'Delivery failed. Please try again later.')}
+                : (isZh ? '订阅失败，请稍后重试。' : 'Subscription failed. Please try again later.')}
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[var(--dim)]">

@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { ArrowUpRight, FileText, Images, LayoutTemplate, Megaphone, Settings2 } from 'lucide-react'
+import { ArrowUpRight, FileText, Images, LayoutTemplate, Mail, Megaphone, Plug, Settings2, UserCheck } from 'lucide-react'
 import { demo } from '@/lib/preset'
+import { McpInfo } from './mcp-info'
 import { VaultManager } from './vault-manager'
 import './dashboard.css'
 
@@ -10,6 +11,9 @@ const tasks = [
   ['文章', '新闻、草稿与发布', 'collections/posts', FileText],
   ['媒体库', '拖放上传、管理附件', 'collections/media', Images],
   ['通知', '发布或定时展示首页通知', 'collections/announcements', Megaphone],
+  ['订阅列表', '查看提交的订阅邮箱', 'collections/subscribers', Mail],
+  ['后台账号', '成员账号与注册审批', 'collections/users', UserCheck],
+  ['MCP 接入', '管理员 API Key 与接口地址', 'account', Plug],
 ] as const
 
 export function Dashboard() {
@@ -28,5 +32,6 @@ export function Dashboard() {
             demo && label === '站点设置' ? '品牌、首页、导航与产品' : hint}</small>
         </Link>)}
     </div>
+    <McpInfo/>
   </section>
 }

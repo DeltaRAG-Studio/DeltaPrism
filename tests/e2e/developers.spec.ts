@@ -54,3 +54,42 @@ test('published article body is readable and anonymous settings writes are denie
   const response = await request.post('/api/globals/site-settings',{data:{}})
   expect([401,403]).toContain(response.status())
 })
+
+test('feed guide commands default to the configured public origin', async ({page}) => {
+  await page.goto('/developers/feeds')
+  const origin = new URL(page.url()).origin
+  const snippets = page.locator('article pre code')
+  await expect(snippets.first()).toBeVisible()
+  const commands = (await snippets.allInnerTexts()).join('\n')
+  expect(commands).toContain(`${origin}/rss.xml`)
+  expect(commands).toContain(`${origin}/atom.xml`)
+  expect(commands).toContain(`${origin}/feed.json`)
+  expect(commands).not.toContain('localhost:3000')
+  const article = page.locator('article')
+  await expect(article).toContainText('public address configured in Site settings')
+  await expect(article).not.toContainText('default local port')
+})
+
+test('changelog page switches between product release histories', async ({page}) => {
+  await page.goto('/changelog')
+  const main = page.locator('main')
+  await expect(main).toContainText('v0.3.8')
+  await expect(main.getByRole('link', {name: 'GitHub · CHANGELOG.md'})).toHaveAttribute(
+    'href', 'https://github.com/Deltropy/DeltaRAG-Studio/blob/main/CHANGELOG.md',
+  )
+  await main.getByRole('button', {name: 'DeltaPrism', exact: true}).click()
+  await expect(main.getByRole('button', {name: 'DeltaPrism', exact: true})).toHaveAttribute('aria-pressed', 'true')
+  await expect(main).toContainText('v0.1.4')
+  await expect(main.getByRole('link', {name: 'GitHub · CHANGELOG.md'})).toHaveAttribute(
+    'href', 'https://github.com/Deltropy/DeltaPrism/blob/main/CHANGELOG.md',
+  )
+  await expect(page).toHaveURL(/product=deltaprism/)
+  await main.getByRole('button', {name: 'DeltaSeed', exact: true}).click()
+  await expect(main).toContainText('v0.1.0')
+  await expect(main.getByRole('link', {name: 'GitHub · CHANGELOG.md'})).toHaveAttribute(
+    'href', 'https://github.com/Deltropy/DeltaSeed/blob/main/CHANGELOG.md',
+  )
+  await page.goto('/changelog?product=deltaprism')
+  await expect(page.locator('main').getByRole('button', {name: 'DeltaPrism', exact: true})).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('main')).toContainText('v0.1.4')
+})

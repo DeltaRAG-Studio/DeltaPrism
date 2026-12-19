@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { isAdminUser, isStaffUser } from '../../src/lib/access'
-import { normalizeMemberRegistration } from '../../src/lib/member-registration'
+import { inviteCodeAccepted, normalizeMemberRegistration, parseInviteCodes } from '../../src/lib/member-registration'
 
 describe('member registration input', () => {
   test('normalizes valid registration values', () => {
@@ -8,9 +8,15 @@ describe('member registration input', () => {
       name: '  Ada Lovelace  ',
       email: '  Ada@Example.COM ',
       password: 'correct-horse',
+      inviteCode: '  invite-2026  ',
     })).toEqual({
       ok: true,
-      value: { name: 'Ada Lovelace', email: 'ada@example.com', password: 'correct-horse' },
+      value: {
+        name: 'Ada Lovelace',
+        email: 'ada@example.com',
+        password: 'correct-horse',
+        inviteCode: 'invite-2026',
+      },
     })
   })
 
@@ -20,6 +26,15 @@ describe('member registration input', () => {
     expect(normalizeMemberRegistration({ ...valid, name: ' A ' })).toEqual({ ok: false, error: 'invalid_name' })
     expect(normalizeMemberRegistration({ ...valid, email: 'ada@example' })).toEqual({ ok: false, error: 'invalid_email' })
     expect(normalizeMemberRegistration({ ...valid, password: 'short' })).toEqual({ ok: false, error: 'weak_password' })
+  })
+
+  test('invite codes accept comma or newline separated values and reject mismatches', () => {
+    expect(parseInviteCodes('alpha, beta\n gamma;alpha ')).toEqual(['alpha', 'beta', 'gamma'])
+    expect(parseInviteCodes(null)).toEqual([])
+    expect(inviteCodeAccepted(' beta ', 'alpha, beta')).toBe(true)
+    expect(inviteCodeAccepted('', 'alpha, beta')).toBe(false)
+    expect(inviteCodeAccepted('wrong', 'alpha, beta')).toBe(false)
+    expect(inviteCodeAccepted('anything', '')).toBe(false)
   })
 })
 

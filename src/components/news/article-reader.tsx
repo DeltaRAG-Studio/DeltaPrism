@@ -109,11 +109,46 @@ export function ArticleReader({
         )}
       </div>
 
-      {!!post.backlinks?.length && <section className="mt-12 border-t border-[var(--line)] pt-8">
-        <h2 className="text-xl font-medium">{lang === 'zh' ? '反向链接' : 'Backlinks'}</h2>
-        {post.backlinks.map(link => <Link key={link.slug} href={'/news/'+encodeURIComponent(link.slug)}
-          className="mt-3 block text-[var(--accent)] hover:underline">{link.title[lang]}</Link>)}
-      </section>}
+      {!!post.links?.length && (
+        <section className="mt-12 border-t border-[var(--line)] pt-8">
+          <h2 className="text-xl font-medium">{lang === 'zh' ? '本文引用' : 'Links in this article'}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {post.links.map(link => (
+              <Link
+                key={link.slug}
+                href={'/news/' + encodeURIComponent(link.slug)}
+                className="group rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--accent)]"
+              >
+                <span className="font-medium text-[var(--accent)] group-hover:underline">{link.title[lang]}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!!post.backlinks?.length && (
+        <section className="mt-12 border-t border-[var(--line)] pt-8">
+          <h2 className="text-xl font-medium">{lang === 'zh' ? '反向链接' : 'Backlinks'}</h2>
+          <p className="mt-1 text-sm text-[var(--dim)]">
+            {lang === 'zh' ? '以下文章引用了本文' : 'Articles that link to this one'}
+          </p>
+          <div className="mt-4 grid gap-3">
+            {post.backlinks.map(link => {
+              const snippet = link.excerpt?.[lang] || link.excerpt?.[lang === 'zh' ? 'en' : 'zh']
+              return (
+                <Link
+                  key={link.slug}
+                  href={'/news/' + encodeURIComponent(link.slug)}
+                  className="group block rounded-2xl border border-[var(--line)] p-4 transition-colors hover:border-[var(--accent)]"
+                >
+                  <span className="font-medium text-[var(--accent)] group-hover:underline">{link.title[lang]}</span>
+                  {!!snippet && <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{snippet}</p>}
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <div className="mt-14 border-t border-[var(--line)] pt-10">

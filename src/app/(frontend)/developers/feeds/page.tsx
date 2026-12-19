@@ -1,6 +1,9 @@
 import { Guide } from '../guide'
-import { readPresetPage } from '@/lib/preset-pages'
+import { readPresetPage, withFeedsOrigin } from '@/lib/preset-pages'
+import { settings } from '@/lib/public-content'
+import { siteUrl } from '@/lib/preset'
 
 export default async function Page() {
-  return <Guide page={await readPresetPage('feeds')} />
+  const [page, site] = await Promise.all([readPresetPage('feeds'), settings()])
+  return <Guide page={withFeedsOrigin(page, siteUrl(site))} />
 }

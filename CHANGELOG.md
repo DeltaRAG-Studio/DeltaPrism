@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.1.5 — 2026-12-20
+
+### Added
+
+- Knowledge graph page at `/organization/graph` under the Organization menu. It visualizes published articles and the attachments they reference as an interactive force-directed canvas: pan, zoom and drag nodes, search titles/tags/filenames, filter by category, toggle attachments, expand to fullscreen, and open a side panel listing outgoing links, backlinks and referenced files. Selecting a node is kept in the URL as `?focus=<slug>` for sharing. Existing sites get the menu entry automatically; adding a hidden `/organization/graph` link in Site settings → Navigation hides it.
+- Obsidian-style bidirectional links in published articles. `[[note]]`, relative Markdown links and `/news/...` links resolve to internal links, and article pages list outgoing links (`本文引用`) plus backlinks (`反向链接`) with a localized context snippet from the referencing paragraph or list item.
+- Non-media files referenced in Markdown (`![[report.pdf]]`, `[[archive.zip]]`, `[manual](manual.txt)`, `![[data.csv]]` or direct `/api/media/file/...` links) render as file cards showing the file type, size, a preview button and a download button. The preview dialog displays PDFs inline, decodes UTF-8 text/CSV/JSON/XML/Markdown files, and falls back to a localized hint with the download button when a file is binary, too large, unsupported or fails to load.
+- Deltropy preset articles now ship with connected bidirectional links: the five editorial articles include expanded Markdown sections and related reading, and every preset report (`Stage 0`, `Exp 01`–`Exp 10`) links to neighbouring reports and related editorial articles. `pnpm seed` upgrades untouched rich-text preset articles and baseline report Markdown to the linked version while keeping editor changes and drafts intact.
+- `/changelog` product selector for DeltaRAG Studio, DeltaSeed and DeltaPrism release histories. Each product loads its own live GitHub changelog with a bundled snapshot fallback, and the selection is kept in `?product=`.
+- Announcements can be dismissed with a close button. Dismissed announcement IDs are stored in browser localStorage and stay hidden on later visits; newly published announcements still appear.
+- Email subscriptions take effect immediately: submitting an address sends a welcome email and no confirmation link is needed. Welcome and post-notification emails show the instance name, logo and public URL from Site settings, and include an unsubscribe button that stops future deliveries. Submitting an already-active address shows an "already subscribed" prompt and sends no duplicate email. The admin console lists every submitted address under 订阅列表.
+- Member registration settings `注册需要邀请码` and `管理员审批注册请求` (Site settings → 成员, both off by default). The invite code accepts one or more codes separated by commas or newlines; approval keeps new accounts in `pending` state until an administrator sets `审批状态` to `已通过`. The two options can be enabled separately or together; pending accounts cannot sign in and get no public member profile until approved.
+- Admin login page includes a `保持登录状态` checkbox that extends the session and login cookie to 30 days.
+- Branded 404 page for unknown routes and missing articles, a runtime error boundary, a global error page and static 500/502/503/504 pages. The bundled Nginx server block intercepts gateway errors and serves those static pages.
+- Obsidian Vault export now packages every post in the instance, including drafts and posts that were never imported from a vault. Posts without a vault path are exported to `Posts/<slug>.md`, rich-text bodies are converted to Markdown, and frontmatter carries `title`, `slug`, `lang`, `tags`, `aliases` and `description`. The admin vault dialog lets you choose the export language (简体中文 or English).
+- Scheduled Obsidian Vault Git sync gained an `自动发布同步的文章` option (enabled by default for new jobs). When enabled, notes pushed to the repository are published directly instead of being saved as drafts, and unchanged draft posts get published on the next sync. Notes can declare `slug` in frontmatter or derive it from the filename, and posts without a vault path are linked to the imported note instead of being reported as conflicts.
+- MCP server for administrators over Streamable HTTP (`POST /api/mcp`) and legacy SSE (`GET /api/mcp/sse` with messages posted to `/api/mcp/messages`). Requests authenticate with an administrator API key (`Authorization: Bearer <key>`, `X-API-Key`, or `users API-Key <key>`); keys are generated on the admin account page. Tools cover posts (list, get, create, update, delete with metadata, localized Markdown, translations and draft/publish status), site settings (read and top-level patch) and mail settings (read and update without exposing the stored credential). The admin dashboard shows the MCP endpoints and links to the account page.
+
+### Changed
+
+- Feed guide commands on `/developers/feeds` now default to the site's configured public URL (`publicUrl` in Site settings, falling back to `SITE_URL` / `NEXT_PUBLIC_SERVER_URL`) instead of `http://localhost:3000`. Existing seeded guides are updated at render time without editing saved content.
+- Announcement banners no longer show the arrow icon next to notice titles; the close button remains.
+- The media library accepts non-media files (Markdown, JSON, Office documents, archives, and other attachments) in addition to images, audio and video. The upload picker no longer filters by media type; Payload's built-in restrictions still reject executables, HTML and script files and sanitize SVG uploads.
+- Backlink excerpts follow list items as well as paragraphs, so a link inside a related-reading list shows only that entry instead of the whole list.
+
+### Fixed
+
+- Media uploads failed with "There was a problem while uploading the file." when the media volume was owned by root, which happened on installations whose volume was created by an older image while the app runs as the unprivileged `nextjs` user. The container entrypoint now repairs `/app/media` ownership before dropping privileges, and the admin uploader reports storage permission and disk-space failures clearly.
+- The Organization navigation panel no longer shows an empty "More" column when the admin entry is hidden and no secondary links remain.
+- Unsubscribe links with a malformed subscriber ID return the branded 400 "invalid link" response instead of a server error.
+
+### Deployment
+
+- Existing databases must apply `deploy/registration-settings.sql`, `deploy/mcp-api-keys.sql` and `deploy/vault-autopublish.sql` before starting the new image. They add `users.approval_status` (default `approved`), the registration invite/approval site settings (defaults off), the `users` API key columns and `vault_jobs.auto_publish` (default false). Copy the updated `deploy/nginx/deltarag.org.conf` error-page directives to serve the static 500–504 pages when the upstream fails.
+- The new image starts as root only to fix ownership of the mounted media volume and then runs the server as `nextjs` (uid 1001). Existing root-owned media volumes are repaired automatically on container start; no manual `chown` is required.
+- Existing Deltropy installations can run `SITE_PRESET=deltropy pnpm seed` once from a development checkout after backing up the database to upgrade untouched preset articles and reports to the linked Markdown version; editor-modified posts and drafts are preserved. The Knowledge Graph entry appears automatically in the Organization menu for existing databases (hide it by adding a hidden `/organization/graph` link in Site settings → Navigation).
+
 ## v0.1.4 — 2026-12-19
 
 ### Added

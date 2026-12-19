@@ -1,12 +1,28 @@
 import { notFound } from 'next/navigation'
-import { pageData } from '../config/preset-pages'
+import { FEEDS_INTRO, pageData } from '../config/preset-pages'
 import { LOCALES, type Locale } from './i18n'
-import { demo } from './preset'
+import { demo, replaceDefaultOrigin } from './preset'
 import { cms } from './public-content'
 import type { Page } from '@/payload-types'
 
 export type PageContent = Pick<Page, 'layout' | 'title' | 'description'>
 export type Translations = Partial<Record<Locale, PageContent>> & { en: PageContent }
+
+const LEGACY_FEEDS_INTRO = {
+  en: 'Read posts and releases without an account. Examples use the default local port. Substitute your deployed origin.',
+  'zh-CN': '无需账号即可读取文章与版本更新。示例使用本地默认端口，部署后替换为实际域名。',
+} as const
+
+export function withFeedsOrigin(page: Translations, baseUrl: string): Translations {
+  const localized = replaceDefaultOrigin(page, baseUrl)
+  for (const [locale, content] of Object.entries(localized)) {
+    if (!content) continue
+    const legacy = LEGACY_FEEDS_INTRO[locale as keyof typeof LEGACY_FEEDS_INTRO] ?? LEGACY_FEEDS_INTRO.en
+    const current = FEEDS_INTRO[locale as keyof typeof FEEDS_INTRO] ?? FEEDS_INTRO.en
+    if (content.description === legacy) content.description = current
+  }
+  return localized
+}
 
 export async function readPresetPage(key: string): Promise<Translations> {
   const client = demo && await cms()

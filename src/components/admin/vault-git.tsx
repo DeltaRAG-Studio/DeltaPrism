@@ -42,9 +42,10 @@ export function GitSettings({reset}:{reset:()=>void}) {
       <div className="vault-input">
         <label>每 <input name="minutes" type="number" min={5} max={43200} defaultValue={job?.minutes || 60}/> 分钟</label>
         <label><input name="allowMedia" type="checkbox" value="yes" defaultChecked={!!job?.allowMedia}/> 同时公开或替换引用的附件</label>
+        <label><input name="autoPublish" type="checkbox" value="yes" defaultChecked={job ? !!job.autoPublish : true}/> 自动发布同步的文章（直接上线）</label>
         <button type="button" onClick={e=>send('save',e.currentTarget.form)}>保存定时任务</button>
       </div>
-      <small>同步只写入草稿。遇到冲突会跳过，点击「预览导入」可对照当前来源解决冲突。</small>
+      <small>勾选「自动发布」后，新增和更新的笔记会直接上线；否则只写入草稿。遇到冲突会跳过，点击「预览导入」可对照当前来源解决冲突。</small>
       {job && <>
         <p>下次 {new Date(job.nextRun).toLocaleString()} {job.lastRun && ' · 上次 '+new Date(job.lastRun).toLocaleString()}</p>
         <p>{job.result}</p>

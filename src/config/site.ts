@@ -202,6 +202,14 @@ export const NAV_GROUPS: NavGroupConfig[] = [
         },
       },
       {
+        href: '/organization/graph',
+        label: { en: 'Knowledge Graph', zh: '知识图谱' },
+        description: {
+          en: 'Explore citation links and backlinks between articles and attachments.',
+          zh: '以图谱方式浏览文章与附件之间的引用和反向链接关系。',
+        },
+      },
+      {
         href: '/news',
         label: { en: 'Blog & Newsroom', zh: '博客与动态' },
         description: {

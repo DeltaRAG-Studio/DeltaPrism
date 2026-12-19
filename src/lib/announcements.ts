@@ -29,3 +29,22 @@ export function announcementVisible(doc: { active?: boolean | null; publishedAt?
   if (!doc.publishedAt) return true
   return Date.parse(doc.publishedAt) <= now.getTime()
 }
+
+export const DISMISSED_ANNOUNCEMENTS_KEY = 'delta.dismissed-announcements'
+const MAX_DISMISSED = 200
+
+export function parseDismissedAnnouncements(raw: string | null): number[] {
+  if (!raw) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    const ids = parsed.filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0)
+    return [...new Set(ids)].slice(-MAX_DISMISSED)
+  } catch {
+    return []
+  }
+}
+
+export function serializeDismissedAnnouncements(ids: Iterable<number>): string {
+  return JSON.stringify([...new Set(ids)].slice(-MAX_DISMISSED))
+}

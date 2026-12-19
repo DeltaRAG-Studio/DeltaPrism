@@ -13,6 +13,8 @@ export interface VaultItem {
   slug?: string
   mime?: string
   alt?: string
+  filename?: string
+  size?: number
 }
 export interface VaultReference {
   from: number
@@ -29,9 +31,17 @@ function decode(s: string) {
 function normalize(s: string) {
   return s.trim().normalize('NFC').replace(/\.md$/i,'').toLowerCase()
 }
+function urlKey(value: string) {
+  let path = value.trim()
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) {
+    try { path = new URL(path).pathname } catch { /* keep original */ }
+  }
+  return decode(path.split(/[?#]/, 1)[0]).replace(/^\/+/, '')
+}
 export function vaultIndex(items: VaultItem[]) {
   const paths = new Map<string,VaultItem|null>()
   const names = new Map<string,VaultItem|null>()
+  const urls = new Map<string,VaultItem|null>()
   function add(map: typeof paths, key: string, item: VaultItem) {
     const k = normalize(key)
     if (k) map.set(k, map.has(k) && map.get(k) !== item ? null : item)
@@ -41,6 +51,7 @@ export function vaultIndex(items: VaultItem[]) {
     const parts = item.path.split('/')
     for (let i=0;i<parts.length;i++) add(names,parts.slice(i).join('/'),item)
     for (const name of item.aliases) add(names,name,item)
+    if (item.url) add(urls,urlKey(item.url),item)
   }
   return (source:string, target:string) => {
     const [file] = target.split('#',2).map(decode)
@@ -54,11 +65,13 @@ export function vaultIndex(items: VaultItem[]) {
     const relative = normalize(local.join('/'))
     const keys = file.includes('/') ? [direct,relative] : [relative,direct]
     for (const key of keys) if (paths.has(key)) return paths.get(key)
-    return names.get(direct)
+    const byName = names.get(direct)
+    if (byName !== undefined) return byName
+    return urls.get(normalize(urlKey(file)))
   }
 }
 
-export function references(source:string) {
+export function references(source:string, options:{rootRelative?:boolean}={}) {
   const refs:VaultReference[] = []
   if (!source.includes('[')) return refs
   visit(parser.parse(source), node => {
@@ -66,7 +79,11 @@ export function references(source:string) {
     const end = node.position?.end.offset
     if (start == null || end == null) return
     if (node.type==='link' || node.type==='image') {
-      if (!/^(?:[a-z]+:|\/)/i.test(node.url)) refs.push({
+      // Site-relative URLs are only resolved for public rendering; vault imports
+      // keep treating them as ordinary external links.
+      const external = /^[a-z][a-z0-9+.-]*:/i.test(node.url) || node.url.startsWith('//')
+      const siteRelative = node.url.startsWith('/')
+      if (!external && (options.rootRelative || !siteRelative)) refs.push({
         from:start,to:end,target:node.url,embed:node.type==='image',
         label:node.type==='image' ? node.alt || '' : plain(node),
       })
@@ -90,7 +107,7 @@ function plain(node:RootContent):string {
 export function resolveMarkdown(source:string, current:string, resolve:ReturnType<typeof vaultIndex>,
   onLink:(item:VaultItem, url:string, embed:boolean)=>void) {
   let output='', cursor=0
-  for (const ref of references(source)) {
+  for (const ref of references(source,{rootRelative:true})) {
     const item = resolve(current,ref.target)
     if (!item) continue
     const [file,fragment] = ref.target.split('#',2)
@@ -104,6 +121,37 @@ export function resolveMarkdown(source:string, current:string, resolve:ReturnTyp
     cursor = ref.to
   }
   return output + source.slice(cursor)
+}
+
+// Plain-text context around a reference, used for linked mentions in backlinks.
+export function mention(source:string, from:number, to:number, max=160) {
+  const before = source.slice(0,from)
+  const after = source.slice(to)
+  const lineStart = before.lastIndexOf('\n') + 1
+  const isList = /^\s*(?:[-*+]|\d+[.)])\s+/.test(before.slice(lineStart))
+  let start:number
+  let end:number
+  if (isList) {
+    start = lineStart
+    const next = after.indexOf('\n')
+    end = next >= 0 ? next : after.length
+  } else {
+    const cut = Math.max(before.lastIndexOf('\n\n'),before.lastIndexOf('\n#'))
+    start = cut < 0 ? 0 : cut + (before.startsWith('\n\n',cut) ? 2 : 1)
+    const next = after.search(/\n\s*\n|\n#{1,6}\s/)
+    end = next >= 0 ? next : after.length
+  }
+  const paragraph = before.slice(start) + source.slice(from,to) + after.slice(0,end)
+  const text = paragraph
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/,'')
+    .replace(/!?\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2')
+    .replace(/!?\[\[([^\]]+)\]\]/g,'$1')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/[`*_~>#]/g,'')
+    .replace(/\s+/g,' ')
+    .trim()
+  return text.length > max ? text.slice(0,max - 1).trimEnd() + '…' : text
 }
 
 // Use plain text for note previews so cyclic embeds cannot recurse.

@@ -7,3 +7,6 @@
 .dp-desk-grid a:is(:hover,:focus-visible) { background:var(--theme-elevation-50); }
 .dp-desk-grid strong { margin-top:.6rem; font-size:1.05rem; font-weight:550; }
 .dp-desk-grid small { color:var(--theme-elevation-650); line-height:1.55; }
+.dp-mcp-info { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; margin-top:1rem; padding:.85rem 1rem; border:1px dashed var(--theme-elevation-200); border-radius:10px; font-size:12px; line-height:1.7; color:var(--theme-elevation-650); }
+.dp-mcp-info strong { color:var(--theme-text); font-weight:550; }
+.dp-mcp-info code { padding:1px 5px; border-radius:4px; background:var(--theme-elevation-100); color:var(--theme-text); overflow-wrap:anywhere; }

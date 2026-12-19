@@ -19,7 +19,12 @@ function localized<T>(value: T): Partial<Record<Locale, T>> {
 export const cms = cache(async () => process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('build:build@') ? getPayload({ config }) : null)
 export const settings = cache(async (): Promise<Partial<SiteSetting>> => {
   const client = await cms()
-  return client ? client.findGlobal({ slug: 'site-settings', depth: 0 }) : {}
+  if (!client) return {}
+  const doc = await client.findGlobal({ slug: 'site-settings', depth: 0 })
+  // Invite codes are staff-only; never forward them into public client props.
+  const publicSettings = { ...doc } as Partial<SiteSetting> & { registrationInviteCode?: unknown }
+  delete publicSettings.registrationInviteCode
+  return publicSettings
 })
 
 function profile(person: Member) {

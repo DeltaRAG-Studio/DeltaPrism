@@ -26,7 +26,7 @@ async function find(client:Payload,owner:number) {
 function info(job?:VaultJob):Schedule|null {
   if (!job) return null
   return {repo:job.repo,ref:job.ref || '',folder:job.folder || '',minutes:job.minutes,
-    allowMedia:!!job.allowMedia,privateRepo:!!job.credential,nextRun:job.nextRun,
+    allowMedia:!!job.allowMedia,autoPublish:!!job.autoPublish,privateRepo:!!job.credential,nextRun:job.nextRun,
     result:job.result || '',lastRun:job.lastRun || ''}
 }
 export async function useSaved(client:Payload,owner:number,form:FormData) {
@@ -56,7 +56,7 @@ export async function schedule(client:Payload,owner:number,action:string,form:Fo
   await useSaved(client,owner,form)
   const credential=seal(String(form.get('credential') || '').trim(),owner,repo)
   const data={owner,repo,folder,ref,minutes,credential,allowMedia:form.get('allowMedia')==='yes',
-    nextRun:minutesFromNow(minutes),lastRun:null,result:'等待首次同步'}
+    autoPublish:form.get('autoPublish')==='yes',nextRun:minutesFromNow(minutes),lastRun:null,result:'等待首次同步'}
   const saved=job ? await client.update({collection:'vault-jobs',id:job.id,data,depth:0,showHiddenFields:true})
     : await client.create({collection:'vault-jobs',data,depth:0,showHiddenFields:true})
   return info({...saved,credential})
@@ -72,10 +72,10 @@ async function execute(client:Payload,job:VaultJob) {
     form.set('folder',job.folder || '')
     form.set('ref',job.ref || '')
     form.set('credential',unseal(job.credential || '',owner,job.repo))
-    const {plan,apply}=await planVault(client,await source(form))
+    const {plan,apply}=await planVault(client,await source(form),{publish:!!job.autoPublish})
     const conflicts=[...plan.notes,...plan.assets].filter(x=>x.change==='conflict')
     const saved=await apply(plan.token,{},!!job.allowMedia)
-    result=`草稿 ${saved.notes} · 附件 ${saved.assets} · 冲突 ${conflicts.length}`
+    result=`${job.autoPublish?'已发布':'草稿'} ${saved.notes} · 附件 ${saved.assets} · 冲突 ${conflicts.length}`
     if (conflicts.length) result+=' · '+conflicts.slice(0,6).map(x=>x.path).join('、')
     if (!job.allowMedia && plan.assets.length) result+=' · 已关闭附件同步'
   } catch(e) {result=e instanceof VaultError ? '失败 · '+e.message : '同步中断，请重新预览'}

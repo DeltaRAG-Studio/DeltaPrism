@@ -4,6 +4,7 @@ export interface EmailBrand {
   name: string
   url: string
   host: string
+  logo: string
   accent: string
   darkAccent: string
   font: string
@@ -36,12 +37,27 @@ export interface RenderedEmail {
 interface BrandSettings {
   organization?: string | null
   title?: string | null
+  logo?: string | null
+  icon?: string | null
   lightAccent?: string | null
   darkAccent?: string | null
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
 const text = (value: string | null | undefined) => (typeof value === 'string' ? value.trim() : '')
+
+function absoluteAsset(value: string | null | undefined, baseUrl: string, fallback: string) {
+  const root = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/'
+  try {
+    const resolved = new URL(text(value) || fallback, root)
+    if (resolved.protocol === 'http:' || resolved.protocol === 'https:') return resolved.href
+  } catch {}
+  try {
+    return new URL(fallback, root).href
+  } catch {
+    return fallback
+  }
+}
 
 export function emailBrand(settings: BrandSettings | null | undefined, baseUrl: string): EmailBrand {
   const name = text(settings?.organization) || text(settings?.title) || siteBrand.name
@@ -54,6 +70,7 @@ export function emailBrand(settings: BrandSettings | null | undefined, baseUrl: 
     name,
     url,
     host,
+    logo: absoluteAsset(settings?.logo || settings?.icon, url, siteBrand.logo),
     accent: HEX.test(settings?.lightAccent ?? '') ? settings!.lightAccent! : siteBrand.light.accent,
     darkAccent: HEX.test(settings?.darkAccent ?? '') ? settings!.darkAccent! : siteBrand.dark.accent,
     font: siteBrand.font.replace(/"/g, "'"),
@@ -92,13 +109,13 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
   const action = options.action
   const unsubscribe = options.unsubscribe
 
-  const lines = [options.title, '']
+  const lines = [brand.name, '', options.title, '']
   for (const paragraph of paragraphs) lines.push(paragraph, '')
   if (action) lines.push(`${action.label}: ${action.url}`, '')
   if (options.footnote) lines.push(options.footnote, '')
   lines.push('—', options.reason)
   if (unsubscribe) lines.push(`${unsubscribe.label}: ${unsubscribe.url}`)
-  lines.push(brand.url)
+  lines.push(`${brand.name} · ${brand.url}`)
   const plain = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()
 
   const paragraphHtml = paragraphs
@@ -133,6 +150,16 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
     ? `<p class="email-muted" style="margin:22px 0 0;padding-top:18px;border-top:1px solid #edf0f5;font-family:${brand.font};font-size:13px;line-height:1.7;color:#667085;">${multiline(options.footnote)}</p>`
     : ''
 
+  const unsubscribeHtml = unsubscribe
+    ? `<table role="presentation" class="email-unsubscribe" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;border-collapse:separate;">
+            <tr>
+              <td align="left">
+                <a href="${escapeHtml(unsubscribe.url)}" target="_blank" rel="noopener" class="email-unsubscribe-link" style="display:inline-block;padding:10px 20px;font-family:${brand.font};font-size:13px;font-weight:600;line-height:1.25;color:#475467;text-decoration:none;border:1px solid #d0d5dd;border-radius:8px;background-color:#ffffff;">${escapeHtml(unsubscribe.label)}</a>
+              </td>
+            </tr>
+          </table>`
+    : ''
+
   const html = `<!DOCTYPE html>
 <html lang="${lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -151,10 +178,12 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
       .email-text { color:#cbd5e1 !important; }
       .email-muted { color:#94a3b8 !important; border-color:#1f2a3a !important; }
       .email-brand { color:#f8fafc !important; }
-      .email-host { color:#64748b !important; }
+      .email-host, .email-host a { color:#64748b !important; }
+      .email-logo-wrap { background-color:#ffffff !important; border-color:#1f2a3a !important; }
       .email-eyebrow { color:${brand.darkAccent} !important; }
       .email-panel { background-color:#0f172a !important; border-color:#1e293b !important; color:#94a3b8 !important; }
       .email-panel a { color:${brand.darkAccent} !important; }
+      .email-unsubscribe-link { background-color:#0f172a !important; border-color:#334155 !important; color:#cbd5e1 !important; }
       .email-footer, .email-footer a { color:#64748b !important; }
     }
     @media only screen and (max-width: 620px) {
@@ -180,10 +209,21 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
             <td class="email-px" style="padding:26px 34px 0 34px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td class="email-brand" style="font-family:${brand.font};font-size:15px;font-weight:700;color:#101828;letter-spacing:.01em;">
-                    <span class="email-dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${brand.accent};vertical-align:middle;margin-right:8px;"></span>${escapeHtml(brand.name)}
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:10px;">
+                          <span class="email-logo-wrap" style="display:inline-block;padding:5px 7px;background-color:#ffffff;border:1px solid #e4e8f0;border-radius:8px;line-height:0;">
+                            <img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.name)}" height="24" class="email-logo" style="display:block;height:24px;width:auto;max-width:150px;border:0;outline:none;text-decoration:none;" />
+                          </span>
+                        </td>
+                        <td class="email-brand" style="vertical-align:middle;font-family:${brand.font};font-size:15px;font-weight:700;color:#101828;letter-spacing:.01em;">${escapeHtml(brand.name)}</td>
+                      </tr>
+                    </table>
                   </td>
-                  <td class="email-host" align="right" style="font-family:${brand.font};font-size:12px;color:#98a2b3;">${escapeHtml(brand.host)}</td>
+                  <td class="email-host" align="right" style="vertical-align:middle;font-family:${brand.font};font-size:12px;color:#98a2b3;">
+                    <a href="${escapeHtml(brand.url)}" class="email-host-link" target="_blank" rel="noopener" style="color:#98a2b3;text-decoration:none;">${escapeHtml(brand.host)}</a>
+                  </td>
                 </tr>
               </table>
             </td>
@@ -196,6 +236,7 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
               ${actionHtml}
               ${fallbackHtml}
               ${footnoteHtml}
+              ${unsubscribeHtml}
             </td>
           </tr>
         </table>
@@ -204,7 +245,7 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
             <td class="email-footer" style="padding:18px 12px 0;text-align:center;font-family:${brand.font};font-size:12px;line-height:1.75;color:#8a94a6;">
               <p style="margin:0 0 6px;">${escapeHtml(options.reason)}</p>
               <p style="margin:0;">
-                <a href="${escapeHtml(brand.url)}" class="email-footer-link" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(brand.name)}</a>${unsubscribe ? ` · <a href="${escapeHtml(unsubscribe.url)}" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(unsubscribe.label)}</a>` : ''}
+                <a href="${escapeHtml(brand.url)}" class="email-footer-link" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(brand.name)}</a> · <a href="${escapeHtml(brand.url)}" target="_blank" rel="noopener" style="color:#5b6475;text-decoration:underline;">${escapeHtml(brand.url)}</a>
               </p>
             </td>
           </tr>
@@ -218,36 +259,39 @@ export function renderEmail(brand: EmailBrand, options: EmailOptions): { html: s
   return { html, text: plain }
 }
 
-export function confirmSubscriptionEmail(
+export function welcomeSubscriptionEmail(
   brand: EmailBrand,
-  input: { locale: 'zh' | 'en'; url: string },
+  input: {
+    locale: 'zh' | 'en'
+    url: string
+    unsubscribeLabel: string
+    unsubscribeUrl: string
+  },
 ): RenderedEmail {
   const zh = input.locale === 'zh'
-  const subject = zh ? '确认邮件订阅' : 'Confirm your subscription'
   return {
-    subject,
+    subject: zh ? `订阅成功 · ${brand.name}` : `You're subscribed to ${brand.name}`,
     ...renderEmail(brand, {
       locale: input.locale,
-      preheader: zh ? '点击邮件中的按钮，完成订阅确认。' : 'Click the button in this email to confirm your subscription.',
+      preheader: zh ? `你已成功订阅 ${brand.name} 的邮件更新。` : `You are now subscribed to updates from ${brand.name}.`,
       eyebrow: zh ? '邮件订阅' : 'Email subscription',
-      title: zh ? '确认你的订阅' : 'Confirm your subscription',
+      title: zh ? '你已成功订阅' : 'You are subscribed',
       paragraphs: zh
         ? [
-            `你正在订阅「${brand.name}」的邮件更新。请点击下方按钮，在 24 小时内完成确认。`,
-            '确认成功后，你会收到最新文章、研究进展与重要公告。',
+            `你已成功订阅「${brand.name}」的邮件更新，无需额外确认。`,
+            '之后有新文章或重要更新时，我们会发送到你的邮箱。你可以随时点击邮件中的“退订”按钮取消订阅。',
           ]
         : [
-            `You are subscribing to updates from ${brand.name}. Click the button below within 24 hours to confirm.`,
-            'Once confirmed, you will receive new articles, research notes and important announcements.',
+            `You are now subscribed to updates from ${brand.name}. No further confirmation is needed.`,
+            'We will email you when new articles or important updates are published. You can unsubscribe at any time with the button in our emails.',
           ],
-      action: { label: zh ? '确认订阅' : 'Confirm subscription', url: input.url },
-      linkHint: zh ? '按钮无法点击？请复制以下链接到浏览器打开：' : 'If the button does not work, copy this link into your browser:',
-      footnote: zh
-        ? '如果你没有发起这次订阅，可以忽略这封邮件，不会收到后续推送。'
-        : 'If you did not request this subscription, you can ignore this email.',
+      action: { label: zh ? '访问网站' : 'Visit website', url: input.url },
+      linkHint: zh ? '也可以复制以下链接到浏览器打开：' : 'Or open this link in your browser:',
+      footnote: zh ? '你的订阅已立即生效。' : 'Your subscription is active immediately.',
       reason: zh
-        ? `你收到这封邮件，是因为有人使用此邮箱提交了订阅 ${brand.name} 的请求。`
-        : `You received this email because someone requested a subscription to ${brand.name} with this address.`,
+        ? `你收到这封邮件，是因为你订阅了 ${brand.name} 的邮件更新。`
+        : `You received this email because you subscribed to updates from ${brand.name}.`,
+      unsubscribe: { label: input.unsubscribeLabel, url: input.unsubscribeUrl },
     }),
   }
 }

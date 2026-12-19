@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { announcementHref, announcementTitle, announcementVisible, visibleAnnouncements } from '../../src/lib/announcements'
+import {
+  announcementHref,
+  announcementTitle,
+  announcementVisible,
+  parseDismissedAnnouncements,
+  serializeDismissedAnnouncements,
+  visibleAnnouncements,
+} from '../../src/lib/announcements'
 
 test('only active announcements that have reached their publish time are public', () => {
   const now = new Date('2026-12-19T12:00:00.000Z')
@@ -26,4 +33,12 @@ test('announcement titles fall back across locale, language and any saved transl
   expect(announcementTitle({ en: 'Launch', 'zh-CN': '上线' }, 'zh-TW')).toBe('上线')
   expect(announcementTitle({ 'zh-CN': '上线' }, 'en')).toBe('上线')
   expect(announcementTitle({ ja: '公開' }, 'de')).toBe('公開')
+})
+
+test('dismissed announcement ids round-trip through storage safely', () => {
+  expect(parseDismissedAnnouncements(null)).toEqual([])
+  expect(parseDismissedAnnouncements('not json')).toEqual([])
+  expect(parseDismissedAnnouncements('{"id":1}')).toEqual([])
+  expect(parseDismissedAnnouncements('[1,"2",-3,0,1.5,2,1]')).toEqual([1, 2])
+  expect(parseDismissedAnnouncements(serializeDismissedAnnouncements([3, 1, 3]))).toEqual([3, 1])
 })

@@ -4,6 +4,7 @@ export interface MemberRegistrationInput {
   name: string
   email: string
   password: string
+  inviteCode: string
 }
 
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
@@ -18,5 +19,15 @@ export function normalizeMemberRegistration(
   if (email.length > 254 || !emailPattern.test(email)) return { ok: false, error: 'invalid_email' }
   const password = typeof raw.password === 'string' ? raw.password : ''
   if (password.length < 8 || password.length > 128) return { ok: false, error: 'weak_password' }
-  return { ok: true, value: { name, email, password } }
+  const inviteCode = typeof raw.inviteCode === 'string' ? raw.inviteCode.trim() : ''
+  return { ok: true, value: { name, email, password, inviteCode } }
+}
+
+export function parseInviteCodes(value: string | null | undefined) {
+  return [...new Set((value ?? '').split(/[\n,;]+/).map(code => code.trim()).filter(Boolean))]
+}
+
+export function inviteCodeAccepted(input: string, configured: string | null | undefined) {
+  const code = input.trim()
+  return Boolean(code) && parseInviteCodes(configured).includes(code)
 }

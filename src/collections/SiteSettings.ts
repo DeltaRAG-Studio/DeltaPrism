@@ -1,7 +1,7 @@
 import { missingSettings } from '../config/deltropy-settings'
 import { demo, siteUrl, validPublicUrl } from '../lib/preset'
 import { DELTROPY_SEARCH_DESCRIPTION } from '../lib/site-metadata'
-import { staff } from '../lib/access'
+import { isStaffUser, staff } from '../lib/access'
 import type { Field, GlobalConfig } from 'payload'
 import { ENABLED_NAV_GROUPS, SITE_CONFIG } from '../config/site'
 
@@ -90,6 +90,13 @@ export const SiteSettings: GlobalConfig = {
     { label: '成员', fields: [
       { name: 'allowMemberRegistration', type: 'checkbox', label: '允许新成员注册', defaultValue: false,
         admin: { description: '开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。' } },
+      { name: 'requireRegistrationInvite', type: 'checkbox', label: '注册需要邀请码', defaultValue: false,
+        admin: { description: '开启后，注册成员时必须填写正确的邀请码。' } },
+      { name: 'registrationInviteCode', type: 'textarea', label: '注册邀请码', maxLength: 500,
+        access: { read: ({ req }) => isStaffUser(req.user), update: ({ req }) => isStaffUser(req.user) },
+        admin: { description: '开启“注册需要邀请码”后生效。可填写一个或多个邀请码，用逗号或换行分隔；留空时无法完成注册。' } },
+      { name: 'requireRegistrationApproval', type: 'checkbox', label: '管理员审批注册请求', defaultValue: false,
+        admin: { description: '开启后，新注册账号进入待审批状态；管理员在“后台账号”中将审批状态改为“已通过”后才能登录。' } },
     ] },
     { label: '页脚与联系', fields: [
       { type: 'email', name: 'email', label: '联系邮箱', defaultValue: demo ? SITE_CONFIG.email : undefined },

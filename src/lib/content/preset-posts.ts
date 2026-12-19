@@ -1,7 +1,7 @@
 import type { EditorialPost } from './posts'
 import { BLOG_CATEGORIES } from '@/config/site'
 
-export const EDITORIAL_POSTS: EditorialPost[] = [
+const PRESET_POSTS: EditorialPost[] = [
   {
     slug: 'introducing-deltropy-and-deltaprism',
     category: 'organization',
@@ -210,6 +210,103 @@ export const EDITORIAL_POSTS: EditorialPost[] = [
     ],
   },
 ]
+
+interface PresetExpansion {
+  heading: { en: string; zh: string }
+  body: { en: string; zh: string }
+  links: Array<{ slug: string; en: string; zh: string }>
+}
+
+// Curated Markdown expansions with [[wikilinks]] so the Deltropy preset ships
+// with a connected citation graph and working backlinks out of the box.
+const PRESET_EXPANSIONS: Record<string, PresetExpansion> = {
+  'introducing-deltropy-and-deltaprism': {
+    heading: { en: 'From notes to a living knowledge graph', zh: '从笔记到活的知识图谱' },
+    body: {
+      en: 'Every article in DeltaPrism can reference other articles and attachments with `[[wikilinks]]` just like an Obsidian note. Referenced articles automatically list backlinks with the surrounding context, and the full citation network is available as a knowledge graph under the Organization tab. You can also export all articles as an Obsidian vault, write locally, and let scheduled Git sync pull and publish updates.',
+      zh: '在 DeltaPrism 中，每篇文章都可以像 Obsidian 笔记一样用 `[[笔记名]]` 引用其他文章与附件。被引用的文章会在文末自动列出带上下文的反向链接，完整的引用网络也可以在「组织 → 知识图谱」中以交互图谱查看。你还可以把全部文章导出为 Obsidian Vault，在本地写作后通过 Git 定时同步自动拉取并发布。',
+    },
+    links: [
+      { slug: 'deltarag-studio-and-cli', en: 'Working with DeltaRAG Studio and DeltaRAG-CLI', zh: '用 DeltaRAG Studio 审阅文档，用 DeltaRAG-CLI 自动同步' },
+      { slug: 'citation-drift-across-revisions', en: '96.44% Citation Drift across revisions', zh: '96.44% 的引用漂移：文档修订后旧索引为何失效' },
+      { slug: 'point-in-time-retrieval-snapshots', en: 'Bi-temporal knowledge and point-in-time retrieval', zh: '双时态知识检索：在指定日期精准回溯' },
+      { slug: 'region-level-multimodal-citations', en: 'Region-level multimodal citations with Docling crops', zh: 'Docling 区域裁切与多模态证据定位' },
+      { slug: 'report-stage0', en: 'Stage 0 · Initial performance benchmark', zh: 'Stage 0 · 初始性能基准' },
+      { slug: 'report-exp3', en: 'Exp 03 · Region retrieval', zh: 'Exp 03 · 图文区域检索' },
+      { slug: 'report-exp9', en: 'Exp 09 · Citation drift', zh: 'Exp 09 · 引用位置漂移' },
+      { slug: 'report-exp10', en: 'Exp 10 · Historical snapshots', zh: 'Exp 10 · 历史快照检索' },
+    ],
+  },
+  'deltarag-studio-and-cli': {
+    heading: { en: 'Local notes and automatic publishing', zh: '本地笔记与自动发布' },
+    body: {
+      en: 'To keep articles, research notes and attachments in one local repository, export the Obsidian Vault from the console and enable scheduled Git sync: write in Obsidian, push the repository, and DeltaPrism pulls, updates and publishes automatically. Studio runs and point-in-time queries are documented in [[report-exp10|Exp 10 · Historical snapshots]] and [[report-exp3|Exp 03 · Region retrieval]].',
+      zh: '如果希望把文章、研究笔记与附件放在同一个本地仓库中维护，可以在后台导出 Obsidian Vault 并开启 Git 定时同步：在 Obsidian 中写作、推送仓库后，DeltaPrism 会自动拉取、更新并发布。运行细节与历史快照查询可继续阅读 [[report-exp10|Exp 10 · 历史快照检索]] 与 [[report-exp3|Exp 03 · 图文区域检索]]。',
+    },
+    links: [
+      { slug: 'introducing-deltropy-and-deltaprism', en: 'Introducing Deltropy & DeltaPrism', zh: '正式介绍 Deltropy 与 DeltaPrism' },
+      { slug: 'report-stage0', en: 'Stage 0 · Initial performance benchmark', zh: 'Stage 0 · 初始性能基准' },
+      { slug: 'report-exp3', en: 'Exp 03 · Region retrieval', zh: 'Exp 03 · 图文区域检索' },
+      { slug: 'report-exp10', en: 'Exp 10 · Historical snapshots', zh: 'Exp 10 · 历史快照检索' },
+    ],
+  },
+  'citation-drift-across-revisions': {
+    heading: { en: 'Where the numbers come from', zh: '数据来源与延伸阅读' },
+    body: {
+      en: 'The full protocol, corpus breakdown and ablations are in [[report-exp9|Exp 09 · Citation drift]]. For revision navigation and point-in-time retrieval, continue with [[report-exp7|Exp 07 · Long documents]] and [[report-exp10|Exp 10 · Historical snapshots]].',
+      zh: '完整实验记录、语料构成与消融结果见 [[report-exp9|Exp 09 · 引用位置漂移]]；关于修订后的目录导航与历史版本回溯，可继续阅读 [[report-exp7|Exp 07 · 长文档修订]] 与 [[report-exp10|Exp 10 · 历史快照检索]]。',
+    },
+    links: [
+      { slug: 'introducing-deltropy-and-deltaprism', en: 'Introducing Deltropy & DeltaPrism', zh: '正式介绍 Deltropy 与 DeltaPrism' },
+      { slug: 'report-exp7', en: 'Exp 07 · Long documents and structural changes', zh: 'Exp 07 · 长文档修订与目录差分' },
+      { slug: 'report-exp9', en: 'Exp 09 · Citation drift', zh: 'Exp 09 · 引用位置漂移' },
+      { slug: 'report-exp10', en: 'Exp 10 · Historical snapshots', zh: 'Exp 10 · 历史快照检索' },
+    ],
+  },
+  'point-in-time-retrieval-snapshots': {
+    heading: { en: 'Replays and timeline navigation', zh: '逐题回放与时间线导航' },
+    body: {
+      en: 'Implementation details and per-question replays are in [[report-exp10|Exp 10 · Historical snapshots]]; see [[report-exp5|Exp 05 · Revision navigation]] and [[report-exp9|Exp 09 · Citation drift]] for timeline navigation and citation drift.',
+      zh: '实现细节与逐题回放数据见 [[report-exp10|Exp 10 · 历史快照检索]]；时间线导航与引用漂移分别参见 [[report-exp5|Exp 05 · 跨版本目录导航]] 与 [[report-exp9|Exp 09 · 引用位置漂移]]。',
+    },
+    links: [
+      { slug: 'introducing-deltropy-and-deltaprism', en: 'Introducing Deltropy & DeltaPrism', zh: '正式介绍 Deltropy 与 DeltaPrism' },
+      { slug: 'report-exp5', en: 'Exp 05 · Revision navigation', zh: 'Exp 05 · 跨版本目录导航' },
+      { slug: 'report-exp9', en: 'Exp 09 · Citation drift', zh: 'Exp 09 · 引用位置漂移' },
+      { slug: 'report-exp10', en: 'Exp 10 · Historical snapshots', zh: 'Exp 10 · 历史快照检索' },
+    ],
+  },
+  'region-level-multimodal-citations': {
+    heading: { en: 'Full experiment and retrieval baselines', zh: '完整实验与检索基线' },
+    body: {
+      en: 'The full experiment and region reranking results are in [[report-exp3|Exp 03 · Region retrieval]]; continue with [[report-exp8|Exp 08 · Two-stage retrieval]] and [[report-exp4|Exp 04 · Full-corpus benchmark]].',
+      zh: '完整实验与区域重排结果见 [[report-exp3|Exp 03 · 图文区域检索]]；两阶段检索与全语料基准可继续阅读 [[report-exp8|Exp 08 · 两阶段检索]] 与 [[report-exp4|Exp 04 · 全语料检索基准]]。',
+    },
+    links: [
+      { slug: 'introducing-deltropy-and-deltaprism', en: 'Introducing Deltropy & DeltaPrism', zh: '正式介绍 Deltropy 与 DeltaPrism' },
+      { slug: 'report-exp3', en: 'Exp 03 · Region retrieval', zh: 'Exp 03 · 图文区域检索' },
+      { slug: 'report-exp4', en: 'Exp 04 · Full-corpus retrieval benchmark', zh: 'Exp 04 · 全语料检索基准' },
+      { slug: 'report-exp8', en: 'Exp 08 · Two-stage retrieval', zh: 'Exp 08 · 两阶段检索与目录重排' },
+    ],
+  },
+}
+
+function buildPresetMarkdown(post: EditorialPost, expansion: PresetExpansion): Partial<Record<'en' | 'zh-CN', string>> {
+  const build = (lang: 'en' | 'zh') => {
+    const sections = post.sections
+      .map(section => `## ${section.heading[lang]}\n\n${section.paragraphs[lang].join('\n\n')}`)
+      .join('\n\n')
+    const relatedHeading = lang === 'zh' ? '相关阅读' : 'Related reading'
+    const links = expansion.links.map(link => `- [[${link.slug}|${link[lang]}]]`).join('\n')
+    return `${sections}\n\n## ${expansion.heading[lang]}\n\n${expansion.body[lang]}\n\n## ${relatedHeading}\n\n${links}\n`
+  }
+  return { en: build('en'), 'zh-CN': build('zh') }
+}
+
+export const EDITORIAL_POSTS: EditorialPost[] = PRESET_POSTS.map(post => {
+  const expansion = PRESET_EXPANSIONS[post.slug]
+  return expansion ? { ...post, markdown: buildPresetMarkdown(post, expansion) } : post
+})
 
 export function getAllEditorialPosts(): EditorialPost[] {
   return EDITORIAL_POSTS.filter((p) => {

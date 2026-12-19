@@ -6,7 +6,7 @@ const manage: Access = ({ req }) => req.user?.role === 'admin' || req.user?.id =
 export const MailSettings: GlobalConfig = {
   slug: 'mail-settings',
   label: '邮件推送 · SMTP',
-  admin: { group: '网站管理', description: '保存并启用后发送订阅确认邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。' },
+  admin: { group: '网站管理', description: '保存并启用后发送订阅成功通知与文章推送邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。' },
   access: { read: manage, update: manage },
   fields: [
     { type: 'checkbox', name: 'enabled', label: '启用邮件订阅' },

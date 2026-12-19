@@ -31,8 +31,19 @@ export function useOptions() {
       const filtered = items.filter(i =>
         (!newsroom || !['/news','/news?category=organization'].includes(i.href)) &&
         (!s.hideAdminEntry || !isAdminLink(i.href)))
-      if (group.id === 'organization' && !s.links?.some(item=>item.href==='/organization/members')) {
-        filtered.splice(1,0,{href:'/organization/members',label:{en:'Members',zh:'成员'},description:{en:'',zh:''}})
+      if (group.id === 'organization') {
+        const shortcuts = [
+          { href: '/organization/members', label: { en: 'Members', zh: '成员' }, description: { en: '', zh: '' } },
+          { href: '/organization/graph', label: { en: 'Knowledge Graph', zh: '知识图谱' }, description: { en: '', zh: '' } },
+        ]
+        let index = 1
+        for (const shortcut of shortcuts) {
+          if (!s.links?.some(item => item.href === shortcut.href) && !filtered.some(item => item.href === shortcut.href)) {
+            filtered.splice(Math.min(index, filtered.length), 0, shortcut)
+          }
+          const at = filtered.findIndex(item => item.href === shortcut.href)
+          if (at >= 0) index = at + 1
+        }
       }
       if (filtered.length) result.push({ ...group, items: filtered })
     }

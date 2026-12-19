@@ -1,15 +1,26 @@
 'use client'
 
 import { VaultEmbed, noteAnchors } from './vault-render'
+import { FileCard } from './file-preview'
+import { findAsset, isNonMediaFile } from '@/lib/content/vault-files'
 import type { EditorialPost } from '@/lib/content/posts'
 import Markdown from 'react-markdown'
 import gfm from 'remark-gfm'
 import math from 'remark-math'
 import katex from 'rehype-katex'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useSite } from '../theme-provider'
 import 'katex/dist/katex.min.css'
 import './markdown.css'
+
+function textOf(children: ReactNode): string {
+  if (typeof children === 'string' || typeof children === 'number') return String(children)
+  if (Array.isArray(children)) return children.map(textOf).join('')
+  if (children && typeof children === 'object' && 'props' in children) {
+    return textOf((children as { props?: { children?: ReactNode } }).props?.children)
+  }
+  return ''
+}
 
 let serial = 0
 function Diagram({ source }: { source: string }) {
@@ -48,6 +59,17 @@ export function MarkdownArticle({ source, embeds }: { source: string; embeds?:Ed
     <Markdown remarkPlugins={[gfm, math, noteAnchors]} rehypePlugins={[[katex,{ trust:false, maxSize: 20, maxExpand: 1000 }]]}
       components={{
         img({src,alt}) { return typeof src === 'string' && src ? <VaultEmbed src={src} alt={alt || ''} embeds={embeds}/> : alt },
+        a({href,children,...rest}) {
+          const { node: _node, ...props } = rest as typeof rest & { node?: unknown }
+          if (typeof href === 'string') {
+            const asset = findAsset(href, embeds)
+            if (asset && isNonMediaFile(asset.mime, asset.filename)) {
+              const label = textOf(children).trim()
+              return <FileCard asset={asset} label={label && label !== asset.filename ? label : undefined} />
+            }
+          }
+          return <a href={href} {...props}>{children}</a>
+        },
         code({ className, children }) {
           return className === 'language-mermaid'
             ? <Diagram source={String(children).trim()} />

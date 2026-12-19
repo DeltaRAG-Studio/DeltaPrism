@@ -12,6 +12,7 @@ export const VaultJobs:CollectionConfig={
     {name:'credential',type:'textarea',hidden:true,access:{read:()=>false}},
     {name:'minutes',type:'number',required:true,min:5},
     {name:'allowMedia',type:'checkbox',defaultValue:false},
+    {name:'autoPublish',type:'checkbox',defaultValue:false},
     {name:'nextRun',type:'date',index:true,required:true},
     {name:'lastRun',type:'date'},
     {name:'result',type:'textarea'},

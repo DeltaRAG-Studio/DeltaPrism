@@ -1,9 +1,9 @@
-import { randomBytes, createHash } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { mailer, removal } from '@/lib/mailer'
 import { siteUrl } from '@/lib/preset'
-import { confirmSubscriptionEmail, emailBrand } from '@/lib/email-template'
+import { emailBrand, welcomeSubscriptionEmail } from '@/lib/email-template'
 
 const digest = (token:string) => createHash('sha256').update(token).digest('hex')
 const failure = (error:string,status:number) => Response.json({error},{status})
@@ -19,20 +19,26 @@ export async function POST(request:Request) {
     const send = await mailer(client)
     if (!send) return failure('disabled',503)
     const {docs:[existing]} = await client.find({collection:'subscribers',where:{email:{equals:email}},limit:1})
-    if (existing?.active) return Response.json({ok:true})
-    if (existing?.requested && Date.now()-Date.parse(existing.requested)<60000) return failure('wait',429)
-    const token = randomBytes(32).toString('hex')
-    const data = {email,locale,active:false,token:digest(token),requested:new Date().toISOString()}
+    if (existing?.active) return Response.json({ok:true,already:true})
     const collection = 'subscribers'
-    if (existing) await client.update({collection,id:existing.id,data})
-    else await client.create({collection,data})
+    const data = {email,locale,active:true,token:null,requested:new Date().toISOString()}
+    const subscriber = existing
+      ? await client.update({collection,id:existing.id,data})
+      : await client.create({collection,data})
     const settings = await client.findGlobal({slug:'site-settings',depth:0})
     const base = siteUrl(settings)
     const zh = locale.startsWith('zh')
-    await send(email,confirmSubscriptionEmail(emailBrand(settings,base),{
-      locale: zh ? 'zh' : 'en',
-      url: base+'/api/subscribe?token='+token,
-    }))
+    const stop = base+'/api/subscribe?id='+subscriber.id+'&remove='+removal(subscriber.id,email)
+    try {
+      await send(email,welcomeSubscriptionEmail(emailBrand(settings,base),{
+        locale: zh ? 'zh' : 'en',
+        url: base,
+        unsubscribeLabel: zh ? '退订' : 'Unsubscribe',
+        unsubscribeUrl: stop,
+      }))
+    } catch {
+      client.logger.error('Welcome email delivery failed for subscriber '+subscriber.id)
+    }
     return Response.json({ok:true})
   } catch {
     return failure('delivery',503)
@@ -42,9 +48,10 @@ export async function POST(request:Request) {
 export async function GET(request:Request) {
   const query = new URL(request.url).searchParams
   const token = query.get('token')
-  const id = Number(query.get('id'))
+  const rawId = query.get('id')
+  const id = rawId !== null && /^\d+$/.test(rawId) ? Number(rawId) : NaN
   const invalid = new Response('链接无效或已过期 / Invalid or expired link',{status:400})
-  if (!token && !id) return invalid
+  if (!token && !(Number.isInteger(id) && id > 0)) return invalid
   const client = await getPayload({config})
   const collection = 'subscribers'
   const {docs:[sub]} = await client.find({collection,limit:1,

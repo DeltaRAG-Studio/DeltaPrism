@@ -38,3 +38,11 @@ test('preserve extra note fields and reject mismatched media',async()=>{
   expect(JSON.parse(data.vaultMeta)).toEqual({project:'Atlas'})
   await expect(uploadFile('a.png',Buffer.from('not PNG'))).rejects.toThrow()
 })
+test('notes use explicit frontmatter slugs or derive them from filenames',()=>{
+  const explicit=parseNote('Docs/Hello World.md',Buffer.from('---\nslug: My-Post\nproject: Atlas\n---\nBody'))
+  expect(explicit.data.slug).toBe('my-post')
+  expect(explicit.data.vaultMeta).toBe('{"project":"Atlas"}')
+  expect(parseNote('Posts/Hello World.md',Buffer.from('Body')).data.slug).toBe('hello-world')
+  expect(parseNote('笔记/中文.md',Buffer.from('Body')).data.slug).toMatch(/^note-[0-9a-f]{20}$/)
+  expect(parseNote('Posts/bad slug.md',Buffer.from('---\nslug: not valid!\n---\nBody')).data.slug).toBe('bad-slug')
+})

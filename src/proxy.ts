@@ -4,7 +4,7 @@ import { demo } from './lib/preset'
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/$/, '')
-  if (path === '/organization/members') return NextResponse.next()
+  if (path === '/organization/members' || path === '/organization/graph') return NextResponse.next()
   if (path.startsWith('/p/')) {
     if (!demo) return NextResponse.next()
     let slug = path.slice(3)
@@ -14,7 +14,11 @@ export function proxy(request: NextRequest) {
       ? NextResponse.redirect(new URL(target + request.nextUrl.search, request.url), 308)
       : NextResponse.next()
   }
-  if (!demo) return new NextResponse('Page not found', {status:404})
+  if (!demo) {
+    const asset = /\.[a-z0-9]{2,5}$/i.test(path) || path.startsWith('/promo/')
+    if (asset) return new NextResponse('Page not found', { status: 404 })
+    return NextResponse.rewrite(new URL('/__not-found', request.url))
+  }
   return NextResponse.next()
 }
 

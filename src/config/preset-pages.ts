@@ -1,5 +1,9 @@
 type Pair = [string, string]
 export type PresetPage = {title: Pair; intro: Pair; steps: [Pair, Pair, string?][]}
+export const FEEDS_INTRO = {
+  en: 'Read posts and releases without an account. Examples use the public address configured in Site settings.',
+  'zh-CN': '无需账号即可读取文章与版本更新。示例使用站点设置中的公网地址。',
+} as const
 export const presetPages: Record<string, PresetPage> = {
   cli: {
     title: ['Index a directory with DeltaRAG-CLI','用 DeltaRAG-CLI 索引目录'],
@@ -15,7 +19,7 @@ export const presetPages: Record<string, PresetPage> = {
   },
   feeds: {
     title: ['Integrate the feeds','接入订阅源'],
-    intro: ['Read posts and releases without an account. Examples use the default local port. Substitute your deployed origin.','无需账号即可读取文章与版本更新。示例使用本地默认端口，部署后替换为实际域名。'],
+    intro: [FEEDS_INTRO.en, FEEDS_INTRO['zh-CN']],
     steps: [
       [['Choose a format','选择格式'],['Use RSS or Atom for readers and JSON Feed for scripts. Check the response before scheduling a poll.','阅读器可以选择 RSS 或 Atom，脚本推荐 JSON Feed。先确认端点能正常响应。'],
         'curl -fI http://localhost:3000/rss.xml\ncurl -fI http://localhost:3000/atom.xml\ncurl -fI http://localhost:3000/feed.json'],

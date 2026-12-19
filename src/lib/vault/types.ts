@@ -14,6 +14,6 @@ export const supported = /\.(md|png|jpe?g|gif|webp|avif|mp4|mov|webm|mp3|wav|ogg
 export type Resolution={choice:'local'|'source'|'merge';markdown?:string}
 export type Choices=Record<string,Resolution>
 export interface Schedule {
-  repo:string;ref:string;folder:string;minutes:number;allowMedia:boolean
+  repo:string;ref:string;folder:string;minutes:number;allowMedia:boolean;autoPublish:boolean
   result:string;nextRun:string;lastRun:string;privateRepo:boolean
 }

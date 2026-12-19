@@ -1,6 +1,6 @@
 {
   "name": "deltaprism",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,6 +21,7 @@
     "changelog:sync": "node scripts/sync-changelog.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
@@ -53,7 +54,8 @@
     "unist-util-visit": "^5.2.0",
     "yaml": "^2.9.1",
     "yauzl": "^3.4.0",
-    "yazl": "^3.3.1"
+    "yazl": "^3.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

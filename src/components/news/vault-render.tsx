@@ -2,7 +2,9 @@ import { visit } from 'unist-util-visit'
 import type { Root, RootContent } from 'mdast'
 import type { EditorialPost } from '@/lib/content/posts'
 import { anchor } from '@/lib/content/anchor'
+import { fileNameFromUrl, findAsset, isNonMediaFile } from '@/lib/content/vault-files'
 import { useSite } from '../theme-provider'
+import { FileCard } from './file-preview'
 
 function text(node:RootContent):string {
   return 'value' in node ? node.value : 'children' in node ? node.children.map(text).join('') : ''
@@ -27,17 +29,14 @@ export function noteAnchors() {
 
 export function VaultEmbed({src,alt,embeds}:{src:string;alt:string;embeds:EditorialPost['embeds']}) {
   const lang = useSite().locale.startsWith('zh') ? 'zh' : 'en'
-  const asset = embeds?.find(item=>item.url===src)
+  const asset = findAsset(src,embeds) || (isNonMediaFile(undefined,src) ? { url:src, filename:fileNameFromUrl(src) } : undefined)
   const size = alt.match(/^(\d+)(?:x(\d+))?$/)
   const width = size ? Math.min(Number(size[1]),4096) : undefined
   const label = (size ? asset?.alt : alt) || src.split('/').pop() || ''
   if (asset?.excerpt) return <a className="vault-card" href={src}>{label}<span>{asset.excerpt[lang]}</span></a>
-  if (!asset || asset.mime?.startsWith('image/')) return <img loading="lazy" src={src} alt={label} width={width}
+  if (asset?.mime?.startsWith('video/')) return <video aria-label={label} controls preload="metadata" width={width} src={src}/>
+  if (asset?.mime?.startsWith('audio/')) return <audio aria-label={label} controls preload="none" src={src}/>
+  if (!asset || !isNonMediaFile(asset.mime,asset.filename || label)) return <img loading="lazy" src={src} alt={label} width={width}
     height={size?.[2] ? Math.min(Number(size[2]),4096) : undefined}/>
-  if (asset.mime?.startsWith('video/')) return <video aria-label={label} controls preload="metadata" width={width} src={src}/>
-  if (asset.mime?.startsWith('audio/')) return <audio aria-label={label} controls preload="none" src={src}/>
-  return <span className="vault-card">
-    {asset.mime==='application/pdf' && <iframe title={label} loading="lazy" src={src} />}
-    <a href={src} download>{label} ↓</a>
-  </span>
+  return <FileCard asset={asset} label={size ? undefined : alt || undefined}/>
 }

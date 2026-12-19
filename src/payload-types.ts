@@ -143,6 +143,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * 开启“管理员审批注册请求”后，新注册成员会以“待审批”状态出现；将审批状态改为“已通过”即可允许登录。需要连接 MCP 服务时，在管理员账号的编辑页生成 API Key（仅管理员角色的 Key 可通过 MCP 鉴权）。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -150,8 +152,16 @@ export interface User {
   id: number;
   name?: string | null;
   role?: ('admin' | 'editor' | 'member') | null;
+  /**
+   * 仅“已通过”的账号可以登录；待审批账号不会生成公开成员资料。
+   */
+  approvalStatus?: ('pending' | 'approved' | 'rejected') | null;
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -196,6 +206,8 @@ export interface Member {
   createdAt: string;
 }
 /**
+ * 支持上传图片、音视频、PDF、Office 文档、Markdown、JSON、压缩包等任意文件；可执行文件、网页脚本等危险类型会被拒绝。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -232,6 +244,7 @@ export interface VaultJob {
   credential?: string | null;
   minutes: number;
   allowMedia?: boolean | null;
+  autoPublish?: boolean | null;
   nextRun: string;
   lastRun?: string | null;
   result?: string | null;
@@ -366,6 +379,8 @@ export interface Announcement {
   createdAt: string;
 }
 /**
+ * 所有通过网站提交的订阅邮箱。已订阅的邮箱重复提交不会再次发送邮件。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
  */
@@ -502,8 +517,13 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  approvalStatus?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
@@ -548,6 +568,7 @@ export interface VaultJobsSelect<T extends boolean = true> {
   credential?: T;
   minutes?: T;
   allowMedia?: T;
+  autoPublish?: T;
   nextRun?: T;
   lastRun?: T;
   result?: T;
@@ -866,6 +887,18 @@ export interface SiteSetting {
    * 开启后，公开成员页允许访客用邮箱注册成员账号，并自动生成绑定的成员资料。关闭时仅管理员可在后台创建账号与成员资料。
    */
   allowMemberRegistration?: boolean | null;
+  /**
+   * 开启后，注册成员时必须填写正确的邀请码。
+   */
+  requireRegistrationInvite?: boolean | null;
+  /**
+   * 开启“注册需要邀请码”后生效。可填写一个或多个邀请码，用逗号或换行分隔；留空时无法完成注册。
+   */
+  registrationInviteCode?: string | null;
+  /**
+   * 开启后，新注册账号进入待审批状态；管理员在“后台账号”中将审批状态改为“已通过”后才能登录。
+   */
+  requireRegistrationApproval?: boolean | null;
   email?: string | null;
   repository?: string | null;
   footer?: string | null;
@@ -877,7 +910,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * 保存并启用后发送订阅确认邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。
+ * 保存并启用后发送订阅成功通知与文章推送邮件。请在「网站管理 → 站点设置 → 品牌与搜索」填写站点公网 URL。
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mail-settings".
@@ -1012,6 +1045,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   allowMemberRegistration?: T;
+  requireRegistrationInvite?: T;
+  registrationInviteCode?: T;
+  requireRegistrationApproval?: T;
   email?: T;
   repository?: T;
   footer?: T;

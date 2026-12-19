@@ -17,17 +17,20 @@ export async function POST(request:Request) {
   const {user}=await client.auth({headers:request.headers})
   if (!user || user.collection!=='users' || !isStaffUser(user)) return error('请先登录后台',401)
   const action=new URL(request.url).searchParams.get('action')
-  const length=Number(request.headers.get('content-length'))
-  if (!length || length>limit+1024*1024) return error('单次上传不超过 64 MB',413)
   const apply=action==='apply'
   try {
     if (action==='export') {
-      const bytes=await exportVault(client)
+      const form=await request.formData().catch(()=>null)
+      const requested=form?.get('locale') || new URL(request.url).searchParams.get('locale')
+      const locale=requested==='en'||requested==='zh-CN' ? requested : undefined
+      const bytes=await exportVault(client,{locale})
       return new Response(new Uint8Array(bytes),{headers:{
         'Content-Type':'application/zip','Cache-Control':'private, no-store',
         'Content-Disposition':'attachment; filename="DeltaPrism-Vault.zip"',
       }})
     }
+    const length=Number(request.headers.get('content-length'))
+    if (!length || length>limit+1024*1024) return error('单次上传不超过 64 MB',413)
     if (action && ['status','save','run','remove'].includes(action)) {
       const form=await request.formData()
       const operation=()=>schedule(client,user.id,action,form)

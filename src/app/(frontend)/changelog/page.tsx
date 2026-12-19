@@ -1,34 +1,30 @@
 import React from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { getSnapshotChangelog } from '@/lib/changelog'
-import { ChangelogView } from '@/components/changelog-view'
+import { CHANGELOG_PRODUCTS, getProductChangelog } from '@/lib/changelog'
+import { ChangelogBrowser } from '@/components/changelog-browser'
 
-export default function ChangelogPage() {
-  const entries = getSnapshotChangelog()
+export default async function ChangelogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string | string[] }>
+}) {
+  const { product } = await searchParams
+  const requested = typeof product === 'string' ? product : ''
+  const products = CHANGELOG_PRODUCTS.map((item) => ({
+    id: item.id,
+    name: item.name,
+    entries: getProductChangelog(item),
+    sourceUrl: item.sourceUrl,
+    linkBase: item.linkBase,
+    repositoryUrl: item.repositoryUrl,
+  }))
+  const initialId = products.some((item) => item.id === requested) ? requested : products[0].id
 
   return (
     <main className="mx-auto my-12 w-[min(90%,850px)] sm:my-24">
       <h1 className="text-[clamp(40px,6vw,78px)] font-medium dp-display">
         Changelog
       </h1>
-      <div className="mt-5 mb-10 flex flex-wrap items-center gap-6 text-sm text-[var(--dim)]">
-        <a
-          href="https://github.com/Deltropy/DeltaRAG-Studio/blob/main/CHANGELOG.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--accent)] hover:underline"
-        >
-          <span>GitHub · CHANGELOG.md</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-        <a
-          href="/rss.xml"
-          className="text-[var(--accent)] hover:underline"
-        >
-          RSS Feed
-        </a>
-      </div>
-      <ChangelogView initialEntries={entries} />
+      <ChangelogBrowser products={products} initialId={initialId} />
     </main>
   )
 }

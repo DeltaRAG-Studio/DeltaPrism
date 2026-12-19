@@ -1,0 +1,256 @@
+.dp-markdown .vault-file {
+  display: flex;
+  align-items: stretch;
+  margin: 1.4em 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.dp-markdown .vault-file-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dp-markdown .vault-file-open:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.vault-file-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.vault-file-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vault-file-name {
+  font-weight: 550;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.vault-file-meta {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.vault-file-cta {
+  margin-left: auto;
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.dp-markdown .vault-file-download {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border-left: 1px solid var(--line);
+  color: var(--dim);
+  text-decoration: none;
+}
+
+.dp-markdown .vault-file-download:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.vault-preview-dialog {
+  width: min(920px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88dvh, 920px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+  overflow: hidden;
+}
+
+.vault-preview-dialog[open] {
+  display: flex;
+}
+
+.vault-preview-dialog::backdrop {
+  background: rgba(8, 10, 16, .58);
+  backdrop-filter: blur(3px);
+}
+
+html:has(.vault-preview-dialog[open]) {
+  overflow: hidden;
+}
+
+.vault-preview-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: inherit;
+}
+
+.vault-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vault-preview-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vault-preview-title strong {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.vault-preview-title span {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.vault-preview-close {
+  margin-left: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.vault-preview-close:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.vault-preview-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: auto;
+}
+
+.vault-preview-frame {
+  width: 100%;
+  height: min(66dvh, 640px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vault-preview-text {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.vault-preview-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+}
+
+.vault-preview-hint {
+  margin: 0;
+  padding: 28px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--dim);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.vault-preview-image,
+.vault-preview-video {
+  max-width: 100%;
+  max-height: 64dvh;
+  margin: auto;
+  border-radius: 10px;
+}
+
+.vault-preview-audio {
+  width: 100%;
+  margin: auto;
+}
+
+.vault-preview-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.vault-preview-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.vault-preview-download:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 640px) {
+  .vault-file-cta {
+    display: none;
+  }
+  .vault-preview-dialog {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+  }
+}

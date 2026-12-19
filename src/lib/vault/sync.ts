@@ -2,14 +2,17 @@ import { basename } from 'node:path'
 import type { Payload } from 'payload'
 import { references,vaultIndex,type VaultItem } from '../content/vault'
 import { parseNote,uploadFile,hash,VaultError,type Files } from './files'
-import { digest,local,mediaBytes,records } from './storage'
+import { digest,local,mediaBytes,records,type StoredNote } from './storage'
 import type { Change, Plan, Choices } from './types'
 
 export function compare(previous:string|null|undefined, current:string, incoming:string):Change {
   if (current===incoming || previous===current+'|'+incoming) return 'same'
   return previous===current ? 'update' : 'conflict'
 }
-export async function planVault(client:Payload,files:Files) {
+export async function planVault(client:Payload,files:Files,options:{publish?:boolean}={}) {
+  const publish=Boolean(options.publish)
+  const status=publish?'published':'draft'
+  const publishDate=(old?:StoredNote)=>publish && !old?.publishedAt ? {publishedAt:new Date().toISOString()} : {}
   const {notes,assets}=await records(client)
   const parsed=[...files].filter(([p])=>/\.md$/i.test(p)).map(([p,b])=>parseNote(p,b))
   if (!parsed.length) throw new VaultError('未找到 Markdown 笔记，请检查目录或仓库路径')
@@ -36,8 +39,10 @@ export async function planVault(client:Payload,files:Files) {
     const locale=!explicit && (previous==='zh-CN' || previous==='en') ? previous : detected
     const vaultHash=locale+':'+digest(data)
     const current=old ? locale+':'+digest(local(old,locale)) : ''
-    const change=!old ? 'new' : matches.length>1 || old.path!==path ? 'conflict' :
-      compare(old.vaultHash,current,vaultHash)
+    const detectedChange=!old ? 'new' : matches.length>1 || (old.path!==path && old.path!=='') ? 'conflict' :
+      !old.path ? 'update' : compare(old.vaultHash,current,vaultHash)
+    // With auto-publish, unchanged notes that are still drafts get published too.
+    const change=publish && old && detectedChange==='same' && old.status!=='published' ? 'update' : detectedChange
     const links=references(data.markdown).map(({target,embed})=>{
       const match=lookup(path,target)
       if (match && match.path!==path) {
@@ -59,16 +64,16 @@ export async function planVault(client:Payload,files:Files) {
           throw new VaultError('合并正文无效')
         const next=r.choice==='source'?data:{...before,markdown:r.choice==='merge'?r.markdown!:before.markdown}
         const stamp=locale+':'+digest(next)
-        writes.push(()=>client.update({collection:'posts',id:old.id,locale,draft:true,data:{
+        writes.push(()=>client.update({collection:'posts',id:old.id,locale,draft:!publish,data:{
           title:next.title,markdown:next.markdown,tags:next.tags,aliases:next.aliases,excerpt:next.excerpt,
-          vaultMeta:next.vaultMeta,vaultHash:stamp===vaultHash?stamp:stamp+'|'+vaultHash,_status:'draft',
+          vaultMeta:next.vaultMeta,vaultPath:path,vaultHash:stamp===vaultHash?stamp:stamp+'|'+vaultHash,_status:status,...publishDate(old),
         }}))
       })
     }
     stamps.push(JSON.stringify([path,vaultHash,change,current,old?.id,old?.updatedAt,links]))
-    if (change==='new') writes.push(()=>client.create({collection:'posts',locale,draft:true,data:{...data,vaultHash,_status:'draft'}}))
-    if (change==='update') writes.push(()=>client.update({collection:'posts',locale,draft:true,id:old.id,
-      data:{vaultMeta:data.vaultMeta,title:data.title,markdown:data.markdown,tags:data.tags,aliases:data.aliases,excerpt:data.excerpt,vaultHash,_status:'draft'}}))
+    if (change==='new') writes.push(()=>client.create({collection:'posts',locale,draft:!publish,data:{...data,vaultHash,_status:status,...publishDate()}}))
+    if (change==='update') writes.push(()=>client.update({collection:'posts',locale,draft:!publish,id:old.id,
+      data:{vaultMeta:data.vaultMeta,title:data.title,markdown:data.markdown,tags:data.tags,aliases:data.aliases,excerpt:data.excerpt,vaultPath:path,vaultHash,_status:status,...publishDate(old)}}))
   }
   for (const note of plan.notes) note.backlinks=[...(incoming.get(note.path) || [])]
   let previewBytes=0

@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { normalizeMemberRegistration } from '@/lib/member-registration'
+import { inviteCodeAccepted, normalizeMemberRegistration } from '@/lib/member-registration'
 
 export const runtime = 'nodejs'
 
@@ -16,7 +16,10 @@ export async function POST(request: Request) {
 
     const parsed = normalizeMemberRegistration(body)
     if (!parsed.ok) return failure(parsed.error, 400)
-    const { name, email, password } = parsed.value
+    const { name, email, password, inviteCode } = parsed.value
+    if (settings.requireRegistrationInvite && !inviteCodeAccepted(inviteCode, settings.registrationInviteCode)) {
+      return failure('invalid_invite', 400)
+    }
 
     const existing = await client.find({
       collection: 'users',
@@ -27,12 +30,13 @@ export async function POST(request: Request) {
     })
     if (existing.totalDocs > 0) return failure('email_taken', 409)
 
+    const pending = Boolean(settings.requireRegistrationApproval)
     await client.create({
       collection: 'users',
       overrideAccess: true,
-      data: { name, email, password, role: 'member' },
+      data: { name, email, password, role: 'member', approvalStatus: pending ? 'pending' : 'approved' },
     })
-    return Response.json({ ok: true }, { status: 201 })
+    return Response.json({ ok: true, pending }, { status: 201 })
   } catch (error) {
     if ((error as { code?: string } | null)?.code === '23505') return failure('email_taken', 409)
     console.error('Member registration failed', error instanceof Error ? error.message : 'unknown error')

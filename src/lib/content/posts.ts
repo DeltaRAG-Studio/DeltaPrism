@@ -3,11 +3,27 @@ import { BLOG_CATEGORIES, type BlogCategorySlug } from '@/config/site'
 
 export type PostCategory = BlogCategorySlug
 
+export interface VaultAsset {
+  url: string
+  mime?: string
+  alt?: string
+  filename?: string
+  size?: number
+  excerpt?: { en: string; zh: string }
+}
+
+export interface VaultLink {
+  slug: string
+  title: { en: string; zh: string }
+  excerpt?: { en: string; zh: string }
+}
+
 export interface EditorialPost {
   updated?: string
   issued?: string
-  backlinks?: Array<Pick<EditorialPost,'slug'|'title'>>
-  embeds?: Array<{ url:string; mime?:string; alt?:string; excerpt?:{en:string;zh:string} }>
+  backlinks?: VaultLink[]
+  links?: VaultLink[]
+  embeds?: VaultAsset[]
   markdown?: Partial<Record<Locale, string | null>>
   coverStyle?: import('@/payload-types').Post['coverStyle']
   cover?: string | null

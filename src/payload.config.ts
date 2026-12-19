@@ -28,6 +28,9 @@ export default buildConfig({
     components: {
       beforeNavLinks: ['/components/admin/vault-manager#VaultManager'],
       beforeDashboard: ['/components/admin/dashboard#Dashboard'],
+      views: {
+        login: { Component: '/components/admin/login-view#AdminLoginView' },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),

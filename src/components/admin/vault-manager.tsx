@@ -20,6 +20,7 @@ export function VaultManager() {
   const [accepted,setAccepted]=useState(false)
   const form=useRef<HTMLFormElement>(null)
   const [media,setMedia]=useState(true)
+  const [exportLocale,setExportLocale]=useState<'zh-CN'|'en'>('zh-CN')
   const [choices,setChoices]=useState<Choices>({})
   const reset=()=>{setChoices({});setPlan(undefined);setAccepted(false);setMessage('')}
   const pending=Object.keys(choices).length>0 || plan && [...plan.notes,...plan.assets].some(r=>r.change==='new'||r.change==='update')
@@ -48,6 +49,7 @@ export function VaultManager() {
   async function run(action:'preview'|'apply'|'export') {
     if (busy || (action!=='export' && !form.current!.reportValidity())) return
     const data=action==='export' ? new FormData() : requestData()
+    if (action==='export') data.set('locale',exportLocale)
     if (action==='apply' && plan) {
       data.set('token',plan.token)
       data.set('choices',JSON.stringify(choices))
@@ -57,7 +59,7 @@ export function VaultManager() {
     setMessage('')
     try {
       const response=await fetch('/api/vault?action='+action,{method:'POST',
-        headers:{'X-Vault-Request':'1'},body:action==='export'?'zip':data})
+        headers:{'X-Vault-Request':'1'},body:data})
       if (!response.ok) {
         const body = await response.json().catch(() => null)
         throw Error(body?.error || (response.status === 413 ? '上传内容超过服务器限制，请拆分后重试' : '请求失败，请检查连接和登录状态'))
@@ -93,11 +95,16 @@ export function VaultManager() {
       onCancel={e=>{if(busy)e.preventDefault()}} onClose={()=>{setOpen(false);reset()}}>
       <div className="vault-top">
         <h2>Obsidian Vault</h2>
+        <select aria-label="导出语言" value={exportLocale} disabled={!!busy}
+          onChange={e=>setExportLocale(e.target.value as 'zh-CN'|'en')}>
+          <option value="zh-CN">导出正文：简体中文</option>
+          <option value="en">导出正文：English</option>
+        </select>
         <button type="button" disabled={!!busy} onClick={()=>run('export')}><Download size={15}/> 导出 Vault</button>
         <button type="button" aria-label="关闭" disabled={!!busy} onClick={()=>dialog.current?.close()}><X size={19}/></button>
       </div>
       <div className="vault-body">
-        <p>按 Vault 相对路径增量导入。导出包含后台所有带 Vault 路径的笔记（含草稿）及附件。</p>
+        <p>按 Vault 相对路径增量导入。导出包含后台所有文章（含草稿，按所选语言导出正文与元数据）以及带 Vault 路径的附件；没有 Vault 路径的文章会导出到 Posts/ 目录，可直接用 Obsidian 打开并提交到 Git 仓库。</p>
         <form ref={form} onChange={reset} onSubmit={e=>{e.preventDefault();run('preview')}}>
           <fieldset disabled={!!busy}>
             <div className="vault-tabs">

@@ -4,7 +4,7 @@ import { TextField, useLocale } from '@payloadcms/ui'
 import { UploadCloud } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type ComponentProps } from 'react'
-import { mediaTypes, uploadError } from '@/lib/media-upload'
+import { uploadError } from '@/lib/media-upload'
 import './media-upload.css'
 
 export function MediaAlt(props: ComponentProps<typeof TextField>) {
@@ -58,7 +58,7 @@ export function MediaUpload() {
   }
 
   return <section className="dp-media" aria-label="媒体上传">
-    <input hidden ref={input} type="file" multiple accept={mediaTypes.join(',')}
+    <input hidden ref={input} type="file" multiple
       onChange={event => { add(event.target.files); event.target.value = '' }}/>
     <button type="button" className="dp-drop" data-drag={drag} aria-disabled={busy}
       onClick={() => { if (!busy) input.current?.click() }}
@@ -67,7 +67,7 @@ export function MediaUpload() {
       onDrop={e => { e.preventDefault(); e.stopPropagation(); setDrag(false); add(e.dataTransfer.files) }}>
       <UploadCloud size={24}/>
       <strong>{busy ? '正在上传…' : '拖入文件，或点击选择多个文件'}</strong>
-      <small>图片、音视频、PDF、TXT、CSV、ZIP · 上传后公开可访问</small>
+      <small>图片、音视频、文档、压缩包等任意文件（不含可执行文件与网页脚本）· 上传后公开可访问</small>
     </button>
     {!!rows.length && <>
       <div className="dp-queue">

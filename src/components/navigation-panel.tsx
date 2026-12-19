@@ -1,6 +1,7 @@
 import { motion, useIsPresent, useReducedMotion } from 'motion/react'
 import Link from 'next/link'
 import type { NavGroupConfig } from '@/config/site'
+import { navigationPanel } from '@/lib/navigation'
 import { useSite } from './theme-provider'
 
 export function NavigationPanel({ group, close }: { group: NavGroupConfig; close: () => void }) {
@@ -9,14 +10,7 @@ export function NavigationPanel({ group, close }: { group: NavGroupConfig; close
   const reduced = useReducedMotion()
   const zh = locale.startsWith('zh')
   const lang = zh ? 'zh' : 'en'
-  const extras: Record<string, string[]> = {
-    newsroom: ['/news?category=research'],
-    research: ['/experiments/exp9', '/experiments/exp10'],
-    products: ['/products'],
-    developers: ['/developers/feeds', '/changelog'],
-    organization: ['/admin', '/news?category=organization'],
-  }
-  const secondary = extras[group.id] ?? []
+  const { primary, secondaryItems, showSecondary } = navigationPanel(group)
   const labels = {
     research: zh ? '精选研究' : 'Selected studies',
     products: zh ? '更多产品信息' : 'Product resources',
@@ -33,22 +27,22 @@ export function NavigationPanel({ group, close }: { group: NavGroupConfig; close
       <div className="dp-panel-inner" key={group.id}>
         <div>
           <p>{zh ? '探索' : 'Explore '}{group.label[locale]}</p>
-          {group.items.filter(item => !secondary.includes(item.href)).map(item => (
+          {primary.map(item => (
             <Link key={item.href} href={item.href} onClick={close} className="dp-major">
               {item.label[lang]}
             </Link>
           ))}
         </div>
-        <div>
+        {showSecondary && <div>
           <p>{labels[group.id]}</p>
-          {group.items.filter(item => secondary.includes(item.href)).map(item => (
+          {secondaryItems.map(item => (
             <Link key={item.href} href={item.href} onClick={close}>{item.label[lang]}</Link>
           ))}
           {group.id === 'products' && <>
             <Link href="/news?category=product" onClick={close}>{zh ? '产品动态' : 'Product news'}</Link>
             <Link href="/changelog" onClick={close}>{zh ? '更新日志' : 'Changelog'}</Link>
           </>}
-        </div>
+        </div>}
       </div>
     </motion.div>
   )
