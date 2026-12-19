@@ -31,7 +31,11 @@ test('static gateway error pages are available', async ({ request }) => {
   }
 })
 
-test('admin login offers a 30-day stay signed in option', async ({ page }) => {
+test('admin login offers a 30-day stay signed in option', async ({ page, request }) => {
+  // A fresh database has no accounts yet; create the first administrator so the login view renders.
+  await request.post('/api/users/first-register', {
+    data: { email: 'e2e-admin@example.com', password: 'e2e-password-123', name: 'E2E Admin' },
+  })
   await page.goto('/admin/login')
   await expect(page.locator('.dp-admin-login')).toBeVisible()
   const email = page.locator('input[type=email], input[name=email]').first()

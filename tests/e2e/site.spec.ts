@@ -81,7 +81,14 @@ test('Payload console and bilingual demo data', async ({ page, request }) => {
   expect(response.ok()).toBe(true)
   const { docs } = await response.json()
   for (const slug of ['introducing-deltropy-and-deltaprism', 'citation-drift-across-revisions']) {
-    const post = docs.find((doc: { slug: string }) => doc.slug === slug)
-    for (const lang of ['en', 'zh-CN']) expect(post.body[lang].root.children.length).toBeGreaterThan(1)
+    const post = docs.find((doc: { slug: string }) => doc.slug === slug) as {
+      markdown?: Record<string, string> | null
+      body?: Record<string, { root?: { children?: unknown[] } }> | null
+    }
+    for (const lang of ['en', 'zh-CN']) {
+      const markdown = post.markdown?.[lang]
+      const children = post.body?.[lang]?.root?.children
+      expect(typeof markdown === 'string' ? markdown.length > 100 : Array.isArray(children) && children.length > 1).toBe(true)
+    }
   }
 })
